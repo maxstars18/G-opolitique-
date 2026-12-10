@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette · Le monde depuis 1945</title>
+<style>
+  :root { --bg:#070b18; --panel:#111a2e; --panel2:#18233d; --line:#263354; --text:#e8ecf5; --muted:#94a0b8; --accent:#fbbf24; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid var(--line); background: #0a1124; position: sticky; top: 0; z-index: 20; }
+  .brand { font-weight: 700; font-size: 16px; white-space: nowrap; }
+  .brand span { font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .badge { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); border: 1px solid #fbbf2466; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+  #search { flex: 1; min-width: 120px; max-width: 340px; background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+  .toggle { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .toggle button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); padding: 5px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .toggle button.on { color: var(--text); border-color: #5b7bd5; background: #1b2a4f; }
+  .down { margin-left: auto; color: var(--accent); text-decoration: none; font-size: 12px; white-space: nowrap; }
+  #app { height: calc(100vh - 52px); min-height: 580px; display: flex; flex-direction: column; }
+  #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: radial-gradient(ellipse at 38% 48%, #111c3d 0%, #070b18 70%); }
+  #globe { width: 100%; height: 100%; display: block; cursor: grab; }
+  #globe:active { cursor: grabbing; }
+  .country { stroke: #0a1222; stroke-width: .5; }
+  .country:hover { filter: brightness(1.3); }
+  .outline { fill: none; stroke: #ffffff; stroke-width: 1.6; pointer-events: none; }
+  .graticule { fill: none; stroke: #ffffff14; stroke-width: .5; pointer-events: none; }
+  .arc { fill: none; stroke-width: 2.2; stroke-dasharray: 6 5; pointer-events: none; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -11; } }
+  .thread-line { fill: none; stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; pointer-events: none; opacity: .95; }
+  .ev { cursor: pointer; stroke: #ffffff; }
+  .ev-num { font-size: 10px; font-weight: 800; fill: #0a1124; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+  .pulse { fill: none; stroke-width: 2; pointer-events: none; animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(3); opacity: 0; } }
+  #yearBox { position: absolute; left: 18px; top: 12px; pointer-events: none; z-index: 3; }
+  #yearBig { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 12px #000a; }
+  #activeThreads { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 300px; pointer-events: auto; }
+  .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid; background: #0a1124cc; cursor: pointer; white-space: nowrap; }
+  #legend { position: absolute; left: 14px; bottom: 12px; background: #0a1124d9; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 11px; color: var(--muted); max-width: 250px; z-index: 3; }
+  #legend .row { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
+  #legend .sw { width: 16px; height: 10px; border-radius: 2px; flex: none; }
+  #legend .note { margin-top: 6px; font-size: 10px; color: #6f7b95; line-height: 1.35; }
+  #hint { position: absolute; bottom: 12px; transform: translateX(-50%); font-size: 11px; color: #8592ad; background: #0a1124b3; padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap; z-index: 2; }
+  #card { position: absolute; right: 12px; top: 12px; bottom: 12px; width: min(340px, 42%); background: #0d152bf2; border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; overflow-y: auto; font-size: 13.5px; line-height: 1.5; box-shadow: 0 10px 40px #0008; z-index: 4; }
+  #card .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  #card h2 { font-size: 19px; line-height: 1.25; margin: 10px 0 3px; }
+  #card .when { color: var(--muted); font-size: 12.5px; }
+  #card h4 { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: #8592ad; margin: 14px 0 4px; }
+  #card p { margin: 0; }
+  #card .nav { display: flex; gap: 8px; margin-top: 16px; }
+  #card .nav button { flex: 1; text-align: left; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 9px; font-size: 12px; cursor: pointer; line-height: 1.3; }
+  #card .nav button small { display: block; color: var(--muted); font-size: 10.5px; margin-bottom: 2px; }
+  #card .nav button:disabled { opacity: .35; cursor: default; }
+  #card .fils button { display: block; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 9px; padding: 7px 10px; margin: 6px 0; cursor: pointer; font-size: 13px; }
+  #card .fils button small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; line-height: 1.35; }
+  #card .fils button:hover, #card .nav button:not(:disabled):hover { background: #1d2a4a; }
+  .x { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 2px; }
+  #threadBar { position: absolute; top: 12px; transform: translateX(-50%); display: none; align-items: center; gap: 10px; background: #0d152bf2; border: 1px solid; border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 13px; white-space: nowrap; z-index: 5; }
+  #threadBar button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 3px 10px; cursor: pointer; font-size: 13px; }
+  #threadBar button:disabled { opacity: .35; cursor: default; }
+  #tip { position: fixed; pointer-events: none; background: #0a1124f2; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px; max-width: 300px; display: none; z-index: 50; line-height: 1.4; }
+  #tip b { display: block; font-size: 12.5px; }
+  #tip i { color: var(--muted); font-style: normal; }
+  #tip span { color: var(--muted); }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; pointer-events: none; }
+  #frise { height: 200px; flex: none; border-top: 1px solid var(--line); background: #0a1124; position: relative; }
+  #friseSvg { width: 100%; height: 100%; display: block; }
+  .band-label { font-size: 12px; cursor: pointer; font-weight: 600; }
+  .band-label:hover { text-decoration: underline; }
+  .axis text { fill: #8592ad; font-size: 11px; }
+  .axis line { stroke: #34436b; }
+  #play { position: absolute; left: 12px; top: 5px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  #modes { padding: 44px 24px 70px; max-width: 1180px; margin: 0 auto; }
+  #modes h2 { font-size: 24px; margin: 0 0 6px; }
+  #modes .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; line-height: 1.55; max-width: 860px; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .option { position: relative; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .option:hover { border-color: #5b7bd5; transform: translateY(-2px); }
+  .option.selected { border-color: var(--accent); box-shadow: 0 0 0 3px #fbbf2433; }
+  .option h3 { margin: 12px 0 6px; font-size: 17px; display: flex; align-items: center; }
+  .option p { margin: 0 0 8px; color: #c9d1e3; font-size: 13.5px; line-height: 1.5; }
+  .option .pc { font-size: 12.5px; line-height: 1.5; margin: 0; padding: 0; list-style: none; }
+  .option .pc li { margin: 4px 0; }
+  .option .pc .pro::before { content: "+ "; color: #34d399; font-weight: 700; }
+  .option .pc .con::before { content: "− "; color: #f87171; font-weight: 700; }
+  .option .letter { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--panel2); text-align: center; line-height: 26px; font-weight: 700; margin-right: 8px; font-size: 14px; }
+  .option.selected .letter { background: var(--accent); color: #0a1124; }
+  .reco { position: absolute; top: -10px; right: 14px; background: var(--accent); color: #0a1124; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .sketch { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+</head>
+<body>
+<header>
+  <div class="brand">Géopolitique<span>le monde depuis 1945</span></div>
+  <span class="badge">Maquette jetable</span>
+  <input id="search" list="evlist" placeholder="Chercher : mur de Berlin, Printemps arabe…" autocomplete="off">
+  <datalist id="evlist"></datalist>
+  <div class="toggle">Couleurs :
+    <button data-mode="etat" class="on">Blocs et colonies</button>
+    <button data-mode="neutre">Aucune</button>
+  </div>
+  <a class="down" href="#modes">↓ Les 3 façons d'entrer</a>
+</header>
+
+<section id="app">
+  <div id="stage">
+    <svg id="globe"></svg>
+    <div id="yearBox"><div id="yearBig"></div><div id="activeThreads"></div></div>
+    <div id="threadBar"></div>
+    <div id="legend"></div>
+    <div id="hint">Glisse pour tourner · molette pour zoomer · clique sur un point</div>
+    <aside id="card"></aside>
+    <div id="loading">Chargement de la carte du monde…</div>
+  </div>
+  <div id="frise">
+    <button id="play">▶ Lecture</button>
+    <svg id="friseSvg"></svg>
+  </div>
+</section>
+
+<section id="modes">
+  <h2>Et quand tu ouvres l'appli pour la première fois ?</h2>
+  <p class="sub">Trois façons d'entrer. Clique sur celle qui te parle le plus, puis dis-moi dans le chat ce que tu en penses, de ça et de la maquette du haut. Dans la maquette, tu peux déjà essayer A (tu explores) et C (clique sur le nom d'un fil, à gauche de la frise, ou sur un fil dans la fiche de bienvenue).</p>
+  <div class="options">
+
+    <div class="option" data-choice="A" onclick="toggleSelect(this)">
+      <svg class="sketch" viewBox="0 0 300 170">
+        <rect width="300" height="170" fill="#0a1124"/>
+        <rect x="10" y="9" width="160" height="14" rx="7" fill="#18233d"/>
+        <text x="19" y="19" font-size="7.5" fill="#6f7b95">Chercher : Printemps arabe…</text>
+        <circle cx="96" cy="78" r="45" fill="#173a63"/>
+        <path d="M64 60 q14 -12 30 -5 q10 6 22 1 q12 9 5 23 q-16 12 -32 5 q-18 -6 -25 -24z" fill="#414b63"/>
+        <path d="M74 98 q10 -4 18 3 q-2 10 -12 9 q-8 -3 -6 -12z" fill="#414b63"/>
+        <circle cx="80" cy="70" r="3.6" fill="#fbbf24" stroke="#fff"/>
+        <circle cx="110" cy="63" r="3.6" fill="#34d399" stroke="#fff"/>
+        <circle cx="103" cy="90" r="3.6" fill="#f472b6" stroke="#fff"/>
+        <circle cx="121" cy="81" r="3.6" fill="#22d3ee" stroke="#fff"/>
+        <circle cx="84" cy="104" r="3.6" fill="#a3e635" stroke="#fff"/>
+        <path d="M112 66 l0 11 l3 -3 l3 6 l2 -1 l-3 -6 l4 0z" fill="#fff"/>
+        <rect x="178" y="30" width="112" height="94" rx="7" fill="#18233d"/>
+        <rect x="188" y="40" width="70" height="6" rx="3" fill="#e8ecf5"/>
+        <rect x="188" y="53" width="90" height="4" rx="2" fill="#46506a"/>
+        <rect x="188" y="61" width="80" height="4" rx="2" fill="#46506a"/>
+        <rect x="188" y="69" width="86" height="4" rx="2" fill="#46506a"/>
+        <rect x="188" y="82" width="62" height="4" rx="2" fill="#46506a"/>
+        <rect x="188" y="90" width="84" height="4" rx="2" fill="#46506a"/>
+        <rect x="188" y="98" width="70" height="4" rx="2" fill="#46506a"/>
+        <rect x="10" y="132" width="280" height="30" rx="6" fill="#111a2e"/>
+        <rect x="52" y="137" width="150" height="5" rx="2.5" fill="#fbbf24" opacity=".4"/>
+        <rect x="40" y="145" width="90" height="5" rx="2.5" fill="#34d399" opacity=".4"/>
+        <rect x="70" y="153" width="214" height="5" rx="2.5" fill="#f472b6" opacity=".4"/>
+        <line x1="122" y1="133" x2="122" y2="161" stroke="#fbbf24" stroke-width="1.5"/>
+      </svg>
+      <h3><span class="letter">A</span>Exploration libre</h3>
+      <p>Tu tournes le globe, tu fais glisser la frise, tu cliques sur ce qui t'intrigue. La recherche t'amène droit à « Printemps arabe ».</p>
+      <ul class="pc">
+        <li class="pro">Tout est accessible, rien n'est imposé.</li>
+        <li class="con">En partant de zéro, on ne sait pas où cliquer, et la vue d'ensemble ne se forme pas toute seule.</li>
+      </ul>
+    </div>
+
+    <div class="option" data-choice="B" onclick="toggleSelect(this)">
+      <svg class="sketch" viewBox="0 0 300 170">
+        <rect width="300" height="170" fill="#0a1124"/>
+        <rect x="10" y="10" width="122" height="114" rx="7" fill="#18233d"/>
+        <text x="19" y="25" font-size="7.5" fill="#fbbf24" font-weight="700" letter-spacing=".6">CHAPITRE 3 / 15</text>
+        <text x="19" y="39" font-size="10" fill="#e8ecf5" font-weight="700">1947 – 1953</text>
+        <text x="19" y="51" font-size="8.6" fill="#e8ecf5">Le monde se coupe</text>
+        <text x="19" y="61" font-size="8.6" fill="#e8ecf5">en deux</text>
+        <rect x="19" y="70" width="104" height="4" rx="2" fill="#46506a"/>
+        <rect x="19" y="78" width="96" height="4" rx="2" fill="#46506a"/>
+        <rect x="19" y="86" width="100" height="4" rx="2" fill="#46506a"/>
+        <rect x="19" y="105" width="46" height="13" rx="6.5" fill="#263354"/>
+        <text x="42" y="114" font-size="7" fill="#e8ecf5" text-anchor="middle">◀ Avant</text>
+        <rect x="70" y="105" width="54" height="13" rx="6.5" fill="#fbbf24"/>
+        <text x="97" y="114" font-size="7" fill="#0a1124" text-anchor="middle" font-weight="700">Suite ▶</text>
+        <circle cx="214" cy="70" r="52" fill="#173a63"/>
+        <path d="M186 50 q12 -8 24 -3 l2 30 q-14 6 -26 -4z" fill="#3566c4"/>
+        <path d="M212 47 q22 -6 40 8 q6 14 -4 26 q-18 4 -34 -4z" fill="#b8423f"/>
+        <path d="M196 92 q12 -4 22 4 q-2 14 -16 14 q-8 -6 -6 -18z" fill="#414b63"/>
+        <rect x="10" y="132" width="280" height="30" rx="6" fill="#111a2e"/>
+        <rect x="58" y="134" width="40" height="26" fill="#fbbf24" opacity=".16"/>
+        <rect x="52" y="137" width="150" height="5" rx="2.5" fill="#fbbf24" opacity=".4"/>
+        <rect x="40" y="145" width="90" height="5" rx="2.5" fill="#34d399" opacity=".4"/>
+        <rect x="70" y="153" width="214" height="5" rx="2.5" fill="#f472b6" opacity=".4"/>
+        <line x1="98" y1="133" x2="98" y2="161" stroke="#fbbf24" stroke-width="1.5"/>
+      </svg>
+      <h3><span class="letter">B</span>Récit guidé</h3>
+      <p>L'appli raconte 1945 → aujourd'hui en une quinzaine de chapitres. À chaque étape, elle tourne le globe, avance la frise et allume les zones pour toi, comme un documentaire. Tu peux en sortir à tout moment.</p>
+      <ul class="pc">
+        <li class="pro">Le meilleur pour bâtir la vue d'ensemble, dans le bon ordre.</li>
+        <li class="con">Beaucoup d'écriture, et un seul chemin : tu ne choisis pas par où commencer.</li>
+      </ul>
+    </div>
+
+    <div class="option" data-choice="C" onclick="toggleSelect(this)">
+      <span class="reco">Ma recommandation</span>
+      <svg class="sketch" viewBox="0 0 300 170">
+        <rect width="300" height="170" fill="#0a1124"/>
+        <rect x="10" y="10" width="92" height="114" rx="7" fill="#18233d"/>
+        <text x="18" y="24" font-size="7" fill="#94a0b8" letter-spacing=".6">LES FILS</text>
+        <rect x="14" y="30" width="84" height="15" rx="5" fill="#fbbf24" fill-opacity=".18" stroke="#fbbf24"/>
+        <text x="20" y="40.5" font-size="8" fill="#fbbf24" font-weight="700">Guerre froide</text>
+        <text x="20" y="56" font-size="8" fill="#34d399">Décolonisation</text>
+        <text x="20" y="69" font-size="8" fill="#f472b6">Proche-Orient</text>
+        <text x="20" y="82" font-size="8" fill="#a78bfa">Europe</text>
+        <text x="20" y="95" font-size="8" fill="#22d3ee">France en Afrique</text>
+        <text x="20" y="108" font-size="8" fill="#a3e635">Après 1991</text>
+        <rect x="140" y="8" width="118" height="15" rx="7.5" fill="#18233d" stroke="#fbbf24" stroke-opacity=".6"/>
+        <text x="199" y="18.5" font-size="7.5" fill="#e8ecf5" text-anchor="middle">étape 4 / 12   ◀   ▶</text>
+        <circle cx="200" cy="78" r="50" fill="#173a63"/>
+        <path d="M166 66 L182 52 L208 60 L220 84 L196 100" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="2 3"/>
+        <circle cx="166" cy="66" r="6" fill="#fbbf24" stroke="#fff"/><text x="166" y="68.5" font-size="7" font-weight="800" text-anchor="middle" fill="#0a1124">1</text>
+        <circle cx="182" cy="52" r="6" fill="#fbbf24" stroke="#fff"/><text x="182" y="54.5" font-size="7" font-weight="800" text-anchor="middle" fill="#0a1124">2</text>
+        <circle cx="208" cy="60" r="6" fill="#fbbf24" stroke="#fff"/><text x="208" y="62.5" font-size="7" font-weight="800" text-anchor="middle" fill="#0a1124">3</text>
+        <circle cx="220" cy="84" r="7.5" fill="#fbbf24" stroke="#fff" stroke-width="2"/><text x="220" y="86.5" font-size="7" font-weight="800" text-anchor="middle" fill="#0a1124">4</text>
+        <circle cx="196" cy="100" r="6" fill="#fbbf24" stroke="#fff" opacity=".6"/><text x="196" y="102.5" font-size="7" font-weight="800" text-anchor="middle" fill="#0a1124">5</text>
+        <rect x="10" y="132" width="280" height="30" rx="6" fill="#111a2e"/>
+        <rect x="52" y="136" width="150" height="8" rx="4" fill="#fbbf24" opacity=".6"/>
+        <rect x="40" y="147" width="90" height="4" rx="2" fill="#34d399" opacity=".18"/>
+        <rect x="70" y="154" width="214" height="4" rx="2" fill="#f472b6" opacity=".18"/>
+        <line x1="112" y1="133" x2="112" y2="161" stroke="#fbbf24" stroke-width="1.5"/>
+      </svg>
+      <h3><span class="letter">C</span>Par fils</h3>
+      <p>Une dizaine de grands fils : guerre froide, décolonisation, Proche-Orient… Tu en choisis un, il te fait parcourir ses 10 à 20 événements dans l'ordre. Le reste du temps, tu explores librement.</p>
+      <ul class="pc">
+        <li class="pro">Chaque fil est court à écrire : on peut commencer par un seul, puis en ajouter.</li>
+        <li class="con">Les liens entre fils (Suez touche à la fois la décolonisation et le Proche-Orient) se voient moins bien que dans un récit.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<div id="tip"></div>
+
+<script>
+(function () {
+"use strict";
+
+// =====================================================================
+// DONNÉES — les fils et les événements (contenu de démonstration)
+// =====================================================================
+const FILS = [
+  { id: "gf",   nom: "Guerre froide",           debut: 1947, fin: 1991, c: "#fbbf24", desc: "Deux blocs, menés par les États-Unis et l'URSS, s'affrontent partout dans le monde, mais jamais directement." },
+  { id: "deco", nom: "Décolonisation",          debut: 1945, fin: 1975, c: "#34d399", desc: "Les empires coloniaux se défont : l'ONU passe de 51 membres en 1945 à 144 en 1975." },
+  { id: "po",   nom: "Proche-Orient",           debut: 1948, fin: 2026, c: "#f472b6", desc: "Israël et ses voisins, le pétrole, l'Iran, les interventions américaines." },
+  { id: "eu",   nom: "Construction européenne", debut: 1950, fin: 2026, c: "#a78bfa", desc: "Les ennemis d'hier lient leurs économies, puis bâtissent une union qui s'élargit vers l'Est." },
+  { id: "fa",   nom: "La France en Afrique",    debut: 1960, fin: 2026, c: "#22d3ee", desc: "Des indépendances, mais des liens militaires, monétaires et politiques maintenus, jusqu'au départ du Sahel." },
+  { id: "ap",   nom: "L'après-guerre froide",   debut: 1991, fin: 2026, c: "#a3e635", desc: "Un monde sans blocs : guerres des Balkans, terrorisme, retour de la puissance russe." }
+];
+
+const USSR_IDS = ["643","804","112","498","233","428","440","268","051","031","398","860","795","417","762"];
+
+const EVENTS = [
+  { id: "yalta", t: "Conférence de Yalta", d: "4 – 11 février 1945", a: 1945, lat: 44.50, lon: 34.17, lieu: "Yalta, Crimée (URSS)", fils: ["gf"], pays: ["840","826","643"],
+    qui: "Roosevelt (États-Unis), Churchill (Royaume-Uni), Staline (URSS)",
+    quoi: "Les trois vainqueurs préparent l'après-guerre : l'Allemagne sera occupée en zones, une organisation mondiale sera créée (ce sera l'ONU), et l'URSS entrera en guerre contre le Japon. Staline promet des élections libres en Europe de l'Est.",
+    pourquoi: "Cette promesse ne sera pas tenue : l'Europe de l'Est, libérée par l'Armée rouge, passe sous contrôle communiste entre 1945 et 1948. La coupure du continent en deux se dessine ici." },
+  { id: "hiroshima", t: "Hiroshima et Nagasaki", d: "6 et 9 août 1945", a: 1945, lat: 34.39, lon: 132.45, lieu: "Japon", fils: ["gf"], pays: ["392","840"],
+    qui: "États-Unis contre Japon",
+    quoi: "Les États-Unis larguent deux bombes atomiques sur le Japon, qui capitule (annonce le 15 août, signature le 2 septembre 1945). Environ 200 000 morts d'ici la fin de l'année.",
+    pourquoi: "L'arme nucléaire devient la clé de la puissance. L'URSS a la sienne dès 1949 : la peur d'une guerre atomique pèsera sur toute la guerre froide." },
+  { id: "inde", t: "Indépendance et partition de l'Inde", d: "15 août 1947", a: 1947, lat: 28.61, lon: 77.21, lieu: "Inde britannique", fils: ["deco"], pays: ["356","586","050"],
+    qui: "Royaume-Uni ; Nehru et Gandhi (Inde) ; Jinnah (Pakistan)",
+    quoi: "Les Britanniques quittent l'Inde, coupée en deux États : l'Inde, à majorité hindoue, et le Pakistan, musulman, en deux morceaux (l'actuel Bangladesh à l'est). Environ 15 millions de personnes fuient d'un pays à l'autre, et les violences font des centaines de milliers de morts.",
+    pourquoi: "Le plus grand empire colonial commence à se défaire : la décolonisation est lancée. L'Inde et le Pakistan, deux puissances nucléaires aujourd'hui, se disputent toujours le Cachemire." },
+  { id: "berlin48", t: "Blocus de Berlin", d: "Juin 1948 – mai 1949", a: 1948, f: 1949, lat: 52.52, lon: 13.40, lieu: "Berlin", fils: ["gf"], pays: ["276","643","840","826"],
+    arcs: [[[8.68, 50.11], [13.40, 52.52]]],
+    qui: "URSS (Staline) contre États-Unis et Royaume-Uni",
+    quoi: "Berlin-Ouest, occupé par les Occidentaux, est une enclave au milieu de la zone soviétique. Staline coupe toutes les routes qui y mènent. Pendant près d'un an, Américains et Britanniques ravitaillent la ville par avion : c'est le pont aérien.",
+    pourquoi: "C'est la première grande crise de la guerre froide. Elle aboutit en 1949 à la création de l'OTAN et à la naissance de deux Allemagnes : la RFA à l'Ouest, la RDA à l'Est." },
+  { id: "israel", t: "Création d'Israël et première guerre israélo-arabe", d: "14 mai 1948 – 1949", a: 1948, f: 1949, lat: 32.08, lon: 34.78, lieu: "Palestine mandataire", fils: ["po"], pays: ["376","275","818","400","760","368","422"],
+    qui: "Israël (Ben Gourion) contre Égypte, Jordanie, Syrie, Irak et Liban",
+    quoi: "À la fin du mandat britannique, Israël proclame son indépendance. Ses voisins arabes l'attaquent dès le lendemain. Israël gagne la guerre et agrandit son territoire, tandis qu'environ 700 000 Palestiniens fuient ou sont chassés : c'est la Nakba, la « catastrophe ».",
+    pourquoi: "C'est le point de départ du conflit israélo-arabe et de la question palestinienne, au cœur du Proche-Orient jusqu'à aujourd'hui." },
+  { id: "chine", t: "Mao proclame la République populaire de Chine", d: "1er octobre 1949", a: 1949, lat: 39.90, lon: 116.40, lieu: "Pékin", fils: ["gf"], pays: ["156","158"],
+    qui: "Communistes (Mao Zedong) contre nationalistes (Tchang Kaï-chek)",
+    quoi: "Après une longue guerre civile, les communistes prennent le pouvoir. Les nationalistes se replient sur l'île de Taïwan, que les États-Unis protégeront ensuite.",
+    pourquoi: "Le pays le plus peuplé du monde devient communiste : la guerre froide s'étend à l'Asie. La question de Taïwan date de là." },
+  { id: "ceca", t: "Déclaration Schuman", d: "9 mai 1950", a: 1950, lat: 48.86, lon: 2.35, lieu: "Paris", fils: ["eu"], pays: ["250","276","380","056","528","442"],
+    qui: "France (Schuman, Monnet), RFA (Adenauer), Italie, Belgique, Pays-Bas, Luxembourg",
+    quoi: "Le ministre français Robert Schuman propose de mettre en commun le charbon et l'acier de la France et de l'Allemagne, les industries de la guerre. Six pays fondent la CECA en 1951, puis la Communauté économique européenne avec le traité de Rome (1957).",
+    pourquoi: "Cinq ans après la guerre, les ennemis d'hier lient leurs économies pour rendre une nouvelle guerre entre eux impossible. C'est l'origine de l'Union européenne." },
+  { id: "coree", t: "Guerre de Corée", d: "1950 – 1953", a: 1950, f: 1953, lat: 38.3, lon: 127.2, lieu: "Corée", fils: ["gf"], pays: ["408","410","156","840"],
+    qui: "Corée du Nord et Chine (aidées par l'URSS) contre Corée du Sud, États-Unis et forces de l'ONU",
+    quoi: "La Corée du Nord communiste envahit le Sud en juin 1950. Les États-Unis interviennent sous le drapeau de l'ONU, la Chine envoie des centaines de milliers de soldats. Après trois ans de guerre, le front revient à son point de départ, autour du 38e parallèle.",
+    pourquoi: "C'est la première guerre « chaude » de la guerre froide. Il n'y a jamais eu de traité de paix, seulement un armistice (1953) : la Corée est toujours coupée en deux." },
+  { id: "dienbienphu", t: "Diên Biên Phu, fin de l'Indochine française", d: "Mars – mai 1954", a: 1954, lat: 21.39, lon: 103.02, lieu: "Vietnam", fils: ["deco"], pays: ["704","418","116","250"],
+    qui: "France contre Viêt-minh (Hô Chi Minh, général Giáp)",
+    quoi: "Après huit ans de guerre contre le Viêt-minh communiste, l'armée française est encerclée puis vaincue à Diên Biên Phu (7 mai 1954). Les accords de Genève (juillet 1954) mettent fin à l'Indochine française et coupent le Vietnam en deux au 17e parallèle.",
+    pourquoi: "Une armée européenne battue par un peuple colonisé : le choc résonne dans tout l'empire français, à commencer par l'Algérie, où l'insurrection éclate six mois plus tard." },
+  { id: "algerie", t: "Guerre d'Algérie", d: "1954 – 1962", a: 1954, f: 1962, lat: 36.75, lon: 3.06, lieu: "Algérie", fils: ["deco"], pays: ["012","250"],
+    qui: "France contre FLN (Front de libération nationale)",
+    quoi: "Le FLN déclenche l'insurrection le 1er novembre 1954. Pour la France, l'Algérie n'est pas une colonie comme les autres : ce sont des départements français, où vit un million d'Européens. Après huit ans de guerre, les accords d'Évian (mars 1962) mènent à l'indépendance, le 5 juillet 1962.",
+    pourquoi: "La guerre fait tomber la IVe République et ramène de Gaulle au pouvoir (1958). Environ 800 000 pieds-noirs quittent l'Algérie en 1962, et cette mémoire pèse encore sur les relations entre les deux pays." },
+  { id: "suez", t: "Crise de Suez", d: "Octobre – novembre 1956", a: 1956, lat: 30.6, lon: 32.3, lieu: "Canal de Suez, Égypte", fils: ["po"], pays: ["818","826","250","376"],
+    qui: "Égypte (Nasser) contre Royaume-Uni, France et Israël ; États-Unis et URSS en arbitres",
+    quoi: "Nasser nationalise le canal de Suez. Israël, le Royaume-Uni et la France attaquent l'Égypte après s'être entendus en secret. Ils gagnent sur le terrain, mais les États-Unis et l'URSS les obligent à se retirer.",
+    pourquoi: "C'est la fin de l'époque où Londres et Paris pouvaient agir seuls : les vrais maîtres du jeu sont désormais Washington et Moscou. Nasser devient le héros du monde arabe." },
+  { id: "afrique60", t: "1960, l'année de l'Afrique", d: "1960", a: 1960, lat: 8.5, lon: 12.5, lieu: "Afrique", fils: ["deco", "fa"],
+    pays: ["120","768","450","204","562","854","384","148","140","178","266","686","466","478","706","566","180"],
+    qui: "France, Royaume-Uni, Belgique et 17 nouveaux États",
+    quoi: "Dix-sept pays africains deviennent indépendants en une seule année, dont quatorze anciennes colonies françaises, le Nigeria (britannique) et le Congo belge. Dans les semaines qui suivent, le Congo plonge dans la guerre civile.",
+    pourquoi: "En quinze ans, la carte de l'Afrique passe des empires aux États. Mais la France garde des liens très étroits avec ses anciennes colonies (bases militaires, franc CFA, conseillers) : c'est ce qu'on appellera la « Françafrique »." },
+  { id: "mur", t: "Construction du mur de Berlin", d: "13 août 1961", a: 1961, lat: 52.52, lon: 13.40, lieu: "Berlin", fils: ["gf"], pays: ["276"],
+    qui: "RDA (Ulbricht) et URSS (Khrouchtchev)",
+    quoi: "En une nuit, la RDA ferme la frontière entre Berlin-Est et Berlin-Ouest, puis construit un mur. Il s'agit d'arrêter l'hémorragie : environ 2,7 millions d'Allemands de l'Est sont passés à l'Ouest depuis 1949.",
+    pourquoi: "Le mur devient le symbole de l'Europe coupée en deux. Sa chute, en 1989, sera celui de la fin de la guerre froide." },
+  { id: "cuba", t: "Crise des missiles de Cuba", d: "16 – 28 octobre 1962", a: 1962, lat: 22.0, lon: -79.5, lieu: "Cuba", fils: ["gf"], pays: ["192","840","643"],
+    arcs: [[[37.62, 55.76], [-79.5, 22.0]]],
+    qui: "États-Unis (Kennedy) contre URSS (Khrouchtchev) ; Cuba (Castro)",
+    quoi: "Des avions espions américains découvrent des missiles nucléaires soviétiques à Cuba, à 150 km de la Floride. Kennedy impose un blocus naval de l'île ; pendant treize jours, le monde frôle la guerre nucléaire. Khrouchtchev retire ses missiles, contre la promesse que les États-Unis n'envahiront pas Cuba et, en secret, le retrait de missiles américains installés en Turquie.",
+    pourquoi: "C'est le moment où la guerre froide a été le plus près de la guerre nucléaire. Ensuite, Washington et Moscou installent une ligne directe pour se parler en cas de crise : le « téléphone rouge » (1963)." },
+  { id: "vietnam", t: "Guerre du Vietnam", d: "1955 – 1975", a: 1955, f: 1975, lat: 16.5, lon: 107.0, lieu: "Vietnam", fils: ["gf"], pays: ["704","840","418","116"],
+    qui: "Nord-Vietnam et Viêt-cong (aidés par l'URSS et la Chine) contre Sud-Vietnam et États-Unis",
+    quoi: "Le Nord communiste veut réunifier le pays ; les États-Unis soutiennent le Sud. À partir de 1965, ils y envoient leur armée, jusqu'à plus de 500 000 soldats, sans parvenir à gagner. Ils se retirent en 1973 ; Saïgon tombe le 30 avril 1975 et le pays est réunifié sous un régime communiste.",
+    pourquoi: "C'est la première défaite des États-Unis. La guerre, vue chaque soir à la télévision, divise profondément la société américaine." },
+  { id: "sixjours", t: "Guerre des Six Jours", d: "5 – 10 juin 1967", a: 1967, lat: 31.2, lon: 34.6, lieu: "Israël et ses voisins", fils: ["po"], pays: ["376","818","400","760","275"],
+    qui: "Israël contre Égypte, Jordanie et Syrie",
+    quoi: "En six jours, Israël bat ses trois voisins et s'empare du Sinaï, de la bande de Gaza, de la Cisjordanie, de Jérusalem-Est et du plateau du Golan.",
+    pourquoi: "Ces « territoires occupés » sont depuis au cœur du conflit : colonies israéliennes en Cisjordanie, Gaza, statut de Jérusalem. L'ONU demande le retrait d'Israël (résolution 242), qui n'a jamais été complet." },
+  { id: "prague", t: "Le Printemps de Prague écrasé", d: "20 – 21 août 1968", a: 1968, lat: 50.08, lon: 14.44, lieu: "Tchécoslovaquie", fils: ["gf"], pays: ["203","703","643"],
+    qui: "Tchécoslovaquie (Dubček) contre URSS et pacte de Varsovie",
+    quoi: "Le dirigeant communiste Alexander Dubček veut un « socialisme à visage humain » : liberté de la presse, réformes. Dans la nuit du 20 au 21 août 1968, les chars du pacte de Varsovie envahissent le pays et mettent fin à l'expérience.",
+    pourquoi: "Moscou montre qu'aucun pays du bloc de l'Est n'a le droit d'en sortir, ni même de trop se réformer : c'est la « doctrine Brejnev »." },
+  { id: "kippour", t: "Guerre du Kippour et choc pétrolier", d: "Octobre 1973", a: 1973, lat: 30.0, lon: 32.6, lieu: "Sinaï et Golan", fils: ["po"], pays: ["376","818","760"],
+    qui: "Égypte (Sadate) et Syrie contre Israël (Golda Meir) ; pays arabes producteurs de pétrole",
+    quoi: "L'Égypte et la Syrie attaquent Israël le jour de la fête juive du Kippour (6 octobre). Israël, surpris, finit par repousser l'attaque. Les pays arabes producteurs de pétrole réduisent leur production et frappent d'embargo les alliés d'Israël : le prix du pétrole est multiplié par quatre.",
+    pourquoi: "Le pétrole devient une arme géopolitique, et la grande croissance d'après-guerre s'arrête en Occident. L'Égypte se tourne ensuite vers les États-Unis et signe la paix avec Israël (1979)." },
+  { id: "portugal", t: "Fin de l'empire portugais", d: "1974 – 1975", a: 1974, f: 1975, lat: -8.84, lon: 13.23, lieu: "Angola, Mozambique, Guinée-Bissau", fils: ["deco"], pays: ["024","508","624","620"],
+    qui: "Portugal contre mouvements de libération (MPLA, FRELIMO, PAIGC)",
+    quoi: "Au Portugal, la révolution des Œillets (25 avril 1974) renverse la dictature, usée par treize ans de guerres coloniales. Le nouveau pouvoir accorde l'indépendance à la Guinée-Bissau (1974), puis au Mozambique, au Cap-Vert, à São Tomé et à l'Angola (1975).",
+    pourquoi: "C'est la fin du dernier grand empire colonial européen. Mais l'Angola et le Mozambique plongent aussitôt dans des guerres civiles où l'Est et l'Ouest soutiennent chacun un camp." },
+  { id: "kolwezi", t: "Opération de Kolwezi", d: "19 mai 1978", a: 1978, lat: -10.71, lon: 25.47, lieu: "Zaïre (RD Congo)", fils: ["fa"], pays: ["180","250"],
+    qui: "France (Légion étrangère) et Zaïre (Mobutu) contre rebelles katangais",
+    quoi: "Des rebelles venus d'Angola s'emparent de Kolwezi, ville minière du Zaïre où vivent environ 2 000 Européens. La France y parachute la Légion étrangère, qui reprend la ville et évacue les Européens.",
+    pourquoi: "L'opération illustre le rôle de « gendarme de l'Afrique » que la France s'attribue alors, au service de régimes amis comme celui de Mobutu." },
+  { id: "iran", t: "Révolution islamique en Iran", d: "1979", a: 1979, lat: 35.69, lon: 51.39, lieu: "Téhéran", fils: ["po"], pays: ["364","840"],
+    qui: "Révolutionnaires (ayatollah Khomeini) contre le shah ; puis Iran contre États-Unis",
+    quoi: "Le shah, allié des États-Unis, est renversé ; l'ayatollah Khomeini instaure une république islamique. En novembre, des étudiants prennent en otage le personnel de l'ambassade américaine à Téhéran, pendant 444 jours.",
+    pourquoi: "Un pays clé du Moyen-Orient passe d'allié de l'Amérique à ennemi juré. L'opposition entre l'Iran d'un côté, les États-Unis, Israël et l'Arabie saoudite de l'autre, structure encore la région." },
+  { id: "afgha", t: "Invasion soviétique de l'Afghanistan", d: "Décembre 1979 – février 1989", a: 1979, f: 1989, lat: 34.53, lon: 69.17, lieu: "Afghanistan", fils: ["gf"], pays: ["004","643","586","840","682"],
+    arcs: [[[37.62, 55.76], [69.17, 34.53]]],
+    qui: "URSS et régime communiste afghan contre moudjahidines (aidés par les États-Unis, le Pakistan et l'Arabie saoudite)",
+    quoi: "L'Armée rouge entre en Afghanistan pour sauver un régime communiste menacé. Elle s'enlise face aux moudjahidines, des combattants islamistes armés par les États-Unis, et se retire en 1989.",
+    pourquoi: "C'est « le Vietnam de l'URSS », qui l'épuise juste avant sa chute. Parmi les volontaires venus combattre aux côtés des moudjahidines, il y a Oussama ben Laden." },
+  { id: "chutemur", t: "Chute du mur de Berlin", d: "9 novembre 1989", a: 1989, lat: 52.52, lon: 13.40, lieu: "Berlin", fils: ["gf"], pays: ["276","616","348","203","703","100","642"],
+    qui: "Les Allemands de l'Est contre le régime de la RDA ; Gorbatchev laisse faire",
+    quoi: "Après des mois de manifestations et de fuites vers l'Ouest, la RDA ouvre la frontière dans la confusion, le soir du 9 novembre. Les Berlinois franchissent le mur. En quelques mois, les régimes communistes d'Europe de l'Est tombent l'un après l'autre, et l'Allemagne est réunifiée le 3 octobre 1990.",
+    pourquoi: "C'est le symbole de la fin de la guerre froide : l'Europe n'est plus coupée en deux." },
+  { id: "golfe", t: "Guerre du Golfe", d: "Août 1990 – février 1991", a: 1990, f: 1991, lat: 29.37, lon: 47.98, lieu: "Koweït et Irak", fils: ["po"], pays: ["368","414","840","682"],
+    arcs: [[[-77.04, 38.90], [47.98, 29.37]]],
+    qui: "Irak (Saddam Hussein) contre une coalition de 35 pays menée par les États-Unis",
+    quoi: "L'Irak envahit le Koweït, petit émirat pétrolier, le 2 août 1990. Avec l'accord de l'ONU, une coalition menée par les États-Unis libère le Koweït en six semaines de guerre (janvier-février 1991).",
+    pourquoi: "C'est la première crise de l'après-guerre froide : l'URSS ne bloque plus l'ONU, et les États-Unis s'installent militairement dans le Golfe pour longtemps." },
+  { id: "urss", t: "Fin de l'URSS", d: "26 décembre 1991", a: 1991, lat: 55.76, lon: 37.62, lieu: "Moscou", fils: ["gf", "ap"], pays: USSR_IDS,
+    qui: "Gorbatchev (URSS), Eltsine (Russie) et les républiques soviétiques",
+    quoi: "Après l'échec d'un coup d'État contre Gorbatchev en août 1991, les républiques soviétiques proclament leur indépendance l'une après l'autre. Gorbatchev démissionne le 25 décembre ; le lendemain, l'URSS cesse d'exister et laisse place à quinze États, dont la Russie.",
+    pourquoi: "La guerre froide est finie et les États-Unis restent la seule superpuissance. Mais environ 25 millions de Russes se retrouvent hors de Russie, une question que Moscou rouvrira plus tard, en Ukraine notamment." },
+  { id: "maastricht", t: "Traité de Maastricht", d: "7 février 1992", a: 1992, lat: 50.85, lon: 5.69, lieu: "Maastricht, Pays-Bas", fils: ["eu"], pays: ["250","276","380","056","528","442","826","372","208","300","724","620"],
+    qui: "Les douze pays de la Communauté européenne",
+    quoi: "Les Douze transforment la Communauté européenne en Union européenne : citoyenneté européenne, politique étrangère commune, et surtout le chemin vers une monnaie unique, l'euro (en pièces et billets en 2002).",
+    pourquoi: "Après la chute du mur, l'Europe de l'Ouest choisit d'approfondir son union, autour d'une Allemagne réunifiée." },
+  { id: "yougo", t: "Guerres de Yougoslavie", d: "1991 – 2001", a: 1991, f: 2001, lat: 43.86, lon: 18.41, lieu: "Balkans", fils: ["ap"], pays: ["191","070","688","705","499","807"],
+    qui: "Serbie (Milošević), Croatie (Tuđman), Bosniaques, Kosovars ; ONU et OTAN",
+    quoi: "La Yougoslavie éclate en plusieurs États, dans une série de guerres (Croatie, Bosnie, Kosovo) qui font environ 130 000 morts. L'Europe revoit des camps et le « nettoyage ethnique », jusqu'au massacre de Srebrenica (juillet 1995) : environ 8 000 hommes et garçons bosniaques tués.",
+    pourquoi: "L'Europe découvre qu'elle ne sait pas arrêter une guerre à sa porte : ce sont les bombardements de l'OTAN qui y mettent fin, en Bosnie (1995) puis au Kosovo (1999)." },
+  { id: "rwanda", t: "Génocide des Tutsi au Rwanda", d: "Avril – juillet 1994", a: 1994, lat: -1.94, lon: 29.87, lieu: "Rwanda", fils: ["fa", "ap"], pays: ["646","250"],
+    qui: "Extrémistes hutu au pouvoir contre les Tutsi et les Hutu modérés ; FPR (Paul Kagame)",
+    quoi: "En cent jours, au moins 800 000 personnes, en grande majorité des Tutsi, sont massacrées par les extrémistes hutu au pouvoir. Le génocide s'arrête avec la victoire des rebelles du FPR.",
+    pourquoi: "La France, alliée du régime hutu, est mise en cause : en 2021, le rapport Duclert conclut à des « responsabilités lourdes et accablantes » de la France, sans complicité de génocide. L'ONU, présente sur place, n'a rien empêché." },
+  { id: "sept11", t: "Attentats du 11 septembre", d: "11 septembre 2001", a: 2001, lat: 40.71, lon: -74.01, lieu: "New York et Washington", fils: ["ap"], pays: ["840","004"],
+    arcs: [[[-74.01, 40.71], [69.17, 34.53]]],
+    qui: "Al-Qaïda (Oussama ben Laden) contre les États-Unis",
+    quoi: "Des terroristes d'Al-Qaïda détournent quatre avions de ligne : deux s'écrasent sur les tours du World Trade Center, un sur le Pentagone, le dernier en Pennsylvanie. Près de 3 000 morts. En octobre, les États-Unis attaquent l'Afghanistan des talibans, qui abritent Ben Laden.",
+    pourquoi: "Washington lance une « guerre contre le terrorisme » : vingt ans de guerre en Afghanistan (retrait en 2021) et l'invasion de l'Irak en 2003." },
+  { id: "irak", t: "Invasion de l'Irak", d: "20 mars 2003", a: 2003, lat: 33.31, lon: 44.36, lieu: "Irak", fils: ["po"], pays: ["368","840","826"],
+    qui: "États-Unis (Bush) et Royaume-Uni (Blair) contre l'Irak de Saddam Hussein",
+    quoi: "Les États-Unis et le Royaume-Uni envahissent l'Irak et renversent Saddam Hussein, en affirmant qu'il cache des armes de destruction massive. On n'en trouvera aucune. La France et l'Allemagne refusent de participer.",
+    pourquoi: "L'occupation plonge l'Irak dans le chaos et la guerre civile, d'où sortira l'organisation État islamique (Daech), qui proclame son « califat » en 2014." },
+  { id: "elargissement", t: "L'Union européenne s'élargit à l'Est", d: "1er mai 2004", a: 2004, lat: 52.23, lon: 21.01, lieu: "Europe centrale et orientale", fils: ["eu"], pays: ["616","203","703","348","705","233","428","440","196"],
+    qui: "L'Union européenne et dix nouveaux membres",
+    quoi: "Dix pays entrent dans l'Union européenne, dont huit anciens pays du bloc de l'Est : la Pologne, la Tchéquie, la Slovaquie, la Hongrie, la Slovénie et les trois pays baltes (plus Chypre et Malte).",
+    pourquoi: "Quinze ans après la chute du mur, l'ancienne Europe de l'Est rejoint l'Ouest, dans l'UE comme dans l'OTAN, ce que Moscou dénonce de plus en plus." },
+  { id: "printemps", t: "Printemps arabe", d: "Décembre 2010 – 2012", a: 2010, f: 2012, lat: 35.04, lon: 9.48, lieu: "Tunisie, puis monde arabe", fils: ["po"], pays: ["788","818","434","760","887"],
+    qui: "Les peuples contre les régimes (Ben Ali, Moubarak, Kadhafi, Assad…)",
+    quoi: "Le 17 décembre 2010, en Tunisie, un jeune vendeur ambulant, Mohamed Bouazizi, s'immole par le feu. La révolte chasse le président Ben Ali (14 janvier 2011), puis gagne l'Égypte (chute de Moubarak le 11 février), la Libye, le Yémen, Bahreïn et la Syrie.",
+    pourquoi: "Des dictatures installées depuis des décennies tombent en quelques semaines. Mais seule la Tunisie connaît une vraie transition démocratique, qui s'arrête en 2021 ; la Libye, le Yémen et la Syrie basculent dans la guerre." },
+  { id: "syrie", t: "Guerre en Syrie", d: "2011 – 2024", a: 2011, f: 2024, lat: 33.51, lon: 36.29, lieu: "Syrie", fils: ["po"], pays: ["760","643","364","792","840"],
+    qui: "Régime Assad (aidé par la Russie, l'Iran, le Hezbollah) contre rebelles (aidés par la Turquie, les pays du Golfe, les Occidentaux) ; Daech ; Kurdes",
+    quoi: "La répression des manifestations de 2011 tourne à la guerre civile. Daech s'installe dans l'est du pays, la Russie intervient pour sauver Assad (2015). Plus de 500 000 morts et environ 13 millions de déplacés et de réfugiés. Assad tombe le 8 décembre 2024.",
+    pourquoi: "La Syrie devient le terrain où s'affrontent puissances régionales et mondiales, et l'arrivée de réfugiés en Europe (2015) bouleverse la politique européenne." },
+  { id: "serval", t: "Opération Serval au Mali", d: "11 janvier 2013", a: 2013, lat: 14.9, lon: -3.9, lieu: "Mali", fils: ["fa"], pays: ["466","250"],
+    qui: "France et Mali contre groupes jihadistes",
+    quoi: "Des groupes jihadistes, maîtres du nord du Mali, avancent vers le sud. À la demande de Bamako, la France intervient et les repousse. L'opération devient Barkhane (2014), étendue à tout le Sahel.",
+    pourquoi: "Après des coups d'État au Mali, au Burkina Faso et au Niger, les nouveaux pouvoirs militaires se tournent vers la Russie (groupe Wagner) et poussent l'armée française au départ (2022-2023). C'est la fin d'un cycle pour la France en Afrique." },
+  { id: "crimee", t: "Annexion de la Crimée", d: "Mars 2014", a: 2014, lat: 44.95, lon: 34.10, lieu: "Crimée (Ukraine)", fils: ["ap"], pays: ["804","643"],
+    qui: "Russie (Poutine) contre Ukraine",
+    quoi: "Après la révolution de Maïdan, qui chasse à Kiev un président proche de Moscou, la Russie s'empare de la Crimée ukrainienne (annexion le 18 mars 2014, non reconnue par l'immense majorité des pays) et soutient des séparatistes armés dans le Donbass.",
+    pourquoi: "C'est la première annexion d'un territoire par la force en Europe depuis 1945. Huit ans plus tard, elle débouche sur l'invasion de toute l'Ukraine." },
+  { id: "brexit", t: "Brexit", d: "2016 – 2020", a: 2016, f: 2020, lat: 51.51, lon: -0.13, lieu: "Royaume-Uni", fils: ["eu"], pays: ["826"],
+    qui: "Royaume-Uni et Union européenne",
+    quoi: "Par référendum (23 juin 2016), les Britanniques votent à 52 % pour quitter l'Union européenne. Après quatre ans de négociations, le Royaume-Uni en sort le 31 janvier 2020.",
+    pourquoi: "Pour la première fois, un pays quitte l'Union au lieu d'y entrer : l'Europe découvre que sa construction n'est pas irréversible." },
+  { id: "ukraine", t: "Invasion russe de l'Ukraine", d: "24 février 2022", a: 2022, lat: 50.45, lon: 30.52, lieu: "Ukraine", fils: ["ap"], pays: ["804","643","112"],
+    qui: "Russie contre Ukraine (soutenue par l'OTAN et l'Union européenne)",
+    quoi: "La Russie lance une invasion à grande échelle de l'Ukraine, en partie depuis la Biélorussie. L'offensive sur Kiev échoue, et le conflit devient une longue guerre d'usure à l'est et au sud du pays. Les Occidentaux arment l'Ukraine et sanctionnent la Russie.",
+    pourquoi: "C'est la plus grande guerre en Europe depuis 1945. Elle pousse la Finlande (2023) puis la Suède (2024) dans l'OTAN, et rapproche la Russie de la Chine." },
+  { id: "gaza", t: "Le 7 octobre et la guerre de Gaza", d: "7 octobre 2023", a: 2023, lat: 31.42, lon: 34.37, lieu: "Israël et bande de Gaza", fils: ["po"], pays: ["376","275","422","364","887"],
+    qui: "Hamas contre Israël ; puis Israël contre le Hezbollah (Liban), les Houthis (Yémen) et l'Iran",
+    quoi: "Le Hamas attaque Israël depuis Gaza : environ 1 200 morts et 250 otages. Israël riposte par une guerre dévastatrice dans la bande de Gaza, qui fait des dizaines de milliers de morts palestiniens.",
+    pourquoi: "Le conflit israélo-palestinien revient au centre de la géopolitique mondiale, et la guerre s'étend au Liban, au Yémen et jusqu'à l'Iran." }
+].sort((x, y) => x.a - y.a);
+
+const FIL = Object.fromEntries(FILS.map(f => [f.id, f]));
+const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+
+// =====================================================================
+// DONNÉES — l'état du monde (simplifié pour la maquette)
+// =====================================================================
+const NOMS = {"004":"Afghanistan","008":"Albanie","010":"Antarctique","012":"Algérie","024":"Angola","031":"Azerbaïdjan","032":"Argentine","036":"Australie","040":"Autriche","044":"Bahamas","050":"Bangladesh","051":"Arménie","056":"Belgique","064":"Bhoutan","068":"Bolivie","070":"Bosnie-Herzégovine","072":"Botswana","076":"Brésil","084":"Belize","090":"Îles Salomon","096":"Brunei","100":"Bulgarie","104":"Birmanie","108":"Burundi","112":"Biélorussie","116":"Cambodge","120":"Cameroun","124":"Canada","140":"Centrafrique","144":"Sri Lanka","148":"Tchad","152":"Chili","156":"Chine","158":"Taïwan","170":"Colombie","178":"Congo","180":"RD Congo","188":"Costa Rica","191":"Croatie","192":"Cuba","196":"Chypre","203":"Tchéquie","204":"Bénin","208":"Danemark","214":"République dominicaine","218":"Équateur","222":"Salvador","226":"Guinée équatoriale","231":"Éthiopie","232":"Érythrée","233":"Estonie","238":"Malouines","242":"Fidji","246":"Finlande","250":"France","260":"Terres australes françaises","262":"Djibouti","266":"Gabon","268":"Géorgie","270":"Gambie","275":"Palestine","276":"Allemagne","288":"Ghana","300":"Grèce","304":"Groenland","320":"Guatemala","324":"Guinée","328":"Guyana","332":"Haïti","340":"Honduras","348":"Hongrie","352":"Islande","356":"Inde","360":"Indonésie","364":"Iran","368":"Irak","372":"Irlande","376":"Israël","380":"Italie","384":"Côte d'Ivoire","388":"Jamaïque","392":"Japon","398":"Kazakhstan","400":"Jordanie","404":"Kenya","408":"Corée du Nord","410":"Corée du Sud","414":"Koweït","417":"Kirghizistan","418":"Laos","422":"Liban","426":"Lesotho","428":"Lettonie","430":"Liberia","434":"Libye","440":"Lituanie","442":"Luxembourg","450":"Madagascar","454":"Malawi","458":"Malaisie","466":"Mali","478":"Mauritanie","484":"Mexique","496":"Mongolie","498":"Moldavie","499":"Monténégro","504":"Maroc","508":"Mozambique","512":"Oman","516":"Namibie","524":"Népal","528":"Pays-Bas","540":"Nouvelle-Calédonie","548":"Vanuatu","554":"Nouvelle-Zélande","558":"Nicaragua","562":"Niger","566":"Nigeria","578":"Norvège","586":"Pakistan","591":"Panama","598":"Papouasie-Nouvelle-Guinée","600":"Paraguay","604":"Pérou","608":"Philippines","616":"Pologne","620":"Portugal","624":"Guinée-Bissau","626":"Timor oriental","630":"Porto Rico","634":"Qatar","642":"Roumanie","643":"Russie","646":"Rwanda","682":"Arabie saoudite","686":"Sénégal","688":"Serbie","694":"Sierra Leone","703":"Slovaquie","704":"Vietnam","705":"Slovénie","706":"Somalie","710":"Afrique du Sud","716":"Zimbabwe","724":"Espagne","728":"Soudan du Sud","729":"Soudan","732":"Sahara occidental","740":"Suriname","748":"Eswatini","752":"Suède","756":"Suisse","760":"Syrie","762":"Tadjikistan","764":"Thaïlande","768":"Togo","780":"Trinité-et-Tobago","784":"Émirats arabes unis","788":"Tunisie","792":"Turquie","795":"Turkménistan","800":"Ouganda","804":"Ukraine","807":"Macédoine du Nord","818":"Égypte","826":"Royaume-Uni","834":"Tanzanie","840":"États-Unis","854":"Burkina Faso","858":"Uruguay","860":"Ouzbékistan","862":"Venezuela","887":"Yémen","894":"Zambie"};
+
+const URSS = new Set(USSR_IDS);
+const YOUGO = new Set(["191","070","688","705","499","807"]);
+const TCHECO = new Set(["203","703"]);
+
+const ANCIENS = {
+  "276": [[1945,1948,"Allemagne occupée"],[1949,1990,"RFA et RDA"]],
+  "704": [[1945,1953,"Indochine française"],[1954,1975,"Nord-Vietnam et Sud-Vietnam"]],
+  "418": [[1945,1952,"Indochine française"]],
+  "116": [[1945,1952,"Indochine française"],[1975,1978,"Kampuchéa démocratique"]],
+  "180": [[1945,1959,"Congo belge"],[1971,1996,"Zaïre"]],
+  "646": [[1945,1961,"Ruanda-Urundi"]], "108": [[1945,1961,"Ruanda-Urundi"]],
+  "854": [[1945,1983,"Haute-Volta"]], "204": [[1945,1974,"Dahomey"]], "466": [[1945,1959,"Soudan français"]],
+  "144": [[1945,1971,"Ceylan"]], "716": [[1945,1979,"Rhodésie"]], "894": [[1945,1963,"Rhodésie du Nord"]],
+  "454": [[1945,1963,"Nyassaland"]], "834": [[1945,1963,"Tanganyika"]], "288": [[1945,1956,"Côte-de-l'Or"]],
+  "356": [[1945,1946,"Inde britannique"]], "586": [[1945,1946,"Inde britannique"]],
+  "050": [[1945,1946,"Inde britannique"],[1947,1970,"Pakistan oriental"]],
+  "360": [[1945,1949,"Indes néerlandaises"]], "516": [[1945,1989,"Sud-Ouest africain"]],
+  "072": [[1945,1965,"Bechuanaland"]], "426": [[1945,1965,"Basutoland"]], "748": [[1945,2017,"Swaziland"]],
+  "458": [[1945,1962,"Malaya"]], "376": [[1945,1947,"Palestine mandataire"]], "275": [[1945,1947,"Palestine mandataire"]],
+  "626": [[1976,1999,"Timor oriental, occupé par l'Indonésie"]],
+  "262": [[1945,1966,"Côte française des Somalis"],[1967,1976,"Territoire des Afars et des Issas"]],
+  "226": [[1945,1967,"Guinée espagnole"]], "732": [[1945,1975,"Sahara espagnol"]], "624": [[1945,1973,"Guinée portugaise"]],
+  "740": [[1945,1974,"Guyane néerlandaise"]], "328": [[1945,1965,"Guyane britannique"]], "084": [[1945,1972,"Honduras britannique"]],
+  "887": [[1967,1989,"Yémen du Nord et Yémen du Sud"]], "728": [[1945,2010,"Soudan"]], "232": [[1952,1992,"Éthiopie"]],
+  "688": [[1992,2006,"Serbie-et-Monténégro"]], "499": [[1992,2006,"Serbie-et-Monténégro"]], "807": [[1992,2018,"Macédoine"]]
+};
+
+// [puissance coloniale, année d'indépendance, note facultative]
+const COLONIES = {
+  "012":["France",1962],"504":["France",1956],"788":["France",1956],"478":["France",1960],"466":["France",1960],"686":["France",1960],
+  "324":["France",1958],"384":["France",1960],"854":["France",1960],"562":["France",1960],"148":["France",1960],"204":["France",1960],
+  "768":["France",1960],"120":["France",1960],"140":["France",1960],"266":["France",1960],"178":["France",1960],"450":["France",1960],
+  "262":["France",1977],"704":["France",1954],"418":["France",1953],"116":["France",1953],"760":["France (mandat)",1946],
+  "356":["Royaume-Uni",1947],"586":["Royaume-Uni",1947],"050":["Royaume-Uni",1947],"144":["Royaume-Uni",1948],"104":["Royaume-Uni",1948],
+  "458":["Royaume-Uni",1957],"288":["Royaume-Uni",1957],"566":["Royaume-Uni",1960],"694":["Royaume-Uni",1961],"834":["Royaume-Uni",1961],
+  "800":["Royaume-Uni",1962],"404":["Royaume-Uni",1963],"454":["Royaume-Uni",1964],"894":["Royaume-Uni",1964],"270":["Royaume-Uni",1965],
+  "072":["Royaume-Uni",1966],"426":["Royaume-Uni",1966],"748":["Royaume-Uni",1968],"716":["Royaume-Uni (pouvoir blanc dissident à partir de 1965)",1980],
+  "729":["Royaume-Uni et Égypte",1956],"728":["Royaume-Uni et Égypte",1956],"706":["Italie et Royaume-Uni",1960],"400":["Royaume-Uni (mandat)",1946],
+  "376":["Royaume-Uni (mandat)",1948],"275":["Royaume-Uni (mandat)",1948],"196":["Royaume-Uni",1960],"414":["Royaume-Uni (protectorat)",1961],
+  "784":["Royaume-Uni (protectorat)",1971],"634":["Royaume-Uni (protectorat)",1971],"328":["Royaume-Uni",1966],"084":["Royaume-Uni",1981],
+  "388":["Royaume-Uni",1962],"780":["Royaume-Uni",1962],"044":["Royaume-Uni",1973],"242":["Royaume-Uni",1970],"096":["Royaume-Uni (protectorat)",1984],
+  "180":["Belgique",1960],"646":["Belgique",1962],"108":["Belgique",1962],
+  "624":["Portugal",1974],"024":["Portugal",1975],"508":["Portugal",1975],"626":["Portugal, puis occupé par l'Indonésie (1975-1999)",2002],
+  "360":["Pays-Bas",1949],"740":["Pays-Bas",1975],
+  "732":["Espagne",1976,"Colonie espagnole jusqu'en 1976, puis contrôlé par le Maroc"],"226":["Espagne",1968],
+  "434":["Italie, puis administration britannique et française",1951],
+  "608":["États-Unis",1946],"598":["Australie",1975],"516":["Afrique du Sud",1990]
+};
+
+const DIVISES = {
+  "276": [1945, 1990, "Occupée par les Alliés (1945-1949), puis coupée en deux : RFA à l'Ouest (OTAN), RDA à l'Est (pacte de Varsovie)"],
+  "704": [1954, 1975, "Coupé en deux : Nord communiste, Sud allié des États-Unis"]
+};
+
+// [début, fin incluse]
+const COMMUNISTES = {
+  "643":[1945,1991],"804":[1945,1991],"112":[1945,1991],"498":[1945,1991],"233":[1945,1991],"428":[1945,1991],"440":[1945,1991],
+  "268":[1945,1991],"051":[1945,1991],"031":[1945,1991],"398":[1945,1991],"860":[1945,1991],"795":[1945,1991],"417":[1945,1991],"762":[1945,1991],
+  "616":[1947,1989],"203":[1948,1989],"703":[1948,1989],"348":[1947,1989],"642":[1947,1989],"100":[1946,1989],"008":[1946,1991],
+  "496":[1945,1990],"156":[1949,2026],"408":[1948,2026],"192":[1961,2026],"418":[1975,2026],"704":[1976,2026],
+  "116":[1975,1991],"004":[1978,1992],"231":[1974,1991],"024":[1975,1991],"508":[1975,1990]
+};
+
+// année d'entrée
+const OTAN = {
+  "056":1949,"124":1949,"208":1949,"250":1949,"352":1949,"380":1949,"442":1949,"528":1949,"578":1949,"620":1949,"826":1949,"840":1949,"304":1949,
+  "300":1952,"792":1952,"276":1955,"724":1982,
+  "203":1999,"348":1999,"616":1999,
+  "100":2004,"233":2004,"428":2004,"440":2004,"642":2004,"703":2004,"705":2004,
+  "008":2009,"191":2009,"499":2017,"807":2020,"246":2023,"752":2024
+};
+const OTAN_NOTE = {
+  "276": "Dans l'OTAN : la RFA depuis 1955, l'Allemagne réunifiée depuis 1990",
+  "304": "Territoire danois, dans l'OTAN depuis 1949",
+  "250": "Membre de l'OTAN depuis 1949 (hors du commandement intégré de 1966 à 2009)"
+};
+
+// [début, fin incluse, traité]
+const RIO = "traité de Rio, 1947";
+const ALLIES = {
+  "392":[1951,2026],"410":[1953,2026],"036":[1951,2026],"554":[1951,1986],"608":[1951,2026],"158":[1954,1979],"764":[1954,2026],
+  "586":[1954,1979],"364":[1955,1979],"368":[1955,1958],"724":[1953,1981],
+  "032":[1947,2026,RIO],"068":[1947,2012,RIO],"076":[1947,2026,RIO],"152":[1947,2026,RIO],"170":[1947,2026,RIO],"188":[1947,2026,RIO],
+  "192":[1947,1960,RIO],"214":[1947,2026,RIO],"218":[1947,2014,RIO],"222":[1947,2026,RIO],"320":[1947,2026,RIO],"332":[1947,2026,RIO],
+  "340":[1947,2026,RIO],"484":[1947,2004,RIO],"558":[1947,2014,RIO],"591":[1947,2026,RIO],"600":[1947,2026,RIO],"604":[1947,2026,RIO],
+  "858":[1947,2026,RIO],"862":[1947,2013,RIO],"780":[1967,2026,RIO],"044":[1982,2026,RIO]
+};
+
+const COUL = { otan: "#3566c4", allie: "#6e94cf", communiste: "#b8423f", colonie: "url(#hachure)", divise: "url(#raye)", autre: "#414b63" };
+const LIB = { otan: "OTAN", allie: "Allié des États-Unis", communiste: "Monde communiste", colonie: "Colonie", divise: "Pays coupé en deux", autre: "Ni dans un bloc, ni colonie" };
+
+function etat(id, y) {
+  if (!id) return { cat: "autre" };
+  const c = COLONIES[id];
+  if (c && y < c[1]) return { cat: "colonie", note: c[2] || ("Colonie : " + c[0] + " · indépendance en " + c[1]) };
+  const d = DIVISES[id];
+  if (d && y >= d[0] && y <= d[1]) return { cat: "divise", note: d[2] };
+  if (YOUGO.has(id) && y <= 1991) return { cat: "autre", note: "Communiste, mais hors du bloc soviétique depuis la rupture entre Tito et Staline (1948)" };
+  const r = COMMUNISTES[id];
+  if (r && y >= r[0] && y <= r[1]) return { cat: "communiste", note: URSS.has(id) ? "Partie de l'URSS" : "Régime communiste" };
+  const n = OTAN[id];
+  if (n && y >= n) return { cat: "otan", note: OTAN_NOTE[id] || ("Membre de l'OTAN depuis " + n) };
+  const a = ALLIES[id];
+  if (a && y >= a[0] && y <= a[1]) return { cat: "allie", note: "Allié des États-Unis (" + (a[2] || "traité de défense") + ")" };
+  return { cat: "autre" };
+}
+
+function nomPays(feat, y) {
+  const id = feat.nid;
+  const now = NOMS[id] || (feat.properties && feat.properties.name) || "?";
+  let old = null;
+  if (URSS.has(id) && y <= 1991) old = "URSS";
+  else if (YOUGO.has(id) && y <= 1991) old = "Yougoslavie";
+  else if (TCHECO.has(id) && y <= 1992) old = "Tchécoslovaquie";
+  else if (ANCIENS[id]) { const m = ANCIENS[id].find(p => y >= p[0] && y <= p[1]); if (m) old = m[2]; }
+  return old && old !== now ? old + " <i>(aujourd'hui : " + now + ")</i>" : now;
+}
+
+// =====================================================================
+// ÉTAT DE LA MAQUETTE
+// =====================================================================
+let annee = 1962, selId = "cuba", filActif = null, mode = "etat";
+let zoom = 1, baseScale = 300, playing = null, dragging = false;
+let countries = [];
+
+const stage = document.getElementById("stage");
+const card = document.getElementById("card");
+const tip = document.getElementById("tip");
+const playBtn = document.getElementById("play");
+const threadBar = document.getElementById("threadBar");
+
+// ---------- info-bulle ----------
+function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(ev); }
+function moveTip(ev) {
+  const pad = 14; let x = ev.clientX + pad, y = ev.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+// =====================================================================
+// GLOBE
+// =====================================================================
+const svg = d3.select("#globe");
+const projection = d3.geoOrthographic().precision(0.4).clipAngle(90).rotate([25, -32]);
+const path = d3.geoPath(projection);
+
+const defs = svg.append("defs");
+const ocean = defs.append("radialGradient").attr("id", "ocean").attr("cx", "40%").attr("cy", "35%").attr("r", "75%");
+ocean.append("stop").attr("offset", "0%").attr("stop-color", "#1f4f86");
+ocean.append("stop").attr("offset", "100%").attr("stop-color", "#0a1d38");
+const halo = defs.append("radialGradient").attr("id", "halo");
+halo.append("stop").attr("offset", "86%").attr("stop-color", "#4f8cff").attr("stop-opacity", 0.22);
+halo.append("stop").attr("offset", "100%").attr("stop-color", "#4f8cff").attr("stop-opacity", 0);
+const hat = defs.append("pattern").attr("id", "hachure").attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
+hat.append("rect").attr("width", 6).attr("height", 6).attr("fill", "#6e5426");
+hat.append("rect").attr("width", 3).attr("height", 6).attr("fill", "#c79a45");
+const ray = defs.append("pattern").attr("id", "raye").attr("width", 8).attr("height", 8).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
+ray.append("rect").attr("width", 8).attr("height", 8).attr("fill", "#3566c4");
+ray.append("rect").attr("width", 4).attr("height", 8).attr("fill", "#b8423f");
+
+const gHalo = svg.append("circle").attr("fill", "url(#halo)");
+const gSphere = svg.append("path").datum({ type: "Sphere" }).attr("fill", "url(#ocean)");
+const gGrat = svg.append("path").datum(d3.geoGraticule10()).attr("class", "graticule");
+const gCountries = svg.append("g");
+const gOutline = svg.append("g");
+const gThread = svg.append("g");
+const gArcs = svg.append("g");
+const gEvents = svg.append("g");
+
+function applyScale() { projection.scale(baseScale * zoom); }
+
+function layout() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const cardW = card.offsetWidth ? card.offsetWidth + 24 : 0;
+  const availW = Math.max(240, w - cardW);
+  baseScale = Math.max(90, Math.min(availW * 0.45, h * 0.44));
+  projection.translate([availW / 2, h / 2 + 6]);
+  applyScale();
+  const hint = document.getElementById("hint"), leg = document.getElementById("legend");
+  const hw = hint.offsetWidth || 330;
+  const hx = Math.max(availW / 2, leg.offsetLeft + leg.offsetWidth + hw / 2 + 12);
+  hint.style.left = hx + "px";
+  hint.style.visibility = hx + hw / 2 > availW - 8 ? "hidden" : "visible";
+  threadBar.style.left = (availW / 2) + "px";
+  render();
+}
+
+function visibleOnGlobe(lon, lat) {
+  const r = projection.rotate();
+  return d3.geoDistance([lon, lat], [-r[0], -r[1]]) < Math.PI / 2 - 0.02;
+}
+
+function seqFil(id) { return EVENTS.filter(e => e.fils.includes(id || filActif)); }
+
+function eventsAffiches() {
+  if (filActif) return seqFil();
+  return EVENTS.filter(e => (e.id === selId && !playing) || (annee >= e.a && annee <= (e.f || e.a) + 4));
+}
+function opaciteEvent(e) {
+  if (filActif || e.id === selId) return 1;
+  const fin = e.f || e.a;
+  return annee <= fin ? 1 : Math.max(0.25, 1 - (annee - fin) / 5);
+}
+function couleurEvent(e) { return FIL[filActif && e.fils.includes(filActif) ? filActif : e.fils[0]].c; }
+
+function fillFor(feat) { return mode === "neutre" ? COUL.autre : COUL[etat(feat.nid, annee).cat]; }
+function recolor() { gCountries.selectAll("path").attr("fill", fillFor); }
+
+function render() {
+  const t = projection.translate(), s = projection.scale();
+  gHalo.attr("cx", t[0]).attr("cy", t[1]).attr("r", s * 1.08);
+  gSphere.attr("d", path);
+  gGrat.attr("d", path);
+  gCountries.selectAll("path").attr("d", path);
+
+  const sel = EV[selId];
+  const outl = sel ? countries.filter(c => sel.pays.includes(c.nid)) : [];
+  gOutline.selectAll("path").data(outl, d => d.nid).join("path").attr("class", "outline").attr("d", path);
+
+  if (filActif) {
+    const line = { type: "LineString", coordinates: seqFil().map(e => [e.lon, e.lat]) };
+    gThread.selectAll("path").data([line]).join("path").attr("class", "thread-line").attr("stroke", FIL[filActif].c).attr("d", path);
+  } else gThread.selectAll("path").remove();
+
+  const arcs = sel && sel.arcs ? sel.arcs : [];
+  gArcs.selectAll("path").data(arcs).join("path").attr("class", "arc")
+    .attr("stroke", sel ? couleurEvent(sel) : "#fff")
+    .attr("d", a => path({ type: "LineString", coordinates: a }));
+
+  const evs = eventsAffiches();
+  const num = filActif ? Object.fromEntries(seqFil().map((e, i) => [e.id, i + 1])) : null;
+  const r0 = 5.5 + Math.log2(Math.max(1, zoom)) * 1.5;
+  const groups = gEvents.selectAll("g.evg").data(evs, d => d.id).join(enter => {
+    const g = enter.append("g").attr("class", "evg");
+    g.append("circle").attr("class", "pulse");
+    g.append("circle").attr("class", "ev")
+      .on("mouseenter", (ev, d) => showTip(ev, "<b>" + d.t + "</b><span>" + d.d + "</span>"))
+      .on("mousemove", moveTip).on("mouseleave", hideTip)
+      .on("click", (ev, d) => { ev.stopPropagation(); hideTip(); selectEvent(d.id); });
+    g.append("text").attr("class", "ev-num");
+    return g;
+  });
+  groups.each(function (e) {
+    const g = d3.select(this);
+    const vis = visibleOnGlobe(e.lon, e.lat);
+    g.style("display", vis ? null : "none");
+    if (!vis) return;
+    const p = projection([e.lon, e.lat]);
+    const c = couleurEvent(e), isSel = e.id === selId;
+    const r = filActif ? r0 + 3 : (isSel ? r0 + 2 : r0);
+    g.attr("transform", "translate(" + p[0] + "," + p[1] + ")").style("opacity", opaciteEvent(e));
+    g.select(".pulse").attr("r", r).attr("stroke", c).style("display", isSel ? null : "none");
+    g.select(".ev").attr("r", r).attr("fill", c).attr("stroke-width", isSel ? 2.5 : 1.5);
+    g.select(".ev-num").text(num ? num[e.id] : "");
+  });
+  groups.sort((a, b) => (a.id === selId) - (b.id === selId));
+}
+
+function zoomFil(id) {
+  const s = seqFil(id); let d = 0;
+  for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++)
+    d = Math.max(d, d3.geoDistance([s[i].lon, s[i].lat], [s[j].lon, s[j].lat]));
+  return Math.max(1, Math.min(3.2, 1.3 / Math.max(d, 0.01)));
+}
+
+function flyTo(lon, lat, zt) {
+  const r0 = projection.rotate();
+  const dl = ((((-lon) - r0[0]) % 360) + 540) % 360 - 180;
+  const r1 = [r0[0] + dl, -lat, 0];
+  const z0 = zoom, z1 = zt != null ? zt : Math.max(zoom, 1);
+  const ir = d3.interpolate(r0, r1);
+  svg.interrupt("fly");
+  svg.transition("fly").duration(1100).ease(d3.easeCubicInOut).tween("rot", () => t => {
+    projection.rotate(ir(t)); zoom = z0 + (z1 - z0) * t; applyScale(); render();
+  });
+}
+
+svg.call(d3.drag()
+  .on("start", () => { svg.interrupt("fly"); dragging = true; hideTip(); })
+  .on("drag", ev => {
+    const k = 57.3 / projection.scale(), r = projection.rotate();
+    projection.rotate([r[0] + ev.dx * k, Math.max(-85, Math.min(85, r[1] - ev.dy * k)), r[2]]);
+    render();
+  })
+  .on("end", () => { dragging = false; }));
+
+svg.node().addEventListener("wheel", ev => {
+  ev.preventDefault(); svg.interrupt("fly");
+  zoom = Math.max(0.7, Math.min(8, zoom * Math.exp(-ev.deltaY * 0.0012)));
+  applyScale(); render();
+}, { passive: false });
+
+// =====================================================================
+// FRISE
+// =====================================================================
+const friseEl = document.getElementById("frise");
+const fsvg = d3.select("#friseSvg");
+const FR = { left: 170, right: 22, top: 32, row: 26 };
+let x = null, cursorG = null;
+
+const dragAnnee = d3.drag()
+  .on("start drag", ev => { stopPlay(); setYear(x.invert(ev.x)); })
+  .on("end", () => {
+    const e = EV[selId];
+    if (e && !filActif && (annee < e.a || annee > (e.f || e.a) + 4)) { selId = null; renderCard(); drawFrise(); render(); }
+  });
+
+function drawFrise() {
+  const W = friseEl.clientWidth, H = friseEl.clientHeight;
+  fsvg.selectAll("*").remove();
+  x = d3.scaleLinear().domain([1945, 2026]).range([FR.left, W - FR.right]).clamp(true);
+
+  fsvg.append("rect").attr("x", FR.left - 8).attr("y", 0).attr("width", Math.max(0, W - FR.left - FR.right + 16)).attr("height", H)
+    .attr("fill", "transparent").style("cursor", "ew-resize").call(dragAnnee);
+
+  const ax = fsvg.append("g").attr("class", "axis").style("pointer-events", "none");
+  for (let y = 1945; y <= 2026; y++) {
+    const major = y % 10 === 0, mid = y % 5 === 0;
+    ax.append("line").attr("x1", x(y)).attr("x2", x(y)).attr("y1", major ? 15 : (mid ? 19 : 22)).attr("y2", 26).attr("stroke-width", major ? 1 : 0.6);
+    if (major || y === 1945) ax.append("text").attr("x", x(y)).attr("y", 11).attr("text-anchor", "middle").text(y);
+  }
+
+  FILS.forEach((f, i) => {
+    const y0 = FR.top + i * FR.row;
+    const g = fsvg.append("g").style("opacity", filActif && filActif !== f.id ? 0.28 : 1);
+    g.append("text").attr("class", "band-label").attr("x", FR.left - 12).attr("y", y0 + 15).attr("text-anchor", "end").attr("fill", f.c).text(f.nom)
+      .on("mouseenter", ev => showTip(ev, "<b>" + f.nom + "</b><span>" + f.desc + "</span><br><span style='color:" + f.c + "'>Clique pour suivre ce fil</span>"))
+      .on("mousemove", moveTip).on("mouseleave", hideTip)
+      .on("click", () => { hideTip(); activerFil(f.id); });
+    g.append("rect").attr("x", x(f.debut)).attr("y", y0 + 4).attr("width", Math.max(2, x(f.fin) - x(f.debut))).attr("height", 16).attr("rx", 8)
+      .attr("fill", f.c).attr("opacity", 0.14).style("pointer-events", "none");
+    seqFil(f.id).forEach(e => {
+      if (e.f && e.f > e.a) g.append("rect").attr("x", x(e.a)).attr("y", y0 + 9).attr("width", x(e.f) - x(e.a)).attr("height", 6).attr("rx", 3)
+        .attr("fill", f.c).attr("opacity", 0.5).style("pointer-events", "none");
+      const isSel = e.id === selId;
+      g.append("circle").attr("cx", x(e.a)).attr("cy", y0 + 12).attr("r", isSel ? 6.5 : 4.5).attr("fill", f.c)
+        .attr("stroke", isSel ? "#fff" : "#0a1124").attr("stroke-width", isSel ? 2 : 1.5).style("cursor", "pointer")
+        .on("mouseenter", ev => showTip(ev, "<b>" + e.t + "</b><span>" + e.d + "</span>"))
+        .on("mousemove", moveTip).on("mouseleave", hideTip)
+        .on("click", ev => { ev.stopPropagation(); hideTip(); selectEvent(e.id); });
+    });
+  });
+
+  cursorG = fsvg.append("g").style("pointer-events", "none");
+  cursorG.append("line").attr("class", "cur-line").attr("y1", 26).attr("y2", H - 4).attr("stroke", "#fbbf24").attr("stroke-width", 1.5);
+  cursorG.append("rect").attr("class", "cur-box").attr("y", 1).attr("width", 40).attr("height", 16).attr("rx", 4).attr("fill", "#fbbf24");
+  cursorG.append("text").attr("class", "cur-txt").attr("y", 13).attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", "#0a1124");
+  updateCursor();
+}
+
+function updateCursor() {
+  if (!cursorG || !x) return;
+  const cx = x(annee);
+  cursorG.select(".cur-line").attr("x1", cx).attr("x2", cx);
+  cursorG.select(".cur-box").attr("x", cx - 20);
+  cursorG.select(".cur-txt").attr("x", cx).text(annee);
+}
+
+// =====================================================================
+// LIENS ENTRE LES MORCEAUX
+// =====================================================================
+function setYear(y, opts) {
+  annee = Math.max(1945, Math.min(2026, Math.round(y)));
+  document.getElementById("yearBig").textContent = annee;
+  renderActiveThreads();
+  updateCursor();
+  if (!(opts && opts.noRender)) { recolor(); render(); }
+}
+
+function renderActiveThreads() {
+  const act = FILS.filter(f => annee >= f.debut && annee <= f.fin);
+  document.getElementById("activeThreads").innerHTML = act.map(f =>
+    "<span class='chip' data-fil='" + f.id + "' style='color:" + f.c + ";border-color:" + f.c + "55'>" + f.nom + "</span>").join("");
+}
+
+function selectEvent(id, opts) {
+  const e = EV[id]; if (!e) return;
+  if (filActif && !e.fils.includes(filActif)) filActif = null;
+  selId = id;
+  setYear(e.a, { noRender: true });
+  if (!(opts && opts.fly === false)) flyTo(e.lon, e.lat, filActif ? zoomFil(filActif) : null);
+  renderCard(); updateThreadBar(); drawFrise(); recolor(); render();
+}
+
+function activerFil(id) {
+  stopPlay();
+  filActif = id;
+  selectEvent(seqFil()[0].id);
+}
+
+function quitterFil() {
+  filActif = null; updateThreadBar(); drawFrise(); renderCard(); render();
+  const r = projection.rotate(); flyTo(-r[0], -r[1], 1);
+}
+
+function updateThreadBar() {
+  document.getElementById("yearBox").style.top = filActif ? "60px" : "12px";
+  if (!filActif) { threadBar.style.display = "none"; return; }
+  const f = FIL[filActif], seq = seqFil(), i = seq.findIndex(e => e.id === selId);
+  threadBar.style.display = "flex"; threadBar.style.borderColor = f.c + "88";
+  threadBar.innerHTML = "<span style='color:" + f.c + ";font-weight:600'>● Fil : " + f.nom + "</span>" +
+    "<span style='color:#94a0b8'>étape " + (i + 1) + " / " + seq.length + "</span>" +
+    "<button data-step='-1'" + (i <= 0 ? " disabled" : "") + ">◀</button>" +
+    "<button data-step='1'" + (i >= seq.length - 1 ? " disabled" : "") + ">▶</button>" +
+    "<button data-quit='1'>✕ Quitter le fil</button>";
+}
+
+function welcomeHtml() {
+  return "<div class='top'><span class='chip' style='color:#fbbf24;border-color:#fbbf2466'>Bienvenue</span></div>" +
+    "<h2>Le monde depuis 1945</h2><div class='when'>Maquette jetable, pour réagir à la forme</div>" +
+    "<h4>Explorer librement</h4><p>Fais glisser la frise ou lance ▶ Lecture : les pays changent de couleur et les événements apparaissent là où ils ont eu lieu. Clique sur un point du globe ou de la frise.</p>" +
+    "<h4>Ou suivre un fil</h4><div class='fils'>" +
+    FILS.map(f => "<button data-fil='" + f.id + "' style='border-color:" + f.c + "66'><b style='color:" + f.c + "'>" + f.nom + "</b><small>" + f.desc + "</small></button>").join("") +
+    "</div>";
+}
+
+function renderCard() {
+  const e = EV[selId];
+  if (!e) { card.innerHTML = welcomeHtml(); return; }
+  const seq = seqFil(filActif || e.fils[0]);
+  const i = seq.findIndex(s => s.id === e.id);
+  const prev = seq[i - 1], next = seq[i + 1];
+  const chips = e.fils.map(fid => { const f = FIL[fid]; return "<span class='chip' data-fil='" + fid + "' title='Suivre ce fil' style='color:" + f.c + ";border-color:" + f.c + "66'>● " + f.nom + "</span>"; }).join("");
+  const btn = (ev, lab) => ev
+    ? "<button data-go='" + ev.id + "'><small>" + lab + "</small>" + ev.t + " (" + ev.a + ")</button>"
+    : "<button disabled><small>" + lab + "</small>—</button>";
+  card.innerHTML =
+    "<div class='top'><div class='chips'>" + chips + "</div><button class='x' title='Revenir à l’accueil'>✕</button></div>" +
+    "<h2>" + e.t + "</h2><div class='when'>" + e.d + " · " + e.lieu + "</div>" +
+    "<h4>Qui contre qui</h4><p>" + e.qui + "</p>" +
+    "<h4>Ce qui s'est passé</h4><p>" + e.quoi + "</p>" +
+    "<h4>Pourquoi ça compte</h4><p>" + e.pourquoi + "</p>" +
+    "<div class='nav'>" + btn(prev, "← Avant, dans ce fil") + btn(next, "Après, dans ce fil →") + "</div>";
+}
+
+function renderLegend() {
+  const el = document.getElementById("legend");
+  if (mode === "neutre") { el.innerHTML = "<div class='note' style='margin:0'>Couleurs coupées : on ne voit que les événements.</div>"; return; }
+  const row = (bg, lab) => "<div class='row'><span class='sw' style='background:" + bg + "'></span>" + lab + "</div>";
+  el.innerHTML =
+    row(COUL.otan, "OTAN") +
+    row(COUL.allie, "Allié des États-Unis (traité)") +
+    row(COUL.communiste, "Monde communiste") +
+    row("repeating-linear-gradient(45deg,#c79a45 0 3px,#6e5426 3px 6px)", "Colonie") +
+    row("repeating-linear-gradient(45deg,#3566c4 0 4px,#b8423f 4px 8px)", "Pays coupé en deux") +
+    row(COUL.autre, "Ni bloc, ni colonie") +
+    "<div class='note'>Maquette : frontières d'aujourd'hui, catégories simplifiées. Survole un pays pour voir son nom à l'époque.</div>";
+}
+
+function stopPlay() { if (playing) { clearInterval(playing); playing = null; playBtn.textContent = "▶ Lecture"; } }
+playBtn.addEventListener("click", () => {
+  if (playing) { stopPlay(); render(); return; }
+  if (filActif) quitterFil();
+  selId = null; renderCard(); drawFrise();
+  if (annee >= 2026) setYear(1945);
+  playBtn.textContent = "❚❚ Pause";
+  playing = setInterval(() => { if (annee >= 2026) { stopPlay(); render(); return; } setYear(annee + 1); }, 420);
+});
+
+card.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-go],[data-fil],.x");
+  if (!t) return;
+  if (t.dataset.go) selectEvent(t.dataset.go);
+  else if (t.dataset.fil) activerFil(t.dataset.fil);
+  else { selId = null; filActif = null; renderCard(); updateThreadBar(); drawFrise(); render(); }
+});
+
+threadBar.addEventListener("click", ev => {
+  const t = ev.target.closest("button"); if (!t || t.disabled) return;
+  if (t.dataset.quit) { quitterFil(); return; }
+  const seq = seqFil(), i = seq.findIndex(e => e.id === selId);
+  const n = seq[i + Number(t.dataset.step)];
+  if (n) selectEvent(n.id);
+});
+
+document.getElementById("activeThreads").addEventListener("click", ev => {
+  const t = ev.target.closest("[data-fil]"); if (t) activerFil(t.dataset.fil);
+});
+
+document.querySelectorAll(".toggle button").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".toggle button").forEach(o => o.classList.toggle("on", o === b));
+  recolor(); renderLegend(); layout();
+}));
+
+document.getElementById("evlist").innerHTML = EVENTS.map(e => "<option value=\"" + e.t + "\">" + e.d + "</option>").join("");
+document.getElementById("search").addEventListener("change", ev => {
+  const v = ev.target.value.trim().toLowerCase();
+  const e = EVENTS.find(s => s.t.toLowerCase() === v) || EVENTS.find(s => s.t.toLowerCase().includes(v));
+  if (e && v) { filActif = null; selectEvent(e.id); ev.target.value = ""; ev.target.blur(); }
+});
+
+window.addEventListener("resize", () => { layout(); drawFrise(); });
+
+// =====================================================================
+// CHARGEMENT
+// =====================================================================
+d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(world => {
+  countries = topojson.feature(world, world.objects.countries).features;
+  countries.forEach(c => { c.nid = c.id == null ? null : String(c.id).padStart(3, "0"); });
+  gCountries.selectAll("path").data(countries).join("path").attr("class", "country")
+    .on("mousemove", (ev, d) => {
+      if (dragging) return;
+      const s = etat(d.nid, annee);
+      const sub = mode === "neutre" ? "" : (s.note || LIB[s.cat]);
+      showTip(ev, "<b>" + nomPays(d, annee) + "</b>" + (sub ? "<span>" + sub + "</span>" : ""));
+    })
+    .on("mouseleave", hideTip);
+  document.getElementById("loading").remove();
+  setYear(annee, { noRender: true });
+  renderLegend(); renderCard(); updateThreadBar();
+  layout(); drawFrise(); recolor(); render();
+}).catch(err => {
+  document.getElementById("loading").textContent = "Impossible de charger la carte du monde (connexion internet ?).";
+  console.error(err);
+});
+
+})();
+</script>
+<script>window.toggleSelect = window.toggleSelect || function (el) { var c = el.closest(".options"); if (c) c.querySelectorAll(".option").forEach(function (o) { o.classList.remove("selected"); }); el.classList.add("selected"); };</script>
+</body>
+</html>

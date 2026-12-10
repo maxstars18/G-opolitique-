@@ -1,0 +1,41 @@
+# Géopolitique depuis 1945
+
+Un globe et une frise reliés pour apprendre la géopolitique mondiale depuis la Seconde Guerre mondiale.
+
+- Conception (source de vérité) : [`docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md`](docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md)
+- Plan du premier jalon : [`docs/superpowers/plans/2026-12-10-jalon-1-globe-frise.md`](docs/superpowers/plans/2026-12-10-jalon-1-globe-frise.md)
+- Maquettes jetables (disposition et interactions, pas l'apparence) : [`docs/maquettes/`](docs/maquettes/)
+
+## Règle d'or
+
+Dans les mots de l'auteur (2026-12-10) : « **DANS CE DÉPÔT GÉOPOLITIQUE ON CRÉE DES NOUVELLES RÈGLES ET SI ON UTILISE LE VAULT OBSIDIAN (CE QUI EST BIEN) IL FAUT CRÉER UN NOUVEAU DOSSIER AVEC DES RÈGLES ENTIÈREMENT DIFFÉRENTES** ».
+
+- Aucune règle du vault Obsidian de l'auteur ne s'applique ici : ni ses règles de cartes, ni sa forme de cours, ni rien d'autre.
+- Si l'on utilise un jour le vault, ce sera dans un nouveau dossier à la racine du vault, à côté de `Histoire/`, avec ses propres règles. Ses dossiers pourront être internationaux (par exemple « le rôle de la France en Afrique »).
+- La visualisation passe d'abord ; le lien avec Obsidian est secondaire.
+
+## Règles d'écriture du contenu
+
+**Les rôles.** Claude rédige le contenu et le code ; l'auteur relit et valide chaque fil.
+
+**Une fiche d'événement** (`contenu/evenements/<id>.md`) a trois sections écrites, « Qui contre qui » (une ligne), « Ce qui s'est passé » (deux à quatre phrases) et « Pourquoi ça compte » (une ou deux phrases) ; « avant et après » se calcule à partir du fil. Elle fait environ 120 à 200 mots. Elle est écrite pour quelqu'un qui ne sait rien : tout sigle ou nom propre est expliqué à sa première apparition. Le ton est celui d'un support de niveau master en science politique : précis, sourcé, avec le vocabulaire exact, jamais simplifié au point d'être faux ni infantilisant.
+
+**Un fil** (`contenu/fils/<id>.md`) a une vue d'ensemble (environ 100 mots), entre 10 et 20 étapes dans l'ordre du récit (pas strictement celui des dates), une liaison « Et ensuite ? » par étape (propre au fil), et un bilan : cinq idées « À retenir », deux à quatre « Ce qu'il en reste », trois questions « Teste-toi » avec leur réponse.
+
+**L'exactitude passe avant tout.**
+- Chaque fichier cite ses sources : au moins une source de référence (encyclopédie, institution, ouvrage), avec Wikipédia en appui si besoin.
+- Chaque date et chaque chiffre est vérifié dans une source citée, au moment où il est écrit. Quand les sources divergent, on donne une fourchette ou un ordre de grandeur.
+- Un fil reste `statut: brouillon` tant que l'auteur ne l'a pas relu ; il passe à `valide` après son accord.
+- Les textes des maquettes sont des brouillons, pas des sources.
+
+## Apparence
+
+Professionnelle, pas ludique : un outil « à la limite entre éducatif et professionnel », de niveau master en science politique, « c'est pas un jeu ». Palette sobre et désaturée, typographie de publication, traits fins, légende et sources visibles, aucun effet de jeu (halos qui pulsent, grosses pastilles, bulles arrondies). Les valeurs vivent dans `src/styles/jetons.css`, validées par l'auteur sur maquette.
+
+## Commandes
+
+- `npm test` : tous les tests (Vitest).
+
+## Identifiants des pays
+
+À compléter à la tâche 4, à partir du guide de codage de CShapes 2.0.

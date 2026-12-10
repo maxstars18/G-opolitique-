@@ -1,0 +1,37 @@
+{
+  "name": "geopolitique",
+  "version": "1.0.0",
+  "description": "Globe et frise de la géopolitique depuis 1945",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxstars18/G-opolitique-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/maxstars18/G-opolitique-/issues"
+  },
+  "homepage": "https://github.com/maxstars18/G-opolitique-#readme",
+  "dependencies": {
+    "d3": "^7.9.2",
+    "maplibre-gl": "^6.22.0",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^5.6.0",
+    "mapshaper": "^0.8.21",
+    "marked": "^18.4.1",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "world-atlas": "^2.0.2"
+  }
+}
