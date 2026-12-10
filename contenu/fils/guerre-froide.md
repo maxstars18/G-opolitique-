@@ -4,7 +4,7 @@ nom: "Guerre froide"
 couleur: "#b39758"
 debut: 1945
 fin: 1991
-etapes: ["yalta", "hiroshima-nagasaki", "blocus-de-berlin", "republique-populaire-de-chine", "guerre-de-coree", "mur-de-berlin"]
+etapes: ["yalta", "hiroshima-nagasaki", "blocus-de-berlin", "republique-populaire-de-chine", "guerre-de-coree", "mur-de-berlin", "crise-de-cuba", "guerre-du-vietnam", "printemps-de-prague", "invasion-de-l-afghanistan", "chute-du-mur", "fin-de-l-urss"]
 statut: "brouillon"
 sources:
   - { titre: "Office of the Historian (Département d'État des États-Unis), « Milestones in the History of U.S. Foreign Relations », 1945-1992", url: "https://history.state.gov/milestones/1945-1952" }
