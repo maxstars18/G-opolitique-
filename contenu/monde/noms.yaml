@@ -1,0 +1,10 @@
+# Noms français des pays, actuels et d'époque. Clé : cid du pays (voir CLAUDE.md « Identifiants des pays »).
+# Années incluses ; sans « debut » ni « fin », le nom vaut pour toute la période.
+# Amorce de la tâche 5 : la table complète arrive à la tâche 10.
+
+"2":   [{ nom: États-Unis }]
+"220": [{ nom: France }]
+"290": [{ nom: Pologne }]
+"365": [{ fin: 1991, nom: URSS }, { debut: 1992, nom: Russie }]
+"439": [{ fin: 1983, nom: Haute-Volta }, { debut: 1984, nom: Burkina Faso }]
+"615": [{ nom: Algérie }]

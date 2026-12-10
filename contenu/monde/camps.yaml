@@ -1,0 +1,14 @@
+# Camps par pays : otan, allie (allié des États-Unis par traité), communiste. Les colonies viennent de CShapes.
+# Clé : cid du pays (code Gleditsch-Ward pour un État, voir CLAUDE.md « Identifiants des pays »).
+# Années incluses, état au 31 décembre ; « fin » absente = jusqu'à aujourd'hui.
+# Amorce de la tâche 5 : la table complète, vérifiée bloc par bloc avec ses sources, arrive à la tâche 10.
+
+"2":     # États-Unis. Source : OTAN, « Member countries », nato.int
+  - { debut: 1949, camp: otan }
+"220":   # France. Source : OTAN, « Member countries », nato.int
+  - { debut: 1949, camp: otan, note: "Membre de l'OTAN depuis 1949 (hors du commandement intégré de 1966 à 2009)" }
+"290":   # Pologne. Régime communiste : dates à vérifier à la tâche 10 ; OTAN : nato.int
+  - { debut: 1947, fin: 1989, camp: communiste }
+  - { debut: 1999, camp: otan }
+"365":   # URSS, puis Russie
+  - { debut: 1945, fin: 1991, camp: communiste }
