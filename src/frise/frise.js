@@ -1,12 +1,16 @@
-// Dessin de la frise avec D3 : une rangée par fil, des marques par événement, un curseur qu'on glisse.
+// Dessin de la frise avec D3 : un axe des années et un curseur qu'on glisse ; quand les événements sont affichés, une
+// rangée par fil avec ses événements.
 import * as d3 from "d3";
 import { echelleAnnees, marquesEvenements } from "./disposition.js";
 
-const MARGES = { gauche: 176, droite: 18, haut: 26, rangee: 26, bas: 10 };
+const MARGES = { droite: 18, haut: 26, rangee: 26, bas: 10 };
+// Place des noms de fils à gauche : rien sans fil, moins sur un écran étroit.
+const gaucheDe = (largeur, avecFils) => (avecFils ? (largeur < 600 ? 100 : 176) : 16);
 
-export function creerFrise(svgElement, { fils, evenements, debut = 1945, fin = new Date().getFullYear(), surAnnee, surEvenement, surFil }) {
+export function creerFrise(svgElement, { fils: filsDeDepart, evenements, debut = 1945, fin = new Date().getFullYear(), surAnnee, surEvenement, surFil }) {
+  let fils = filsDeDepart;
   const svg = d3.select(svgElement).style("font-family", "var(--police-interface)").style("font-variant-numeric", "tabular-nums");
-  const marques = marquesEvenements(evenements, fils);
+  let marques = marquesEvenements(evenements, filsDeDepart);
   const titreDe = Object.fromEntries(evenements.map((e) => [e.id, `${e.titre} · ${e.date}`]));
   let annee = debut;
   let selection = null;
@@ -26,12 +30,13 @@ export function creerFrise(svgElement, { fils, evenements, debut = 1945, fin = n
     const hauteur = MARGES.haut + fils.length * MARGES.rangee + MARGES.bas;
     svg.attr("viewBox", `0 0 ${largeur} ${hauteur}`).attr("height", hauteur);
     svg.selectAll("*").remove();
-    echelle = echelleAnnees({ debut, fin, largeur, gauche: MARGES.gauche, droite: MARGES.droite });
+    const gauche = gaucheDe(largeur, fils.length > 0);
+    echelle = echelleAnnees({ debut, fin, largeur, gauche, droite: MARGES.droite });
 
     // Toute la largeur utile sert à glisser l'année ; les marques et les noms de fil passent par-dessus.
     svg.append("rect")
-      .attr("x", MARGES.gauche - 8).attr("y", 0)
-      .attr("width", Math.max(0, largeur - MARGES.gauche - MARGES.droite + 16)).attr("height", hauteur)
+      .attr("x", gauche - 8).attr("y", 0)
+      .attr("width", Math.max(0, largeur - gauche - MARGES.droite + 16)).attr("height", hauteur)
       .attr("fill", "transparent").style("cursor", "ew-resize")
       .call(d3.drag().on("start drag", (ev) => surAnnee?.(echelle.annee(ev.x))));
 
@@ -47,7 +52,7 @@ export function creerFrise(svgElement, { fils, evenements, debut = 1945, fin = n
       const y = MARGES.haut + 8 + i * MARGES.rangee;
       const rangee = svg.append("g").attr("class", "frise-fil").attr("data-fil", f.id)
         .style("opacity", filActif && filActif !== f.id ? 0.3 : 1);
-      rangee.append("text").attr("x", MARGES.gauche - 14).attr("y", y + 3.5).attr("text-anchor", "end")
+      rangee.append("text").attr("x", gauche - 14).attr("y", y + 3.5).attr("text-anchor", "end")
         .style("fill", f.couleur).style("font-size", "10.5px").style("letter-spacing", ".06em").style("cursor", "pointer")
         .text(f.nom.toUpperCase())
         .on("click", () => surFil?.(f.id))
@@ -83,6 +88,7 @@ export function creerFrise(svgElement, { fils, evenements, debut = 1945, fin = n
     afficherAnnee(a) { annee = a; placerCurseur(); },
     afficherSelection(id) { selection = id; dessiner(); },
     afficherFilActif(id) { filActif = id; dessiner(); },
+    definirFils(nouveaux) { fils = nouveaux; marques = marquesEvenements(evenements, fils); dessiner(); },
     redessiner: dessiner,
   };
 }

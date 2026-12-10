@@ -2,32 +2,49 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Géopolitique · le monde depuis 1945</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="la map : le monde, ses pays, son relief et son histoire, sur un globe ou un planisphère.">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="la map">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<title>la map</title>
 </head>
 <body>
 <header class="entete">
-  <div class="marque">Géopolitique<span>Le monde depuis 1945</span></div>
-  <input id="recherche" class="recherche" list="liste-evenements" placeholder="Rechercher un événement" autocomplete="off" aria-label="Rechercher un événement">
-  <datalist id="liste-evenements"></datalist>
-  <div class="bascule" role="group" aria-label="Couleurs de la carte">Couleurs :
-    <button type="button" data-couleurs="camps">camps</button><span aria-hidden="true">·</span><button type="button" data-couleurs="aucune">aucune</button>
+  <div class="marque">la map</div>
+  <div class="recherche-boite">
+    <input id="recherche" class="recherche" type="search" list="liste-lieux" placeholder="Chercher un pays, une ville, un fleuve…" autocomplete="off" aria-label="Chercher un lieu">
+    <datalist id="liste-lieux"></datalist>
+    <button type="button" class="recherche-fermer" id="recherche-fermer" aria-label="Fermer la recherche">×</button>
   </div>
+  <button type="button" class="icone recherche-ouvrir" id="recherche-ouvrir" aria-label="Chercher un lieu">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+  </button>
+  <div class="vues" role="group" aria-label="Vue de la carte">
+    <button type="button" data-projection="globe">Globe</button>
+    <button type="button" data-projection="plan"><span class="long">Planisphère</span><span class="court">Plan</span></button>
+  </div>
+  <button type="button" id="bouton-couches" class="bouton-couches" aria-expanded="false" aria-controls="panneau-couches">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 18 7.5 10 12 2 7.5Z"/><path d="M2 11.5 10 16 18 11.5"/></svg><span>Couches</span>
+  </button>
 </header>
-<main class="corps">
-  <section class="scene">
-    <div id="carte"></div>
-    <div class="repere-annee"><div id="annee" class="annee"></div><div id="fils-en-cours" class="fils-en-cours"></div></div>
-    <div id="barre-fil" class="barre-fil" hidden></div>
-    <div id="legende" class="legende"></div>
-    <div id="infobulle" class="infobulle" hidden></div>
-  </section>
-  <aside id="fiche" class="panneau-fiche" aria-live="polite"></aside>
+<main class="scene">
+  <div id="carte"></div>
+  <div class="repere-annee"><div id="annee" class="annee"></div><div id="fils-en-cours" class="fils-en-cours"></div></div>
+  <div id="barre-fil" class="barre-fil" hidden></div>
+  <div id="legende" class="legende" hidden></div>
+  <div id="infobulle" class="infobulle" hidden></div>
+  <section id="panneau-couches" class="panneau" hidden aria-label="Couches de la carte"></section>
+  <aside id="panneau-fiche" class="panneau panneau-fiche" hidden aria-live="polite"></aside>
 </main>
 <footer class="pied">
-  <button type="button" id="lecture" class="lecture" aria-pressed="false">▶ Lecture</button>
-  <svg id="frise" class="frise" role="img" aria-label="Frise chronologique"></svg>
-  <div class="credits">Frontières de l'époque : CShapes 2.0 (ETH Zurich), CC BY-NC-SA 4.0 · Frontières actuelles : Natural Earth</div>
+  <button type="button" id="lecture" class="lecture" aria-pressed="false" aria-label="Lancer la lecture">▶</button>
+  <svg id="frise" class="frise" role="img" aria-label="Frise chronologique : glisser pour changer d'année"></svg>
 </footer>
 <script type="module" src="/src/app/main.js"></script>
 </body>

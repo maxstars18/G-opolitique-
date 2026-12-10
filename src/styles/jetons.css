@@ -1,6 +1,7 @@
-/* Direction visuelle validée par l'auteur le 2026-12-10 : variante A « Atlas »
-   (docs/maquettes/direction-visuelle.html). Bleu ardoise, Source Serif 4 et Inter, accent laiton.
-   Toutes les couleurs de l'interface et de la carte se lisent ici. */
+/* Direction visuelle de la map (2026-12-10), après la remarque de l'auteur sur la première version (« trop jeu vidéo,
+   trop enfantin ») : un atlas clair et sobre, comme une carte de référence imprimée. Papier, encre bleu nuit, couleurs
+   politiques douces, relief ombré, noms en typographie de carte. Toutes les couleurs de l'interface et de la carte se
+   lisent ici ; la carte les reçoit par src/app/couleurs.js. */
 @import "@fontsource/source-serif-4/400.css";
 @import "@fontsource/source-serif-4/600.css";
 @import "@fontsource/inter/400.css";
@@ -9,31 +10,57 @@
 
 :root {
   /* Interface */
-  --fond: #0f141b;
-  --panneau: #141b24;
-  --ligne: #263140;
-  --texte: #e4e8ee;
-  --texte-doux: #8b96a5;
-  --accent: #b39758;
+  --fond: #f6f4ef;
+  --panneau: #fbfaf7;
+  --ligne: #dcd7cc;
+  --texte: #1f2328;
+  --texte-doux: #5e656e;
+  --accent: #24527a;
+  --encre: #22313f;
 
-  /* Carte */
-  --ocean: #101b27;
-  --terre: #2b3440;
-  --frontiere: #0b1016;
-  --camp-otan: #4d6b8c;
-  --camp-allie: #6c829b;
-  --camp-communiste: #8f4c47;
-  --camp-colonie: #6f6247;
-  --camp-colonie-trait: #4d4535;
-  --camp-aucun: #2b3440;
+  /* Carte : eaux, terres, traits */
+  --ocean: #cddce6;
+  --lac: #cddce6;
+  --terre: #efece4;
+  --cote: #96afc0;
+  --fleuve: #6a9cc0;
+  --frontiere: #857f74;
+  --frontiere-actuelle: #6a655c;
+  --subdivision: #aaa498;
+  --relief-opacite: 0.55;
+
+  /* Carte politique : six couleurs douces, deux pays voisins n'ont jamais la même */
+  --pays-0: #eadfc2;
+  --pays-1: #dbe5c9;
+  --pays-2: #ecd9d2;
+  --pays-3: #d9e1ea;
+  --pays-4: #f0e7bf;
+  --pays-5: #e1d8e8;
+
+  /* Thème « camps de la guerre froide » */
+  --camp-otan: #7d9fc4;
+  --camp-allie: #b7cadc;
+  --camp-communiste: #cf8b82;
+  --camp-colonie: #e4d6ba;
+  --camp-colonie-trait: #a8895a;
+  --camp-aucun: #ebe8e0;
+
+  /* Noms sur la carte */
+  --etiquette-pays: #2c3036;
+  --etiquette-ville: #2c3036;
+  --etiquette-subdivision: #7a7466;
+  --etiquette-mer: #44708f;
+  --etiquette-fleuve: #3b74a0;
+  --etiquette-relief: #6f5d45;
+  --halo: #ffffff;
 
   /* Fils : une couleur sobre par fil, reprise dans le champ « couleur » de contenu/fils/<id>.md */
-  --fil-1: #b39758;
-  --fil-2: #6f8f7a;
-  --fil-3: #9a6f7d;
-  --fil-4: #7d86a8;
-  --fil-5: #5f8f99;
-  --fil-6: #8f9a62;
+  --fil-1: #8a6a2c;
+  --fil-2: #4f7a5f;
+  --fil-3: #8a4f63;
+  --fil-4: #4f5d93;
+  --fil-5: #3f7a85;
+  --fil-6: #6f7a3a;
 
   /* Typographie */
   --police-texte: "Source Serif 4", Georgia, serif;

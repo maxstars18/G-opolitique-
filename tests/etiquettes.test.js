@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pointEtiquette, visibleSurGlobe, placerEtiquettes, donneesEtiquette } from "../src/carte/etiquettes.js";
+import { pointEtiquette, donneesEtiquette, etiquettesPays, classePays, zoomPourSurface } from "../src/carte/etiquettes.js";
 
 const carre = (x, y, d) => [[[x - d, y - d], [x + d, y - d], [x + d, y + d], [x - d, y + d], [x - d, y - d]]];
 
@@ -40,31 +40,43 @@ describe("donneesEtiquette", () => {
   });
 });
 
-describe("visibleSurGlobe", () => {
-  it("le centre de la vue est visible, son antipode non", () => {
-    expect(visibleSurGlobe([10, 30], [10, 30])).toBe(true);
-    expect(visibleSurGlobe([-170, -30], [10, 30])).toBe(false);
-  });
-  it("un point juste derrière l'horizon n'est pas visible", () => {
-    expect(visibleSurGlobe([100.5, 0], [10, 0])).toBe(false);
-    expect(visibleSurGlobe([80, 0], [10, 0])).toBe(true);
+describe("classePays", () => {
+  // Surfaces en stéradians : États-Unis ≈ 0,24, France ≈ 0,0136, Belgique ≈ 0,00074, Luxembourg ≈ 0,00006.
+  it("du plus grand au plus petit, quatre classes, chacune visible à partir d'un zoom", () => {
+    expect(classePays(0.24)).toBe(1);
+    expect(classePays(0.0136)).toBe(2);
+    expect(classePays(0.00074)).toBe(3);
+    expect(classePays(0.00006)).toBe(4);
   });
 });
 
-describe("placerEtiquettes", () => {
-  const mesurer = (texte) => texte.length * 6;
-  it("deux noms qui se chevauchent : le plus prioritaire reste", () => {
-    const places = placerEtiquettes([
-      { texte: "PETIT", x: 100, y: 100, priorite: 1 },
-      { texte: "GRAND PAYS", x: 104, y: 102, priorite: 9 },
-    ], mesurer, 12);
-    expect(places.map((e) => e.texte)).toEqual(["GRAND PAYS"]);
+describe("zoomPourSurface", () => {
+  it("un grand pays se voit de loin, un petit de près, dans les bornes de la carte", () => {
+    expect(zoomPourSurface(0.24)).toBe(1.6);
+    expect(zoomPourSurface(0.0136)).toBeCloseTo(2.88, 2);
+    expect(zoomPourSurface(0.00006)).toBe(6);
+    expect(zoomPourSurface(0.0136)).toBeLessThan(zoomPourSurface(0.00074));
   });
-  it("des noms éloignés restent tous", () => {
-    const places = placerEtiquettes([
-      { texte: "A", x: 10, y: 10, priorite: 1 },
-      { texte: "B", x: 300, y: 300, priorite: 2 },
-    ], mesurer, 12);
-    expect(places.map((e) => e.texte).sort()).toEqual(["A", "B"]);
+});
+
+describe("etiquettesPays", () => {
+  const presents = [
+    { feature: { id: 7, properties: { cid: "439", nom_en: "Burkina Faso (Upper Volta)" } }, point: [-1.5, 12.3], surface: 0.0084 },
+    { feature: { id: 9, properties: { cid: "999", nom_en: "Nowhere" } }, point: [10, 10], surface: 0.3 },
+  ];
+  const noms = { "439": [{ fin: 1983, nom: "Haute-Volta" }, { debut: 1984, nom: "Burkina Faso" }] };
+
+  it("un point par pays, avec le nom de l'époque, sa classe et sa priorité (les plus grands d'abord)", () => {
+    const geo = etiquettesPays(presents, noms, 1975);
+    expect(geo.type).toBe("FeatureCollection");
+    expect(geo.features[0]).toEqual({
+      type: "Feature", geometry: { type: "Point", coordinates: [-1.5, 12.3] },
+      properties: { nom: "Haute-Volta", classe: 2, ordre: -0.0084 },
+    });
+  });
+  it("le nom change avec l'année ; sans nom français, le nom anglais", () => {
+    const geo = etiquettesPays(presents, noms, 1990);
+    expect(geo.features[0].properties.nom).toBe("Burkina Faso");
+    expect(geo.features[1].properties.nom).toBe("Nowhere");
   });
 });

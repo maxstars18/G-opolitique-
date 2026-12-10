@@ -1,10 +1,14 @@
-// Lit les couleurs et les polices de jetons.css pour les passer à la carte (MapLibre et le calque des noms
-// veulent des valeurs, pas des variables CSS).
+// Lit les couleurs et les polices de jetons.css pour les passer à la carte (MapLibre veut des valeurs, pas des
+// variables CSS).
 const VARIABLES = {
-  fond: "--fond", panneau: "--panneau", ligne: "--ligne", texte: "--texte", texteDoux: "--texte-doux", accent: "--accent",
-  ocean: "--ocean", terre: "--terre", frontiere: "--frontiere",
+  fond: "--fond", panneau: "--panneau", ligne: "--ligne", texte: "--texte", texteDoux: "--texte-doux", accent: "--accent", encre: "--encre",
+  ocean: "--ocean", lac: "--lac", terre: "--terre", cote: "--cote", fleuve: "--fleuve", frontiere: "--frontiere",
+  frontiereActuelle: "--frontiere-actuelle", subdivision: "--subdivision", reliefOpacite: "--relief-opacite",
+  pays0: "--pays-0", pays1: "--pays-1", pays2: "--pays-2", pays3: "--pays-3", pays4: "--pays-4", pays5: "--pays-5",
   campOtan: "--camp-otan", campAllie: "--camp-allie", campCommuniste: "--camp-communiste",
   campColonie: "--camp-colonie", campColonieTrait: "--camp-colonie-trait", campAucun: "--camp-aucun",
+  etiquettePays: "--etiquette-pays", etiquetteVille: "--etiquette-ville", etiquetteSubdivision: "--etiquette-subdivision",
+  etiquetteMer: "--etiquette-mer", etiquetteFleuve: "--etiquette-fleuve", etiquetteRelief: "--etiquette-relief", halo: "--halo",
   policeTexte: "--police-texte", policeInterface: "--police-interface",
 };
 

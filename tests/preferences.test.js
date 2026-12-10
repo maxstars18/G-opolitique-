@@ -1,0 +1,37 @@
+import { describe, it, expect } from "vitest";
+import { lirePreferences, ecrirePreferences, PREFERENCES_PAR_DEFAUT } from "../src/app/preferences.js";
+
+const stockage = (contenu = {}) => ({
+  donnees: { ...contenu },
+  getItem(k) { return k in this.donnees ? this.donnees[k] : null; },
+  setItem(k, v) { this.donnees[k] = String(v); },
+});
+
+describe("préférences de la map", () => {
+  it("sans rien d'enregistré : les réglages par défaut (globe, carte politique, relief, fleuves…)", () => {
+    const p = lirePreferences(stockage());
+    expect(p).toEqual(PREFERENCES_PAR_DEFAUT);
+    expect(p.projection).toBe("globe");
+    expect(p.couleurs).toBe("atlas");
+    expect(p.couches.relief).toBe(true);
+    expect(p.couches.evenements).toBe(false);
+  });
+  it("relit ce qui a été enregistré", () => {
+    const s = stockage();
+    ecrirePreferences(s, { ...PREFERENCES_PAR_DEFAUT, projection: "plan", annee: 1962, couches: { ...PREFERENCES_PAR_DEFAUT.couches, villes: false } });
+    const p = lirePreferences(s);
+    expect(p.projection).toBe("plan");
+    expect(p.annee).toBe(1962);
+    expect(p.couches.villes).toBe(false);
+    expect(p.couches.relief).toBe(true);
+  });
+  it("ignore une valeur abîmée ou inconnue et garde le défaut", () => {
+    const s = stockage({ "la-map:preferences": JSON.stringify({ projection: "cylindre", couleurs: 3, annee: "x", couches: { relief: "oui", inconnue: true } }) });
+    expect(lirePreferences(s)).toEqual(PREFERENCES_PAR_DEFAUT);
+    expect(lirePreferences(stockage({ "la-map:preferences": "{pas du json" }))).toEqual(PREFERENCES_PAR_DEFAUT);
+  });
+  it("ne plante pas sans stockage (navigation privée)", () => {
+    expect(lirePreferences(null)).toEqual(PREFERENCES_PAR_DEFAUT);
+    expect(() => ecrirePreferences(null, PREFERENCES_PAR_DEFAUT)).not.toThrow();
+  });
+});

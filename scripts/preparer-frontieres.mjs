@@ -18,8 +18,10 @@ const brut = JSON.parse(await readFile(source, "utf8"));
 const finJeu = Math.max(...brut.features.map((f) => dateEntiere(f.properties.gweyear, f.properties.gwemonth, f.properties.gweday)));
 const entites = frontieresReconnues(brut.features.map((f) => versEntite(f, { finJeu })).filter((f) => f.properties.fin > DEBUT));
 
+// « teinte » (0 à 5) : couleur de la carte politique, différente de celle des tracés voisins (mapshaper, non-adjacent).
 const resultat = await mapshaper.applyCommands(
-  "-i entree.json -simplify 25% keep-shapes -o sortie.json format=geojson precision=0.001",
+  "-i entree.json -simplify 25% keep-shapes -classify non-adjacent values=0,1,2,3,4,5 save-as=teinte"
+  + " -o sortie.json format=geojson precision=0.001",
   { "entree.json": JSON.stringify({ type: "FeatureCollection", features: entites }) },
 );
 const simplifie = JSON.parse(resultat["sortie.json"].toString());

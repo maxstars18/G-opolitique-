@@ -1,35 +1,74 @@
 import { describe, it, expect } from "vitest";
-import { styleDeBase, ORDRE_DES_COUCHES } from "../src/carte/couches.js";
+import { styleDeLaMap, remplissagePays, ORDRE_DES_COUCHES, COUCHES_OPTIONNELLES } from "../src/carte/couches.js";
 
-const couleursTest = {
-  fond: "#0f141b", ocean: "#101b27", terre: "#2b3440", frontiere: "#0b1016", ligne: "#263140", texte: "#e4e8ee",
-  texteDoux: "#8b96a5", accent: "#b39758", campOtan: "#4d6b8c", campAllie: "#6c829b", campCommuniste: "#8f4c47",
-  campColonie: "#6f6247", campColonieTrait: "#4d4535", campAucun: "#2b3440",
+const c = {
+  fond: "#f6f4ef", texte: "#1f2328", texteDoux: "#5f6670", accent: "#24527a", encre: "#2b3a4a",
+  ocean: "#cfdde6", terre: "#efede6", frontiere: "#8c877d", frontiereActuelle: "#9a958b", subdivision: "#a39e93",
+  fleuve: "#6b9bbd", lac: "#cfdde6", reliefOpacite: "0.6",
+  pays0: "#eadfc4", pays1: "#dbe4c8", pays2: "#e9d6d0", pays3: "#d7dfe9", pays4: "#efe6bd", pays5: "#ddd4e6",
+  campOtan: "#7fa3c7", campAllie: "#b4c8dc", campCommuniste: "#d08a80", campColonie: "#d9c7a3", campColonieTrait: "#b39d74",
+  campAucun: "#ece9e1", etiquettePays: "#2f3338", etiquetteMer: "#4b7393", etiquetteRelief: "#6e5f4a",
+  etiquetteFleuve: "#3f7aa6", etiquetteVille: "#2f3338", halo: "#ffffff",
 };
+const BASE = "https://exemple.org/la-map/";
 
-describe("styleDeBase", () => {
-  const s = styleDeBase(couleursTest);
-  it("projection globe", () => expect(s.projection).toEqual({ type: "globe" }));
-  it("aucune ressource extérieure : seulement des sources GeoJSON, aucune police à télécharger", () => {
-    Object.values(s.sources).forEach((src) => expect(src.type).toBe("geojson"));
-    expect(s.glyphs).toBeUndefined();
-    expect(s.sprite).toBeUndefined();
-    s.layers.forEach((l) => expect(l.type).not.toBe("symbol"));
+describe("styleDeLaMap", () => {
+  const s = styleDeLaMap(c, { base: BASE });
+
+  it("globe par défaut, planisphère (Mercator) sur demande", () => {
+    expect(s.projection).toEqual({ type: "globe" });
+    expect(styleDeLaMap(c, { base: BASE, projection: "plan" }).projection).toEqual({ type: "mercator" });
   });
-  it("couches dans l'ordre", () => {
-    expect(s.layers.map((l) => l.id)).toEqual(ORDRE_DES_COUCHES);
-    expect(ORDRE_DES_COUCHES).toEqual([
-      "fond", "pays-remplissage", "pays-colonies", "pays-contour", "frontieres-actuelles", "zones",
-      "selection-contour", "arcs", "trace-fil", "evenements",
-    ]);
+  it("aucun service extérieur : polices, relief et données viennent du site lui-même", () => {
+    expect(s.glyphs).toBe(`${BASE}glyphs/{fontstack}/{range}.pbf`);
+    expect(s.sources.relief).toMatchObject({ type: "raster", tiles: [`${BASE}relief/{z}/{x}/{y}.webp`], maxzoom: 5 });
+    for (const src of Object.values(s.sources)) {
+      if (typeof src.data === "string") expect(src.data.startsWith(BASE)).toBe(true);
+      for (const t of src.tiles ?? []) expect(t.startsWith(BASE)).toBe(true);
+    }
+  });
+  it("couches dans l'ordre : fonds, relief, eaux, frontières, noms, puis les événements par-dessus", () => {
+    const ids = s.layers.map((l) => l.id);
+    expect(ids).toEqual(ORDRE_DES_COUCHES);
+    const avant = (a, b) => expect(ids.indexOf(a)).toBeLessThan(ids.indexOf(b));
+    avant("fond", "terres");
+    avant("terres", "pays-remplissage");
+    avant("pays-remplissage", "relief");
+    avant("relief", "lacs");
+    avant("lacs", "fleuves");
+    avant("fleuves", "pays-contour");
+    avant("pays-contour", "villes-1");
+    avant("villes-1", "pays-noms-1");
+    avant("pays-noms-1", "evenements");
   });
   it("chaque couche lit une source qui existe", () => {
     s.layers.filter((l) => l.source).forEach((l) => expect(s.sources).toHaveProperty(l.source));
   });
-  it("la couleur d'un pays suit son camp, et le fond prend la couleur de l'océan", () => {
-    const remplissage = s.layers.find((l) => l.id === "pays-remplissage").paint["fill-color"];
-    expect(JSON.stringify(remplissage)).toContain('["feature-state","camp"]');
-    expect(JSON.stringify(remplissage)).toContain(couleursTest.campOtan);
-    expect(s.layers.find((l) => l.id === "fond").paint["background-color"]).toBe(couleursTest.ocean);
+  it("les noms n'utilisent que les trois polices fournies avec le site", () => {
+    const polices = new Set(s.layers.filter((l) => l.type === "symbol").flatMap((l) => l.layout["text-font"] ?? []));
+    expect([...polices].every((p) => ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"].includes(p))).toBe(true);
   });
+  it("le fond prend la couleur de l'océan, et les pays la couleur de la carte politique", () => {
+    expect(s.layers.find((l) => l.id === "fond").paint["background-color"]).toBe(c.ocean);
+    expect(s.layers.find((l) => l.id === "pays-remplissage").paint["fill-color"]).toEqual(remplissagePays(c, "atlas"));
+  });
+  it("chaque groupe du panneau des couches nomme des couches du style", () => {
+    const ids = new Set(ORDRE_DES_COUCHES);
+    for (const groupe of COUCHES_OPTIONNELLES) groupe.couches.forEach((id) => expect(ids.has(id)).toBe(true));
+  });
+});
+
+describe("remplissagePays", () => {
+  it("carte politique : une couleur par teinte, voisins différents", () => {
+    const e = JSON.stringify(remplissagePays(c, "atlas"));
+    expect(e).toContain('["get","teinte"]');
+    for (const k of [0, 1, 2, 3, 4, 5]) expect(e).toContain(c[`pays${k}`]);
+  });
+  it("camps : la couleur suit le camp de l'année", () => {
+    const e = JSON.stringify(remplissagePays(c, "camps"));
+    expect(e).toContain('["feature-state","camp"]');
+    expect(e).toContain(c.campOtan);
+    expect(e).toContain(c.campCommuniste);
+  });
+  it("sans couleur : toutes les terres pareilles", () => expect(remplissagePays(c, "aucune")).toBe(c.terre));
 });

@@ -1,159 +1,138 @@
-// La carte : un globe MapLibre avec nos couches, et un calque où l'on dessine les noms de pays et les numéros d'étapes.
+// La map : MapLibre, en globe ou en planisphère, avec les couches de couches.js. Les noms (pays, villes, mers…) sont
+// placés par MapLibre lui-même, avec les polices fournies par le site.
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre 6 charge son « worker » par une adresse relative que le pré-assemblage de Vite casse :
 // on lui donne l'adresse du worker construit par Vite, en développement comme en production.
 import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES } from "./couches.js";
+import { arcGrandCercle } from "./arcs.js";
+import { donneesEtiquette, etiquettesPays } from "./etiquettes.js";
+import { filtreFrontieres, dateCarte, campA } from "../monde/etat.js";
 
 maplibregl.setWorkerUrl(urlTravailleur);
-import { styleDeBase } from "./couches.js";
-import { arcGrandCercle } from "./arcs.js";
-import { donneesEtiquette, visibleSurGlobe, placerEtiquettes } from "./etiquettes.js";
-import { filtreFrontieres, dateCarte, campA, nomA } from "../monde/etat.js";
 
 const VIDE = { type: "FeatureCollection", features: [] };
 const collection = (features) => ({ type: "FeatureCollection", features });
 
-// Motif des colonies : rayures fines dans les deux tons de --camp-colonie.
-function imageHachure(c, cote = 8) {
+// Petites images dessinées une fois : rayures des colonies, points des villes et des capitales.
+function dessiner(cote, trace) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = cote;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = c.campColonieTrait;
-  ctx.fillRect(0, 0, cote, cote);
-  ctx.strokeStyle = c.campColonie;
-  ctx.lineWidth = cote / 3;
-  ctx.beginPath();
-  for (const d of [-cote, 0, cote]) {
-    ctx.moveTo(d, cote);
-    ctx.lineTo(d + cote, 0);
-  }
-  ctx.stroke();
+  trace(ctx, cote);
   return ctx.getImageData(0, 0, cote, cote);
 }
+const IMAGES = {
+  hachure: (c) => dessiner(8, (ctx, n) => {
+    ctx.strokeStyle = c.campColonieTrait;
+    ctx.lineWidth = n / 4;
+    ctx.beginPath();
+    for (const d of [-n, 0, n]) { ctx.moveTo(d, n); ctx.lineTo(d + n, 0); }
+    ctx.stroke();
+  }),
+  "point-ville": (c) => dessiner(12, (ctx) => {
+    ctx.fillStyle = c.etiquetteVille;
+    ctx.strokeStyle = c.halo;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(6, 6, 3, 0, 2 * Math.PI); ctx.stroke(); ctx.fill();
+  }),
+  "point-capitale": (c) => dessiner(16, (ctx) => {
+    ctx.fillStyle = c.halo;
+    ctx.strokeStyle = c.etiquetteVille;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(8, 8, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.etiquetteVille;
+    ctx.beginPath(); ctx.arc(8, 8, 2.2, 0, 2 * Math.PI); ctx.fill();
+  }),
+};
 
-// Un nom de pays n'apparaît que si le pays est assez grand pour le zoom courant.
-const surfaceMinimale = (zoom) => 0.01 / 4 ** (zoom - 1.5);
+// Zoom de départ : le globe entier sur un téléphone, un peu plus près sur un grand écran.
+export const zoomDeDepart = (largeur, projection) => {
+  if (projection === "plan") return Math.max(0, Math.log2(largeur / 512));
+  return largeur < 720 ? 1.05 : 1.9;
+};
 
-export async function creerCarte(conteneur, { frontieres, frontieresActuelles, couleurs, surSurvolPays, surClicEvenement }) {
+export async function creerCarte(conteneur, { frontieres, couleurs, base, projection, surSurvolPays, surClicPays, surClicEvenement }) {
+  const largeur = conteneur.getBoundingClientRect().width;
   const carte = new maplibregl.Map({
     container: conteneur,
-    style: styleDeBase(couleurs),
+    style: styleDeLaMap(couleurs, { base, projection }),
     center: [10, 30],
-    zoom: 1.9,
-    // Pas de fond de carte détaillé : au-delà d'une région, il n'y aurait plus rien à voir.
-    minZoom: 0.8,
+    zoom: zoomDeDepart(largeur, projection),
+    minZoom: 0,
+    // Les données sont au 1:50 millions : au-delà d'une grande région, elles deviendraient grossières.
     maxZoom: 7,
     maxPitch: 0,
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
-    // Les sources sont citées dans le pied de page de l'appli.
-    attributionControl: false,
+    attributionControl: { compact: true },
   });
-  carte.on("styleimagemissing", (e) => {
-    if (e.id === "hachure" && !carte.hasImage("hachure")) carte.addImage("hachure", imageHachure(couleurs), { pixelRatio: 2 });
-  });
+  carte.touchZoomRotate.disableRotation();
+  carte.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  const ajouterImage = (id) => {
+    if (IMAGES[id] && !carte.hasImage(id)) carte.addImage(id, IMAGES[id](couleurs), { pixelRatio: 2 });
+  };
+  carte.on("styleimagemissing", (e) => ajouterImage(e.id));
   await new Promise((resolve) => carte.on("load", resolve));
-  if (!carte.hasImage("hachure")) carte.addImage("hachure", imageHachure(couleurs), { pixelRatio: 2 });
+  Object.keys(IMAGES).forEach(ajouterImage);
   carte.getSource("frontieres").setData(frontieres);
-  carte.getSource("actuelles").setData(frontieresActuelles);
 
   const pays = frontieres.features.map((f) => ({ feature: f, ...donneesEtiquette(f) }));
-  let annee = null;
-  let etiquettes = [];
-  let numeros = [];
-
-  // ---- Calque des noms et des numéros ----
-  const calque = document.createElement("canvas");
-  calque.className = "carte-calque";
-  conteneur.appendChild(calque);
-  const largeurs = new Map();
-  function dessinerCalque() {
-    const { width, height } = conteneur.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    if (calque.width !== Math.round(width * ratio) || calque.height !== Math.round(height * ratio)) {
-      calque.width = Math.round(width * ratio);
-      calque.height = Math.round(height * ratio);
-      calque.style.width = `${width}px`;
-      calque.style.height = `${height}px`;
-    }
-    const ctx = calque.getContext("2d");
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const centre = carte.getCenter();
-    const vue = [centre.lng, centre.lat];
-    const dans = (p) => p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height;
-
-    ctx.font = `500 10px ${couleurs.policeInterface}`;
-    ctx.letterSpacing = "0.08em";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const seuil = surfaceMinimale(carte.getZoom());
-    const candidats = [];
-    for (const e of etiquettes) {
-      if (e.surface < seuil || !visibleSurGlobe(e.point, vue)) continue;
-      const p = carte.project(e.point);
-      if (dans(p)) candidats.push({ texte: e.texte, x: p.x, y: p.y, priorite: e.surface });
-    }
-    const mesurer = (texte) => {
-      if (!largeurs.has(texte)) largeurs.set(texte, ctx.measureText(texte).width);
-      return largeurs.get(texte);
-    };
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = couleurs.fond;
-    ctx.fillStyle = couleurs.texteDoux;
-    for (const e of placerEtiquettes(candidats, mesurer, 12)) {
-      ctx.strokeText(e.texte, e.x, e.y);
-      ctx.fillText(e.texte, e.x, e.y);
-    }
-
-    ctx.font = `600 9.5px ${couleurs.policeInterface}`;
-    ctx.letterSpacing = "0px";
-    ctx.fillStyle = couleurs.fond;
-    for (const n of numeros) {
-      if (!visibleSurGlobe(n.point, vue)) continue;
-      const p = carte.project(n.point);
-      if (dans(p)) ctx.fillText(String(n.numero), p.x, p.y + 0.5);
-    }
-  }
-  carte.on("render", dessinerCalque);
-
-  // ---- Interactions ----
-  carte.on("mousemove", "pays-remplissage", (e) => surSurvolPays?.(e.features?.[0]?.properties ?? null, e.point));
-  carte.on("mouseleave", "pays-remplissage", () => surSurvolPays?.(null, null));
-  carte.on("click", "evenements", (e) => {
-    const id = e.features?.[0]?.properties?.id;
-    if (id) surClicEvenement?.(id);
-  });
-  carte.on("mouseenter", "evenements", () => { carte.getCanvas().style.cursor = "pointer"; });
-  carte.on("mouseleave", "evenements", () => { carte.getCanvas().style.cursor = ""; });
-
   const visibles = (a) => {
     const d = dateCarte(a);
     return pays.filter(({ feature: f }) => f.properties.debut <= d && f.properties.fin > d);
   };
+  let annee = null;
+  let mode = "atlas";
+
+  // ---- Interactions : survol (souris) et clic ou toucher (souris et téléphone) ----
+  carte.on("mousemove", "pays-remplissage", (e) => surSurvolPays?.(e.features?.[0]?.properties ?? null, e.point));
+  carte.on("mouseleave", "pays-remplissage", () => surSurvolPays?.(null, null));
+  carte.on("click", (e) => {
+    const evenement = carte.getLayer("evenements") ? carte.queryRenderedFeatures(e.point, { layers: ["evenements"] })[0] : null;
+    if (evenement?.properties?.id) return surClicEvenement?.(evenement.properties.id);
+    const lePays = carte.queryRenderedFeatures(e.point, { layers: ["pays-remplissage"] })[0];
+    surClicPays?.(lePays?.properties ?? null, e.point);
+  });
+  carte.on("mouseenter", "evenements", () => { carte.getCanvas().style.cursor = "pointer"; });
+  carte.on("mouseleave", "evenements", () => { carte.getCanvas().style.cursor = ""; });
 
   return {
     instance: carte,
 
-    afficherAnnee(nouvelleAnnee, { camps, noms, couleursActives = true }) {
+    // Les pays de l'année, leurs noms d'époque et, selon le mode, leurs couleurs (« atlas », « camps » ou « aucune »).
+    afficherAnnee(nouvelleAnnee, { camps, noms, mode: nouveauMode = "atlas" }) {
       annee = nouvelleAnnee;
+      if (nouveauMode !== mode) {
+        mode = nouveauMode;
+        carte.setPaintProperty("pays-remplissage", "fill-color", remplissagePays(couleurs, mode));
+      }
       const filtre = filtreFrontieres(annee);
       carte.setFilter("pays-remplissage", filtre);
       carte.setFilter("pays-contour", filtre);
-      const colonies = [];
       const presents = visibles(annee);
+      const colonies = [];
       for (const { feature: f } of presents) {
         const { camp } = campA(camps, f.properties, annee, noms);
-        carte.setFeatureState({ source: "frontieres", id: f.id }, { camp: couleursActives ? camp : null });
-        if (couleursActives && camp === "colonie") colonies.push(f.id);
+        carte.setFeatureState({ source: "frontieres", id: f.id }, { camp: mode === "camps" ? camp : null });
+        if (mode === "camps" && camp === "colonie") colonies.push(f.id);
       }
       carte.setFilter("pays-colonies", ["all", filtre, ["in", ["id"], ["literal", colonies]]]);
-      etiquettes = presents.map(({ feature: f, point, surface }) => ({
-        texte: nomA(noms, f.properties, annee).toUpperCase(), point, surface,
-      }));
-      carte.triggerRepaint();
+      carte.getSource("pays-noms").setData(etiquettesPays(presents, noms, annee));
+    },
+
+    // couches : { relief: true, villes: false, … } (clés de COUCHES_OPTIONNELLES)
+    afficherCouches(couches) {
+      for (const groupe of COUCHES_OPTIONNELLES) {
+        const visible = couches[groupe.id] !== false;
+        for (const id of groupe.couches) if (carte.getLayer(id)) carte.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      }
+    },
+
+    changerProjection(projection) {
+      carte.setProjection({ type: projection === "plan" ? "mercator" : "globe" });
     },
 
     // elements : [{ evenement, opacite, couleur, choisi?, numero? }]
@@ -164,14 +143,10 @@ export async function creerCarte(conteneur, { frontieres, frontieresActuelles, c
         const cle = `${e.lon},${e.lat}`;
         const rang = vus.get(cle) ?? 0;
         vus.set(cle, rang + 1);
-        const point = [e.lon + (numero ? rang * 1.6 : 0), e.lat];
-        return {
-          type: "Feature",
-          properties: { id: e.id, opacite, couleur, choisi: Boolean(choisi), rayon: numero ? 8 : choisi ? 6 : 4.5, numero: numero ?? null },
-          geometry: { type: "Point", coordinates: point },
-        };
+        const proprietes = { id: e.id, opacite, couleur, choisi: Boolean(choisi), rayon: numero ? 8 : choisi ? 6 : 4.5 };
+        if (numero) proprietes.numero = numero;
+        return { type: "Feature", properties: proprietes, geometry: { type: "Point", coordinates: [e.lon + (numero ? rang * 1.6 : 0), e.lat] } };
       });
-      numeros = features.filter((f) => f.properties.numero).map((f) => ({ numero: f.properties.numero, point: f.geometry.coordinates }));
       carte.getSource("evenements").setData(collection(features));
     },
 
@@ -202,6 +177,13 @@ export async function creerCarte(conteneur, { frontieres, frontieresActuelles, c
         coordonnees.push(...(i === 1 ? troncon : troncon.slice(1)));
       }
       carte.getSource("trace").setData(collection([{ type: "Feature", properties: { couleur }, geometry: { type: "LineString", coordinates: coordonnees } }]));
+    },
+
+    // Le point et la surface d'un pays présent à l'année affichée (pour la recherche), ou null.
+    lieuDuPays(cid) {
+      const present = annee == null ? null : visibles(annee).find(({ feature: f }) => f.properties.cid === cid);
+      const dernier = present ?? [...pays].reverse().find(({ feature: f }) => f.properties.cid === cid);
+      return dernier ? { point: dernier.point, surface: dernier.surface } : null;
     },
 
     voler({ lon, lat, zoom }) {
