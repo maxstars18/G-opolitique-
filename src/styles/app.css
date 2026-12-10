@@ -1,0 +1,8 @@
+html, body { margin: 0; height: 100%; background: var(--fond); color: var(--texte); font-family: var(--police-interface); }
+#carte { position: absolute; inset: 0; background: var(--fond); }
+.carte-calque { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.maplibregl-ctrl-attrib { background: var(--panneau) !important; color: var(--texte-doux); font: 10px/1.4 var(--police-interface); border: 1px solid var(--ligne); }
+.maplibregl-ctrl-attrib a { color: var(--texte-doux); }
+.maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.55); }
+#info { position: absolute; left: 12px; top: 12px; z-index: 3; font-size: 12px; color: var(--texte); background: var(--panneau); border: 1px solid var(--ligne); padding: 4px 8px; }
+#info:empty { display: none; }
