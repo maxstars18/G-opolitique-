@@ -1,0 +1,287 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "cntry_name": "Russia (Soviet Union)",
+    "area": 22066000,
+    "capname": "Moscow",
+    "caplong": 37.6156,
+    "caplat": 55.7522,
+    "gwcode": 365,
+    "gwsdate": "14.08.1945 23:00:00",
+    "gwsyear": 1945,
+    "gwsmonth": 8,
+    "gwsday": 15,
+    "gwedate": "23.08.1991 22:00:00",
+    "gweyear": 1991,
+    "gwemonth": 8,
+    "gweday": 24,
+    "cap_geom": "SRID=4326;POINT (37.61555099487305 55.752220153808594)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       36.6156,
+       54.7522
+      ],
+      [
+       38.6156,
+       54.7522
+      ],
+      [
+       38.6156,
+       56.7522
+      ],
+      [
+       36.6156,
+       56.7522
+      ],
+      [
+       36.6156,
+       54.7522
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "cntry_name": "German Federal Republic",
+    "area": 247663,
+    "capname": "Bonn",
+    "caplong": 7.1,
+    "caplat": 50.7333,
+    "gwcode": 260,
+    "gwsdate": "20.09.1949 23:00:00",
+    "gwsyear": 1949,
+    "gwsmonth": 9,
+    "gwsday": 21,
+    "gwedate": "01.10.1990 23:00:00",
+    "gweyear": 1990,
+    "gwemonth": 10,
+    "gweday": 2,
+    "cap_geom": "SRID=4326;POINT (7.099999904632568 50.73332977294922)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       6.1,
+       49.7333
+      ],
+      [
+       8.1,
+       49.7333
+      ],
+      [
+       8.1,
+       51.7333
+      ],
+      [
+       6.1,
+       51.7333
+      ],
+      [
+       6.1,
+       49.7333
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "cntry_name": "German Democratic Republic",
+    "area": 109255,
+    "capname": "East Berlin",
+    "caplong": 13.4027,
+    "caplat": 52.5178,
+    "gwcode": 265,
+    "gwsdate": "04.10.1949 23:00:00",
+    "gwsyear": 1949,
+    "gwsmonth": 10,
+    "gwsday": 5,
+    "gwedate": "01.10.1990 23:00:00",
+    "gweyear": 1990,
+    "gwemonth": 10,
+    "gweday": 2,
+    "cap_geom": "SRID=4326;POINT (13.402665138244629 52.51782989501953)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       12.4027,
+       51.5178
+      ],
+      [
+       14.4027,
+       51.5178
+      ],
+      [
+       14.4027,
+       53.5178
+      ],
+      [
+       12.4027,
+       53.5178
+      ],
+      [
+       12.4027,
+       51.5178
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "cntry_name": "Algeria",
+    "area": 2317490,
+    "capname": "Algiers",
+    "caplong": 3.05056,
+    "caplat": 36.7631,
+    "gwcode": 615,
+    "gwsdate": "11.09.1919 23:00:00",
+    "gwsyear": 1919,
+    "gwsmonth": 9,
+    "gwsday": 12,
+    "gwedate": "03.07.1962 23:00:00",
+    "gweyear": 1962,
+    "gwemonth": 7,
+    "gweday": 4,
+    "cap_geom": "SRID=4326;POINT (3.050555944442749 36.7630500793457)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       2.05056,
+       35.7631
+      ],
+      [
+       4.05056,
+       35.7631
+      ],
+      [
+       4.05056,
+       37.7631
+      ],
+      [
+       2.05056,
+       37.7631
+      ],
+      [
+       2.05056,
+       35.7631
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "cntry_name": "Algeria",
+    "area": 2317490,
+    "capname": "Algiers",
+    "caplong": 3.05056,
+    "caplat": 36.7631,
+    "gwcode": 615,
+    "gwsdate": "04.07.1962 23:00:00",
+    "gwsyear": 1962,
+    "gwsmonth": 7,
+    "gwsday": 5,
+    "gwedate": "30.12.2019 23:00:00",
+    "gweyear": 2019,
+    "gwemonth": 12,
+    "gweday": 31,
+    "cap_geom": "SRID=4326;POINT (3.050555944442749 36.7630500793457)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       2.05056,
+       35.7631
+      ],
+      [
+       4.05056,
+       35.7631
+      ],
+      [
+       4.05056,
+       37.7631
+      ],
+      [
+       2.05056,
+       37.7631
+      ],
+      [
+       2.05056,
+       35.7631
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "cntry_name": "France",
+    "area": 548042,
+    "capname": "Paris",
+    "caplong": 2.33333,
+    "caplat": 48.8667,
+    "gwcode": 220,
+    "gwsdate": "27.06.1919 23:00:00",
+    "gwsyear": 1919,
+    "gwsmonth": 6,
+    "gwsday": 28,
+    "gwedate": "30.12.2019 23:00:00",
+    "gweyear": 2019,
+    "gwemonth": 12,
+    "gweday": 31,
+    "cap_geom": "SRID=4326;POINT (2.3333330154418945 48.866661071777344)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       1.3333300000000001,
+       47.8667
+      ],
+      [
+       3.33333,
+       47.8667
+      ],
+      [
+       3.33333,
+       49.8667
+      ],
+      [
+       1.3333300000000001,
+       49.8667
+      ],
+      [
+       1.3333300000000001,
+       47.8667
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

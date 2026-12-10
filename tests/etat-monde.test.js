@@ -45,6 +45,13 @@ describe("campA", () => {
     expect(campA(camps, algerie1955, 1955, noms)).toEqual({ camp: "colonie", note: "Colonie : France" }));
   it("une colonie dont la puissance n'a pas de nom connu reste une colonie", () =>
     expect(campA(camps, algerie1955, 1955)).toEqual({ camp: "colonie", note: "Colonie" }));
+  it("une période « colonie » de la table nomme sa puissance", () => {
+    const tables = { "615": [{ fin: 1961, camp: "colonie", puissance: "220" }] };
+    const algerie = { cid: "615", nom_en: "Algeria", statut: null, puissance: null };
+    expect(campA(tables, algerie, 1955, noms)).toEqual({ camp: "colonie", note: "Colonie : France" });
+    expect(campA(tables, algerie, 1955)).toEqual({ camp: "colonie", note: "Colonie" });
+    expect(campA(tables, algerie, 1962, noms)).toEqual({ camp: null, note: null });
+  });
 });
 
 describe("nomA", () => {

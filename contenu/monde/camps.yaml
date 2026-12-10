@@ -12,3 +12,5 @@
   - { debut: 1999, camp: otan }
 "365":   # URSS, puis Russie
   - { debut: 1945, fin: 1991, camp: communiste }
+"615":   # Algérie : colonie française jusqu'à l'indépendance du 5 juillet 1962
+  - { fin: 1961, camp: colonie, puissance: "220" }

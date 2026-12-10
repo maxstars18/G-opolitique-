@@ -24,14 +24,20 @@ export function nomA(noms, proprietes, annee) {
   return periode ? periode.nom : proprietes.nom_en;
 }
 
+// La note d'une colonie nomme sa puissance quand noms.yaml la connaît.
+function noteColonie(puissance, annee, noms) {
+  const nom = puissance && noms[puissance] ? nomA(noms, { cid: puissance, nom_en: null }, annee) : null;
+  return nom ? `Colonie : ${nom}` : "Colonie";
+}
+
 export function campA(camps, proprietes, annee, noms = {}) {
   if (proprietes.statut === "dependance") {
-    const puissance = proprietes.puissance && noms[proprietes.puissance]
-      ? nomA(noms, { cid: proprietes.puissance, nom_en: null }, annee)
-      : null;
-    return { camp: "colonie", note: puissance ? `Colonie : ${puissance}` : "Colonie" };
+    return { camp: "colonie", note: noteColonie(proprietes.puissance, annee, noms) };
   }
   const periode = (camps[proprietes.cid] ?? []).find((p) => couvre(p, annee));
   if (!periode) return { camp: null, note: null };
+  if (periode.camp === "colonie") {
+    return { camp: "colonie", note: periode.note ?? noteColonie(periode.puissance, annee, noms) };
+  }
   return { camp: periode.camp, note: periode.note ?? NOTES[periode.camp]?.(periode) ?? null };
 }

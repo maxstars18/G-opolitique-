@@ -9,7 +9,8 @@
     "test": "vitest run",
     "contenu": "node scripts/construire-contenu.mjs",
     "dev": "npm run contenu && vite",
-    "build": "npm run contenu && vite build"
+    "build": "npm run contenu && vite build",
+    "frontieres": "node scripts/preparer-frontieres.mjs"
   },
   "repository": {
     "type": "git",

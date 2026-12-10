@@ -36,9 +36,14 @@ Professionnelle, pas ludique : un outil « à la limite entre éducatif et profe
 
 - `npm test` : tous les tests (Vitest).
 - `npm run contenu` : lit `contenu/`, le vérifie et écrit `public/donnees/contenu.json` ; refuse d'écrire et sort avec le code 1 s'il y a une erreur. Les avertissements (fil brouillon incomplet, fiche trop courte, pays inconnu) s'affichent sans bloquer.
+- `npm run frontieres` : regénère `public/donnees/frontieres.geojson` depuis `donnees-brutes/CShapes-2.0.geojson` (téléchargé depuis icr.ethz.ch/data/cshapes, hors git). À ne relancer que si la préparation change.
 - `npm run dev` : compile le contenu puis lance le serveur de développement Vite.
 - `npm run build` : compile le contenu puis construit le site dans `dist/`.
 
 ## Identifiants des pays
 
-À compléter à la tâche 4, à partir du guide de codage de CShapes 2.0.
+- Le `cid` d'un pays est le `gwcode` de CShapes 2.0, en chaîne : `"2"` États-Unis, `"200"` Royaume-Uni, `"220"` France, `"255"` Allemagne avant 1945, `"260"` RFA puis Allemagne réunifiée, `"265"` RDA, `"290"` Pologne, `"365"` URSS puis Russie, `"369"` Ukraine, `"439"` Burkina Faso, `"615"` Algérie.
+- Un territoire dépendant porte le code de l'État qu'il deviendra : l'Algérie coloniale est `"615"` jusqu'au 4 juillet 1962. Ceux qui ne sont jamais devenus un État tels quels ont un code à eux (`"462"` Togoland britannique, `"515"` Ruanda-Urundi), parfois au-delà de 1000.
+- **Le GeoJSON de CShapes ne dit ni qui est une colonie, ni qui la gouverne**, contrairement à son guide de codage (qui annonce `status` et `ruledby`). On l'écrit donc dans `contenu/monde/camps.yaml` : `camp: colonie` et `puissance: "<cid>"`. Codes des puissances : États-Unis 2, Royaume-Uni 200, Pays-Bas 210, Belgique 211, France 220, Espagne 230, Portugal 235, Italie 325, Afrique du Sud 560, Australie 900.
+- Les dates se lisent dans `gwsyear`/`gwsmonth`/`gwsday` et `gweyear`/`gwemonth`/`gweday` : les champs texte `gwsdate` et `gwedate` sont décalés d'une heure. Dans `frontieres.geojson`, `debut` est inclus et `fin` exclu (le lendemain du dernier jour) ; `fin = 99991231` quand le tracé vaut encore au 31 décembre 2019, dernier jour du jeu de données.
+- La carte suit les frontières reconnues par la communauté internationale : elle n'applique pas l'annexion de la Crimée (2014), que CShapes inclut (voir `NON_RECONNUS` dans `src/monde/frontieres.js`). Le Kosovo (2008) reste tel que CShapes le dessine.
