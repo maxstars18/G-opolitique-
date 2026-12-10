@@ -3,3 +3,4 @@ node_modules/
 dist/
 donnees-brutes/
 public/donnees/contenu.json
+.claude/launch.json

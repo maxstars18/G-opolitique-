@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction visuelle · deux variantes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0c0f; color: #d9dde3; font-family: "Inter", system-ui, sans-serif; }
+  .intro { max-width: 1340px; margin: 0 auto; padding: 28px 24px 6px; }
+  .intro h1 { font: 600 20px/1.3 "Inter", sans-serif; margin: 0 0 6px; letter-spacing: -.01em; }
+  .intro p { margin: 0; color: #9aa3ae; font-size: 14px; line-height: 1.55; max-width: 900px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(660px, 100%), 1fr)); gap: 28px; max-width: 1340px; margin: 0 auto; padding: 18px 24px 56px; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; color: #9aa3ae; margin: 0 0 8px; }
+  figcaption b { color: #e6e9ee; font-weight: 600; }
+
+  /* ---- Variante A : « Atlas » ---- */
+  .va {
+    --fond: #0f141b; --panneau: #141b24; --ligne: #263140; --texte: #e4e8ee; --texte-doux: #8b96a5; --accent: #b39758;
+    --ocean: #101b27; --terre: #2b3440; --frontiere: #0b1016;
+    --camp-otan: #4d6b8c; --camp-allie: #6c829b; --camp-communiste: #8f4c47; --camp-colonie-a: #6f6247; --camp-colonie-b: #4d4535;
+    --fil-1: #b39758; --fil-2: #6f8f7a; --fil-3: #9a6f7d;
+    --police-texte: "Source Serif 4", Georgia, serif; --police-interface: "Inter", system-ui, sans-serif;
+  }
+  /* ---- Variante B : « Note d'analyse » ---- */
+  .vb {
+    --fond: #131313; --panneau: #191919; --ligne: #2d2d2d; --texte: #ececec; --texte-doux: #9a9a9a; --accent: #b0564e;
+    --ocean: #15181b; --terre: #2e2e2e; --frontiere: #0e0e0e;
+    --camp-otan: #5a7087; --camp-allie: #7b8b9b; --camp-communiste: #9a5a52; --camp-colonie-a: #6a5f4e; --camp-colonie-b: #4a4337;
+    --fil-1: #b0564e; --fil-2: #7c8f6b; --fil-3: #8a7a9a;
+    --police-texte: "Newsreader", Georgia, serif; --police-interface: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .ecran { background: var(--fond); color: var(--texte); border: 1px solid var(--ligne); font-family: var(--police-interface); font-variant-numeric: tabular-nums; }
+  .entete { display: flex; align-items: center; gap: 16px; height: 46px; padding: 0 16px; border-bottom: 1px solid var(--ligne); }
+  .marque { font-family: var(--police-texte); font-weight: 600; font-size: 17px; letter-spacing: .01em; white-space: nowrap; }
+  .marque span { font-family: var(--police-interface); font-weight: 400; font-size: 12px; color: var(--texte-doux); margin-left: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .recherche { margin-left: auto; width: 170px; white-space: nowrap; overflow: hidden; border: 1px solid var(--ligne); background: transparent; color: var(--texte-doux); font: 12px var(--police-interface); padding: 6px 9px; border-radius: 2px; }
+  .bascule { font-size: 12px; color: var(--texte-doux); white-space: nowrap; }
+  .bascule b { color: var(--texte); font-weight: 500; border-bottom: 1px solid var(--accent); padding-bottom: 1px; }
+
+  .corps { display: grid; grid-template-columns: minmax(0, 1fr) 280px; height: 480px; }
+  .corps .fiche { overflow-y: auto; }
+  @media (max-width: 760px) { .bascule { display: none; } .marque span { display: none; } }
+  .scene { position: relative; border-right: 1px solid var(--ligne); }
+  .scene svg { display: block; width: 100%; height: 100%; }
+  .annee { position: absolute; left: 16px; top: 12px; }
+  .annee .chiffre { font-family: var(--police-texte); font-size: 38px; line-height: 1; font-weight: 400; }
+  .annee .fils { margin-top: 6px; font-size: 11px; color: var(--texte-doux); letter-spacing: .04em; }
+  .legende { position: absolute; left: 14px; bottom: 12px; font-size: 10.5px; color: var(--texte-doux); line-height: 1.7; }
+  .legende i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
+  .legende .note { margin-top: 4px; font-size: 9.5px; opacity: .8; }
+
+  .fiche { padding: 16px 18px 14px; background: var(--panneau); font-size: 13px; }
+  .fiche .surtitre { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+  .fiche h2 { font-family: var(--police-texte); font-weight: 600; font-size: 22px; line-height: 1.2; margin: 8px 0 4px; letter-spacing: -.005em; }
+  .fiche .meta { color: var(--texte-doux); font-size: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ligne); }
+  .fiche h4 { margin: 12px 0 3px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--texte-doux); font-weight: 500; }
+  .fiche p { margin: 0; font-family: var(--police-texte); font-size: 14px; line-height: 1.5; }
+  .fiche .suite { margin-top: 12px; padding: 2px 0 2px 10px; border-left: 2px solid var(--accent); }
+  .fiche .suite h4 { margin-top: 0; color: var(--accent); }
+  .fiche .sources { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--ligne); font-size: 10.5px; color: var(--texte-doux); line-height: 1.5; }
+  .fiche .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 11.5px; }
+  .fiche .nav span { color: var(--texte); }
+  .vb .fiche { border-top: 3px solid var(--accent); }
+
+  .frise { border-top: 1px solid var(--ligne); }
+  .frise svg { display: block; width: 100%; height: 118px; }
+  .remarques { font-size: 12.5px; color: #9aa3ae; line-height: 1.55; margin: 10px 2px 0; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Deux directions pour l'apparence</h1>
+  <p>Même écran, même contenu, mêmes informations : seule la présentation change. Les deux restent sombres et sobres, comme une note d'analyse ou une carte de presse de qualité, sans halo ni pastille. Le contenu de la fiche et les sources sont des exemples. Dis-moi dans le chat laquelle tu préfères, ou ce que tu prendrais de chacune.</p>
+</div>
+
+<div class="grille">
+  <figure>
+    <figcaption><b>A · « Atlas »</b> : bleu ardoise, Source Serif 4 et Inter, accent laiton.</figcaption>
+    <div class="ecran va" data-variante="a"></div>
+    <p class="remarques">L'esprit d'un atlas de référence : des bleus froids, des titres à empattements classiques, un accent doré discret.</p>
+  </figure>
+  <figure>
+    <figcaption><b>B · « Note d'analyse »</b> : graphite, Newsreader et IBM Plex Sans, accent rouge sourd.</figcaption>
+    <div class="ecran vb" data-variante="b"></div>
+    <p class="remarques">L'esprit d'une note de think tank : des gris neutres, un filet rouge en tête de fiche, une typographie de presse plus dense.</p>
+  </figure>
+</div>
+
+<template id="gabarit">
+  <div class="entete">
+    <div class="marque">Géopolitique<span>Le monde depuis 1945</span></div>
+    <div class="recherche">Rechercher un événement</div>
+    <div class="bascule">Couleurs : <b>camps</b> · aucune</div>
+  </div>
+  <div class="corps">
+    <div class="scene">
+      <svg class="globe"></svg>
+      <div class="annee"><div class="chiffre">1962</div><div class="fils">Guerre froide · Décolonisation · Proche-Orient</div></div>
+      <div class="legende"></div>
+    </div>
+    <div class="fiche">
+      <div class="surtitre">Guerre froide · étape 7 sur 12</div>
+      <h2>Crise des missiles de Cuba</h2>
+      <div class="meta">16 – 28 octobre 1962 · Cuba</div>
+      <h4>Qui contre qui</h4>
+      <p>États-Unis (Kennedy) contre URSS (Khrouchtchev) ; Cuba (Castro).</p>
+      <h4>Ce qui s'est passé</h4>
+      <p>Des avions espions américains repèrent des missiles nucléaires soviétiques à Cuba, à 150 km de la Floride. Kennedy impose un blocus naval ; pendant treize jours, le monde frôle la guerre nucléaire.</p>
+      <h4>Pourquoi ça compte</h4>
+      <p>C'est le moment où la guerre froide a été le plus près de la guerre nucléaire.</p>
+      <div class="suite"><h4>Et ensuite ?</h4><p>Les deux Grands évitent désormais de s'affronter en face, et le font par pays interposés.</p></div>
+      <div class="sources">Sources (exemple) : 1. Encyclopædia Britannica, « Cuban Missile Crisis ». 2. Wikipédia, « Crise des missiles de Cuba ».</div>
+      <div class="nav"><span>← Mur de Berlin (1961)</span><span>Guerre du Vietnam (1965) →</span></div>
+    </div>
+  </div>
+  <div class="frise"><svg></svg></div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+(function () {
+  // État du monde au 31 décembre 1962, simplifié pour la maquette (frontières d'aujourd'hui).
+  const URSS = ["643","804","112","498","233","428","440","268","051","031","398","860","795","417","762"];
+  const CAMPS_1962 = {
+    otan: ["056","124","208","250","352","380","442","528","578","620","826","840","304","300","792"],
+    allie: ["392","410","036","554","608","158","764","586","364","724",
+            "032","068","076","152","170","188","214","218","222","320","332","340","484","558","591","600","604","858","862"],
+    communiste: URSS.concat(["616","203","703","348","642","100","008","496","156","408","192"]),
+    colonie: ["262","404","454","894","270","072","426","748","716","328","084","044","242","096","784","634",
+              "624","024","508","626","732","226","740","598","516"],
+    divise: ["276","704"]
+  };
+  const campDe = {};
+  Object.entries(CAMPS_1962).forEach(([camp, ids]) => ids.forEach(id => { campDe[id] = camp; }));
+
+  const POINTS = [
+    { lon: -79.5, lat: 22.0, fil: 1, choisi: true },
+    { lon: 13.40, lat: 52.52, fil: 1 },
+    { lon: 3.06, lat: 36.75, fil: 2 },
+    { lon: 12.5, lat: 8.5, fil: 2 },
+    { lon: 107.0, lat: 16.5, fil: 1 }
+  ];
+  const FRISE = [
+    { nom: "Guerre froide", fil: 1, debut: 1947, fin: 1991, marques: [1945, 1945, 1948, 1949, 1950, 1961, 1962, 1965, 1968, 1979, 1989, 1991], choisi: 1962 },
+    { nom: "Décolonisation", fil: 2, debut: 1945, fin: 1975, marques: [1947, 1954, 1954, 1960, 1974] },
+    { nom: "Proche-Orient", fil: 3, debut: 1948, fin: 2026, marques: [1948, 1956, 1967, 1973, 1979, 1990, 2003, 2010, 2011, 2023] }
+  ];
+
+  const gabarit = document.getElementById("gabarit");
+  const ecrans = Array.from(document.querySelectorAll(".ecran"));
+  ecrans.forEach(e => e.appendChild(gabarit.content.cloneNode(true)));
+
+  function couleurs(el) {
+    const s = getComputedStyle(el), v = n => s.getPropertyValue(n).trim();
+    return {
+      ocean: v("--ocean"), terre: v("--terre"), frontiere: v("--frontiere"), ligne: v("--ligne"), texte: v("--texte"),
+      doux: v("--texte-doux"), accent: v("--accent"), panneau: v("--panneau"),
+      otan: v("--camp-otan"), allie: v("--camp-allie"), communiste: v("--camp-communiste"),
+      coloA: v("--camp-colonie-a"), coloB: v("--camp-colonie-b"), fil: [null, v("--fil-1"), v("--fil-2"), v("--fil-3")],
+      police: v("--police-interface")
+    };
+  }
+
+  function legende(el, c) {
+    const ligne = (fond, txt) => `<div><i style="background:${fond}"></i>${txt}</div>`;
+    el.querySelector(".legende").innerHTML =
+      ligne(c.otan, "OTAN") + ligne(c.allie, "Allié des États-Unis par traité") + ligne(c.communiste, "Monde communiste") +
+      ligne(`repeating-linear-gradient(45deg, ${c.coloA} 0 2px, ${c.coloB} 2px 4px)`, "Colonie") +
+      `<div class="note">CShapes 2.0 (ETH Zurich) · Natural Earth</div>`;
+  }
+
+  function globe(el, monde, c, variante) {
+    const svg = d3.select(el.querySelector("svg.globe"));
+    const scene = el.querySelector(".scene");
+    const w = scene.clientWidth, h = scene.clientHeight;
+    svg.attr("viewBox", `0 0 ${w} ${h}`);
+    const proj = d3.geoOrthographic().rotate([32, -30]).translate([w / 2 + 8, h / 2 + 26]).scale(Math.min(w * 0.46, (h - 70) * 0.5)).clipAngle(90).precision(0.3);
+    const path = d3.geoPath(proj);
+    const defs = svg.append("defs");
+    const id = "hach-" + variante;
+    const p = defs.append("pattern").attr("id", id).attr("width", 4).attr("height", 4).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
+    p.append("rect").attr("width", 4).attr("height", 4).attr("fill", c.coloB);
+    p.append("rect").attr("width", 2).attr("height", 4).attr("fill", c.coloA);
+    const idr = "raye-" + variante;
+    const r = defs.append("pattern").attr("id", idr).attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
+    r.append("rect").attr("width", 6).attr("height", 6).attr("fill", c.otan);
+    r.append("rect").attr("width", 3).attr("height", 6).attr("fill", c.communiste);
+
+    svg.append("path").datum({ type: "Sphere" }).attr("d", path).attr("fill", c.ocean).attr("stroke", c.ligne).attr("stroke-width", 1);
+    svg.append("path").datum(d3.geoGraticule10()).attr("d", path).attr("fill", "none").attr("stroke", c.texte).attr("stroke-opacity", 0.05).attr("stroke-width", 0.5);
+    const pays = topojson.feature(monde, monde.objects.countries).features;
+    svg.append("g").selectAll("path").data(pays).join("path").attr("d", path)
+      .attr("fill", d => {
+        const camp = campDe[String(d.id).padStart(3, "0")];
+        if (camp === "colonie") return `url(#${id})`;
+        if (camp === "divise") return `url(#${idr})`;
+        return camp ? c[camp] : c.terre;
+      })
+      .attr("stroke", c.frontiere).attr("stroke-width", 0.4);
+    svg.append("path").datum(topojson.mesh(monde, monde.objects.countries, (a, b) => a !== b)).attr("d", path)
+      .attr("fill", "none").attr("stroke", c.texte).attr("stroke-opacity", 0.16).attr("stroke-width", 0.4);
+    const arc = { type: "LineString", coordinates: [[37.62, 55.76], [-79.5, 22.0]] };
+    svg.append("path").datum(arc).attr("d", path).attr("fill", "none").attr("stroke", c.accent).attr("stroke-width", 1.1).attr("stroke-dasharray", "3 3");
+    const centre = [-proj.rotate()[0], -proj.rotate()[1]];
+    POINTS.filter(pt => d3.geoDistance([pt.lon, pt.lat], centre) < Math.PI / 2 - 0.05).forEach(pt => {
+      const [x, y] = proj([pt.lon, pt.lat]);
+      if (pt.choisi) svg.append("circle").attr("cx", x).attr("cy", y).attr("r", 8).attr("fill", "none").attr("stroke", c.fil[pt.fil]).attr("stroke-width", 1);
+      svg.append("circle").attr("cx", x).attr("cy", y).attr("r", pt.choisi ? 4.2 : 3.4).attr("fill", c.fil[pt.fil]).attr("stroke", c.panneau).attr("stroke-width", 1);
+    });
+  }
+
+  function frise(el, c) {
+    const svg = d3.select(el.querySelector(".frise svg"));
+    const w = el.querySelector(".frise").clientWidth, h = 118, gauche = 128, droite = 16;
+    svg.attr("viewBox", `0 0 ${w} ${h}`);
+    const x = d3.scaleLinear().domain([1945, 2026]).range([gauche, w - droite]);
+    for (let a = 1950; a <= 2020; a += 10) {
+      svg.append("line").attr("x1", x(a)).attr("x2", x(a)).attr("y1", 20).attr("y2", h - 8).attr("stroke", c.ligne).attr("stroke-width", 1);
+      svg.append("text").attr("x", x(a)).attr("y", 13).attr("text-anchor", "middle").attr("fill", c.doux).attr("font-size", 10.5).attr("font-family", c.police).text(a);
+    }
+    FRISE.forEach((fil, i) => {
+      const y = 38 + i * 26, coul = c.fil[fil.fil];
+      svg.append("text").attr("x", gauche - 12).attr("y", y + 3.5).attr("text-anchor", "end").attr("fill", coul).attr("font-size", 10.5)
+        .attr("font-family", c.police).attr("letter-spacing", ".06em").text(fil.nom.toUpperCase());
+      svg.append("line").attr("x1", x(fil.debut)).attr("x2", x(fil.fin)).attr("y1", y).attr("y2", y).attr("stroke", coul).attr("stroke-opacity", 0.55).attr("stroke-width", 2);
+      fil.marques.forEach(a => {
+        const choisi = a === fil.choisi;
+        svg.append("rect").attr("x", x(a) - (choisi ? 3.5 : 2.5)).attr("y", y - (choisi ? 3.5 : 2.5))
+          .attr("width", choisi ? 7 : 5).attr("height", choisi ? 7 : 5).attr("fill", choisi ? c.texte : coul)
+          .attr("stroke", c.fond || c.panneau).attr("stroke-width", 1);
+      });
+    });
+    const cx = x(1962);
+    svg.append("line").attr("x1", cx).attr("x2", cx).attr("y1", 20).attr("y2", h - 6).attr("stroke", c.accent).attr("stroke-width", 1);
+    svg.append("rect").attr("x", cx - 17).attr("y", 2).attr("width", 34).attr("height", 15).attr("fill", c.accent);
+    svg.append("text").attr("x", cx).attr("y", 13).attr("text-anchor", "middle").attr("fill", "#0d0d0d").attr("font-size", 10.5)
+      .attr("font-weight", 600).attr("font-family", c.police).text("1962");
+  }
+
+  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(monde => {
+    ecrans.forEach(el => {
+      const c = couleurs(el);
+      legende(el, c);
+      globe(el, monde, c, el.dataset.variante);
+      frise(el, c);
+    });
+  });
+})();
+</script>
+</body>
+</html>

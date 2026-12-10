@@ -1,0 +1,42 @@
+/* Direction visuelle validée par l'auteur le 2026-12-10 : variante A « Atlas »
+   (docs/maquettes/direction-visuelle.html). Bleu ardoise, Source Serif 4 et Inter, accent laiton.
+   Toutes les couleurs de l'interface et de la carte se lisent ici. */
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+:root {
+  /* Interface */
+  --fond: #0f141b;
+  --panneau: #141b24;
+  --ligne: #263140;
+  --texte: #e4e8ee;
+  --texte-doux: #8b96a5;
+  --accent: #b39758;
+
+  /* Carte */
+  --ocean: #101b27;
+  --terre: #2b3440;
+  --frontiere: #0b1016;
+  --camp-otan: #4d6b8c;
+  --camp-allie: #6c829b;
+  --camp-communiste: #8f4c47;
+  --camp-colonie: #6f6247;
+  --camp-colonie-trait: #4d4535;
+  --camp-aucun: #2b3440;
+
+  /* Fils : une couleur sobre par fil, reprise dans le champ « couleur » de contenu/fils/<id>.md */
+  --fil-1: #b39758;
+  --fil-2: #6f8f7a;
+  --fil-3: #9a6f7d;
+  --fil-4: #7d86a8;
+  --fil-5: #5f8f99;
+  --fil-6: #8f9a62;
+
+  /* Typographie */
+  --police-texte: "Source Serif 4", Georgia, serif;
+  --police-interface: "Inter", system-ui, sans-serif;
+  --taille-texte: 14px;
+}

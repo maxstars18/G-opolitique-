@@ -153,6 +153,8 @@ C'est la règle la plus importante du contenu (voir les anti-objectifs).
   - une typographie de publication : un sérif pour les titres et le texte des fiches, un sans-sérif net pour l'interface et les chiffres, des chiffres alignés pour les dates ;
   - des traits fins, une hiérarchie claire, une légende et des sources visibles, comme dans une note d'analyse ou une carte de presse de qualité (cartographie du *Monde diplomatique*, de *The Economist* ou du *Financial Times*, cartes d'instituts comme l'IISS ou le SIPRI) ;
   - des animations brèves et utiles seulement, comme le déplacement du globe vers une étape.
+
+  **Validé par l'auteur le 2026-12-10 : la variante A, « Atlas »**, de [`docs/maquettes/direction-visuelle.html`](../../maquettes/direction-visuelle.html) (bleu ardoise, Source Serif 4 et Inter, accent laiton). Ses valeurs vivent dans `src/styles/jetons.css`.
 - **La langue et l'écran** : en français, pensé d'abord pour l'ordinateur et utilisable au téléphone.
 
 ### Les approches envisagées
@@ -190,7 +192,6 @@ Les autres événements des maquettes ne reviennent qu'avec leur fil, une fois v
 ## 9. Décisions prises par Claude, à vérifier par l'auteur
 
 L'auteur ne les a pas tranchées explicitement :
-- ce que veut dire « professionnel » pour l'apparence (§6) : palette, typographie, références ;
 - le ton des fiches, de niveau master en science politique (§5.1), déduit de sa remarque sur l'apparence ;
 - les frontières d'aujourd'hui en trait fin par-dessus celles de l'époque ;
 - la carte montre l'état du monde au 31 décembre de l'année affichée ;
