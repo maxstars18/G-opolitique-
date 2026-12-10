@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import mapshaper from "mapshaper";
 import { dateEntiere, versEntite, frontieresReconnues } from "../src/monde/frontieres.js";
+import { pointEtiquette, surfaceDe } from "../src/carte/etiquettes.js";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
 const [source = join(racine, "donnees-brutes", "CShapes-2.0.geojson"),
@@ -22,7 +23,14 @@ const resultat = await mapshaper.applyCommands(
   { "entree.json": JSON.stringify({ type: "FeatureCollection", features: entites }) },
 );
 const simplifie = JSON.parse(resultat["sortie.json"].toString());
-simplifie.features.forEach((f, i) => { f.id = i; });
+// Numéro pour MapLibre, et point et surface des noms, calculés ici une fois plutôt qu'à chaque ouverture de l'appli.
+simplifie.features.forEach((f, i) => {
+  f.id = i;
+  const [lon, lat] = pointEtiquette(f);
+  f.properties.lab_lon = Math.round(lon * 1000) / 1000;
+  f.properties.lab_lat = Math.round(lat * 1000) / 1000;
+  f.properties.surface = surfaceDe(f);
+});
 
 await mkdir(dirname(sortie), { recursive: true });
 const texte = JSON.stringify(simplifie);

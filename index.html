@@ -6,8 +6,29 @@
 <title>Géopolitique · le monde depuis 1945</title>
 </head>
 <body>
-<div id="carte"></div>
-<div id="info"></div>
+<header class="entete">
+  <div class="marque">Géopolitique<span>Le monde depuis 1945</span></div>
+  <input id="recherche" class="recherche" list="liste-evenements" placeholder="Rechercher un événement" autocomplete="off" aria-label="Rechercher un événement">
+  <datalist id="liste-evenements"></datalist>
+  <div class="bascule" role="group" aria-label="Couleurs de la carte">Couleurs :
+    <button type="button" data-couleurs="camps">camps</button><span aria-hidden="true">·</span><button type="button" data-couleurs="aucune">aucune</button>
+  </div>
+</header>
+<main class="corps">
+  <section class="scene">
+    <div id="carte"></div>
+    <div class="repere-annee"><div id="annee" class="annee"></div><div id="fils-en-cours" class="fils-en-cours"></div></div>
+    <div id="barre-fil" class="barre-fil" hidden></div>
+    <div id="legende" class="legende"></div>
+    <div id="infobulle" class="infobulle" hidden></div>
+  </section>
+  <aside id="fiche" class="panneau-fiche" aria-live="polite"></aside>
+</main>
+<footer class="pied">
+  <button type="button" id="lecture" class="lecture" aria-pressed="false">▶ Lecture</button>
+  <svg id="frise" class="frise" role="img" aria-label="Frise chronologique"></svg>
+  <div class="credits">Frontières de l'époque : CShapes 2.0 (ETH Zurich), CC BY-NC-SA 4.0 · Frontières actuelles : Natural Earth</div>
+</footer>
 <script type="module" src="/src/app/main.js"></script>
 </body>
 </html>

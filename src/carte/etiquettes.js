@@ -27,6 +27,14 @@ export function surfaceDe(feature) {
   return morceaux.reduce((somme, c) => somme + geoArea(oriente({ type: "Polygon", coordinates: c })), 0);
 }
 
+// Le point et la surface d'un tracé : précalculés par scripts/preparer-frontieres.mjs (lab_lon, lab_lat, surface),
+// sinon calculés ici.
+export function donneesEtiquette(feature) {
+  const p = feature.properties ?? {};
+  if (p.lab_lon != null && p.lab_lat != null && p.surface != null) return { point: [p.lab_lon, p.lab_lat], surface: p.surface };
+  return { point: pointEtiquette(feature), surface: surfaceDe(feature) };
+}
+
 // Un point est visible s'il est sur la face du globe tournée vers nous, avec une petite marge avant l'horizon.
 export function visibleSurGlobe(point, centre, marge = 0.03) {
   return geoDistance(point, centre) < Math.PI / 2 - marge;

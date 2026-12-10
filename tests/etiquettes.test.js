@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pointEtiquette, visibleSurGlobe, placerEtiquettes } from "../src/carte/etiquettes.js";
+import { pointEtiquette, visibleSurGlobe, placerEtiquettes, donneesEtiquette } from "../src/carte/etiquettes.js";
 
 const carre = (x, y, d) => [[[x - d, y - d], [x + d, y - d], [x + d, y + d], [x - d, y + d], [x - d, y - d]]];
 
@@ -24,6 +24,19 @@ describe("pointEtiquette", () => {
     const u = [[[0, 0], [10, 0], [10, 10], [7, 10], [7, 3], [3, 3], [3, 10], [0, 10], [0, 0]]];
     const f = { type: "Feature", properties: { cap_lon: 1.5, cap_lat: 8 }, geometry: { type: "Polygon", coordinates: u } };
     expect(pointEtiquette(f)).toEqual([1.5, 8]);
+  });
+});
+
+describe("donneesEtiquette", () => {
+  it("reprend le point et la surface précalculés quand le tracé les porte", () => {
+    const f = { type: "Feature", properties: { lab_lon: 5, lab_lat: 6, surface: 0.25 }, geometry: { type: "Polygon", coordinates: carre(40, 10, 2) } };
+    expect(donneesEtiquette(f)).toEqual({ point: [5, 6], surface: 0.25 });
+  });
+  it("les calcule sinon", () => {
+    const f = { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: carre(40, 10, 2) } };
+    const { point, surface } = donneesEtiquette(f);
+    expect(point[0]).toBeCloseTo(40, 1);
+    expect(surface).toBeGreaterThan(0);
   });
 });
 

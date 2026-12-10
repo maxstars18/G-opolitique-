@@ -39,6 +39,7 @@ Professionnelle, pas ludique : un outil « à la limite entre éducatif et profe
 - `npm run frontieres` : regénère `public/donnees/frontieres.geojson` depuis `donnees-brutes/CShapes-2.0.geojson` (téléchargé depuis icr.ethz.ch/data/cshapes, hors git). À ne relancer que si la préparation change.
 - `npm run dev` : compile le contenu puis lance le serveur de développement Vite.
 - `npm run build` : compile le contenu puis construit le site dans `dist/`.
+- `node scripts/construire-contenu.mjs tests/fixtures/contenu-demo public/donnees/contenu.json` : remplace le contenu par un petit jeu de démonstration (deux fils, textes non vérifiés) pour essayer l'appli ; `npm run contenu` remet le vrai.
 
 ## Identifiants des pays
 

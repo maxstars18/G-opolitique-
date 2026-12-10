@@ -8,7 +8,7 @@ import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 maplibregl.setWorkerUrl(urlTravailleur);
 import { styleDeBase } from "./couches.js";
 import { arcGrandCercle } from "./arcs.js";
-import { pointEtiquette, surfaceDe, visibleSurGlobe, placerEtiquettes } from "./etiquettes.js";
+import { donneesEtiquette, visibleSurGlobe, placerEtiquettes } from "./etiquettes.js";
 import { filtreFrontieres, dateCarte, campA, nomA } from "../monde/etat.js";
 
 const VIDE = { type: "FeatureCollection", features: [] };
@@ -40,7 +40,7 @@ export async function creerCarte(conteneur, { frontieres, frontieresActuelles, c
     container: conteneur,
     style: styleDeBase(couleurs),
     center: [10, 30],
-    zoom: 1.6,
+    zoom: 1.9,
     // Pas de fond de carte détaillé : au-delà d'une région, il n'y aurait plus rien à voir.
     minZoom: 0.8,
     maxZoom: 7,
@@ -48,7 +48,8 @@ export async function creerCarte(conteneur, { frontieres, frontieresActuelles, c
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
-    attributionControl: { compact: true },
+    // Les sources sont citées dans le pied de page de l'appli.
+    attributionControl: false,
   });
   carte.on("styleimagemissing", (e) => {
     if (e.id === "hachure" && !carte.hasImage("hachure")) carte.addImage("hachure", imageHachure(couleurs), { pixelRatio: 2 });
@@ -58,7 +59,7 @@ export async function creerCarte(conteneur, { frontieres, frontieresActuelles, c
   carte.getSource("frontieres").setData(frontieres);
   carte.getSource("actuelles").setData(frontieresActuelles);
 
-  const pays = frontieres.features.map((f) => ({ feature: f, point: pointEtiquette(f), surface: surfaceDe(f) }));
+  const pays = frontieres.features.map((f) => ({ feature: f, ...donneesEtiquette(f) }));
   let annee = null;
   let etiquettes = [];
   let numeros = [];
