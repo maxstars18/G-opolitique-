@@ -35,6 +35,9 @@ Professionnelle, pas ludique : un outil « à la limite entre éducatif et profe
 ## Commandes
 
 - `npm test` : tous les tests (Vitest).
+- `npm run contenu` : lit `contenu/`, le vérifie et écrit `public/donnees/contenu.json` ; refuse d'écrire et sort avec le code 1 s'il y a une erreur. Les avertissements (fil brouillon incomplet, fiche trop courte, pays inconnu) s'affichent sans bloquer.
+- `npm run dev` : compile le contenu puis lance le serveur de développement Vite.
+- `npm run build` : compile le contenu puis construit le site dans `dist/`.
 
 ## Identifiants des pays
 
