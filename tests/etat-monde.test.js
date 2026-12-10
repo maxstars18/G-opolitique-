@@ -52,6 +52,16 @@ describe("campA", () => {
     expect(campA(tables, algerie, 1955)).toEqual({ camp: "colonie", note: "Colonie" });
     expect(campA(tables, algerie, 1962, noms)).toEqual({ camp: null, note: null });
   });
+  it("une colonie annonce l'année de son indépendance quand la table la donne", () => {
+    const tables = { "433": [{ fin: 1959, camp: "colonie", puissance: "220", independance: 1960 }] };
+    const senegal = { cid: "433", nom_en: "Senegal", statut: null, puissance: null };
+    expect(campA(tables, senegal, 1955, noms)).toEqual({ camp: "colonie", note: "Colonie : France · indépendance en 1960" });
+  });
+  it("l'indépendance s'ajoute aussi à une note écrite dans la table", () => {
+    const tables = { "616": [{ fin: 1955, camp: "colonie", note: "Protectorat français", independance: 1956 }] };
+    const tunisie = { cid: "616", nom_en: "Tunisia", statut: null, puissance: null };
+    expect(campA(tables, tunisie, 1950)).toEqual({ camp: "colonie", note: "Protectorat français · indépendance en 1956" });
+  });
 });
 
 describe("nomA", () => {

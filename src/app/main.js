@@ -104,7 +104,7 @@ async function demarrer() {
     const lignes = s.couleurs === "camps"
       ? ligne(couleurs.campOtan, "OTAN") + ligne(couleurs.campAllie, "Allié des États-Unis par traité")
         + ligne(couleurs.campCommuniste, "Monde communiste")
-        + ligne(`repeating-linear-gradient(45deg, ${couleurs.campColonie} 0 2px, ${couleurs.campColonieTrait} 2px 4px)`, "Colonie")
+        + ligne(`repeating-linear-gradient(45deg, ${couleurs.campColonie} 0 2px, ${couleurs.campColonieTrait} 2px 4px)`, "Colonie ou dépendance")
         + ligne(couleurs.campAucun, "Ni bloc, ni colonie")
       : `<div class="ligne">Couleurs des camps coupées.</div>`;
     dom.legende.innerHTML = `<button class="titre" type="button" aria-expanded="${!legendeRepliee}">Légende ${legendeRepliee ? "▸" : "▾"}</button>${lignes}`;

@@ -30,6 +30,10 @@ function noteColonie(puissance, annee, noms) {
   return nom ? `Colonie : ${nom}` : "Colonie";
 }
 
+// « independance » (une année) s'ajoute à la note d'une colonie : « Colonie : France · indépendance en 1960 ».
+const avecIndependance = (note, periode) =>
+  periode.independance ? `${note} · indépendance en ${periode.independance}` : note;
+
 export function campA(camps, proprietes, annee, noms = {}) {
   if (proprietes.statut === "dependance") {
     return { camp: "colonie", note: noteColonie(proprietes.puissance, annee, noms) };
@@ -37,7 +41,7 @@ export function campA(camps, proprietes, annee, noms = {}) {
   const periode = (camps[proprietes.cid] ?? []).find((p) => couvre(p, annee));
   if (!periode) return { camp: null, note: null };
   if (periode.camp === "colonie") {
-    return { camp: "colonie", note: periode.note ?? noteColonie(periode.puissance, annee, noms) };
+    return { camp: "colonie", note: avecIndependance(periode.note ?? noteColonie(periode.puissance, annee, noms), periode) };
   }
   return { camp: periode.camp, note: periode.note ?? NOTES[periode.camp]?.(periode) ?? null };
 }

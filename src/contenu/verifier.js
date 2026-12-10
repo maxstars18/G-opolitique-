@@ -101,6 +101,50 @@ function verifierFil(fl, { parId }, erreurs, avertissements) {
   if (n(fl.test) !== 3) regle.push(`${f} : ${n(fl.test)} question(s) ; il faut exactement 3 « Teste-toi »`);
 }
 
+// Les tables du monde : par pays, une liste de périodes en années incluses, qui ne se chevauchent pas.
+const CAMPS = new Set(["otan", "allie", "communiste", "colonie"]);
+const CLES_CAMPS = new Set(["debut", "fin", "camp", "puissance", "note", "independance"]);
+const CLES_NOMS = new Set(["debut", "fin", "nom"]);
+
+function verifierPeriodes(fichier, table, cles, verifierUne, erreurs) {
+  for (const [cid, periodes] of Object.entries(table ?? {})) {
+    if (!Array.isArray(periodes)) {
+      erreurs.push(`${fichier} : ${cid} : une liste de périodes est attendue`);
+      continue;
+    }
+    for (const p of periodes) {
+      for (const cle of Object.keys(p)) if (!cles.has(cle)) erreurs.push(`${fichier} : ${cid} : clé inconnue : ${cle}`);
+      if (p.debut !== undefined && p.fin !== undefined && p.debut > p.fin) {
+        erreurs.push(`${fichier} : ${cid} : période qui commence en ${p.debut} et finit en ${p.fin}`);
+      }
+      verifierUne(cid, p);
+    }
+    const triees = [...periodes].sort((a, b) => (a.debut ?? -Infinity) - (b.debut ?? -Infinity));
+    for (let i = 1; i < triees.length; i++) {
+      if ((triees[i - 1].fin ?? Infinity) >= (triees[i].debut ?? -Infinity)) {
+        erreurs.push(`${fichier} : ${cid} : des périodes se chevauchent (autour de ${triees[i].debut ?? triees[i - 1].fin})`);
+      }
+    }
+  }
+}
+
+function verifierTables(contenu, erreurs, avertissements) {
+  const noms = contenu.noms ?? {};
+  verifierPeriodes("camps.yaml", contenu.camps, CLES_CAMPS, (cid, p) => {
+    if (p.camp !== undefined && !CAMPS.has(p.camp)) erreurs.push(`camps.yaml : ${cid} : camp inconnu : ${p.camp}`);
+    if (p.camp === undefined && p.note === undefined) erreurs.push(`camps.yaml : ${cid} : période sans camp ni note`);
+    if (p.independance !== undefined && !Number.isInteger(p.independance)) {
+      erreurs.push(`camps.yaml : ${cid} : année d'indépendance illisible : ${p.independance}`);
+    }
+    if (p.puissance !== undefined && !noms[p.puissance]) {
+      avertissements.push(`camps.yaml : ${cid} : la puissance ${p.puissance} n'a pas de nom dans noms.yaml`);
+    }
+  }, erreurs);
+  verifierPeriodes("noms.yaml", noms, CLES_NOMS, (cid, p) => {
+    if (typeof p.nom !== "string" || p.nom.trim() === "") erreurs.push(`noms.yaml : ${cid} : période sans nom`);
+  }, erreurs);
+}
+
 export function verifierContenu(contenu, { cidsConnus } = {}) {
   const erreurs = [];
   const avertissements = [];
@@ -114,6 +158,7 @@ export function verifierContenu(contenu, { cidsConnus } = {}) {
   };
   for (const e of evenements) verifierEvenement(e, contexte, erreurs, avertissements);
   for (const fl of fils) verifierFil(fl, contexte, erreurs, avertissements);
+  verifierTables(contenu, erreurs, avertissements);
   if (cidsConnus) {
     for (const cid of Object.keys(contenu.camps ?? {})) if (!cidsConnus.has(cid)) avertissements.push(`camps.yaml : pays inconnu : ${cid}`);
     for (const cid of Object.keys(contenu.noms ?? {})) if (!cidsConnus.has(cid)) avertissements.push(`noms.yaml : pays inconnu : ${cid}`);

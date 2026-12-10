@@ -61,6 +61,31 @@ describe("frontieresReconnues", () => {
       ["220", 19190628, FIN_OUVERTE],
     ]);
   });
+  it("garde Israël dans ses lignes de 1949 et la Cisjordanie, Gaza, le Golan et le Sinaï hors d'Israël après 1967", () => {
+    const avant = [
+      entite("666", 19480514, 19670610), entite("666", 19670610, 19790526), entite("666", 19790526, FIN_OUVERTE),
+      entite("651", 19251206, 19670610), entite("651", 19670610, 19790526), entite("651", 19790526, FIN_OUVERTE),
+      entite("652", 19460101, 19670610), entite("652", 19670610, FIN_OUVERTE),
+      entite("6511", 19480514, 19670610), entite("6631", 19480514, 19670610),
+    ];
+    expect(frontieresReconnues(avant).map((e) => [e.properties.cid, e.properties.debut, e.properties.fin])).toEqual([
+      ["666", 19480514, FIN_OUVERTE], ["651", 19251206, FIN_OUVERTE], ["652", 19460101, FIN_OUVERTE],
+      ["6511", 19480514, FIN_OUVERTE], ["6631", 19480514, FIN_OUVERTE],
+    ]);
+  });
+  it("garde le Sahara occidental et le Timor oriental à part après leur annexion", () => {
+    const avant = [
+      entite("600", 19580410, 19751114), entite("600", 19751114, 19790805), entite("600", 19790805, FIN_OUVERTE),
+      entite("435", 19601128, 19751114), entite("435", 19751114, 19790805), entite("435", 19790805, FIN_OUVERTE),
+      entite("609", 19581010, 19751114),
+      entite("850", 19690917, 19760717), entite("850", 19760717, 20020520), entite("850", 20020520, FIN_OUVERTE),
+      entite("860", 18860101, 19760717), entite("860", 20020520, FIN_OUVERTE),
+    ];
+    expect(frontieresReconnues(avant).map((e) => [e.properties.cid, e.properties.debut, e.properties.fin])).toEqual([
+      ["600", 19580410, FIN_OUVERTE], ["435", 19601128, FIN_OUVERTE], ["609", 19581010, FIN_OUVERTE],
+      ["850", 19690917, FIN_OUVERTE], ["860", 18860101, FIN_OUVERTE],
+    ]);
+  });
   it("ne touche pas aux autres changements", () => {
     const kosovo = [entite("340", 20060606, 20080217), entite("340", 20080217, FIN_OUVERTE), entite("347", 20080220, FIN_OUVERTE)];
     expect(frontieresReconnues(kosovo)).toEqual(kosovo);

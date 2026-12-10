@@ -1,10 +1,348 @@
-# Noms français des pays, actuels et d'époque. Clé : cid du pays (voir CLAUDE.md « Identifiants des pays »).
-# Années incluses ; sans « debut » ni « fin », le nom vaut pour toute la période.
-# Amorce de la tâche 5 : la table complète arrive à la tâche 10.
+# Noms français des pays et territoires de la carte, actuels et d'époque.
+# Clé : cid, le code Gleditsch-Ward de CShapes 2.0 (voir CLAUDE.md « Identifiants des pays »).
+# Années incluses, état au 31 décembre : un pays renommé en cours d'année porte son nouveau nom dès cette année-là.
+# Sans « debut » ni « fin », le nom vaut pour toute la période où le tracé existe.
+#
+# Sources :
+# - Noms actuels : ministère de l'Europe et des Affaires étrangères, liste des pays de
+#   http://www.diplomatie.gouv.fr/fr/information-par-pays (consultée le 2026-12-10), avec la typographie française
+#   (capitales accentuées : « Îles Salomon »).
+# - Noms d'époque et dates des changements : Wikipédia, article cité en commentaire (anglais sauf mention).
+# - Périodes d'existence des tracés : CShapes 2.0 (ETH Zurich).
 
-"2":   [{ nom: États-Unis }]
-"220": [{ nom: France }]
-"290": [{ nom: Pologne }]
-"365": [{ fin: 1991, nom: URSS }, { debut: 1992, nom: Russie }]
-"439": [{ fin: 1983, nom: Haute-Volta }, { debut: 1984, nom: Burkina Faso }]
-"615": [{ nom: Algérie }]
+# --- Amériques ---
+"2":    [{ nom: "États-Unis" }]
+"3":    [{ nom: "Alaska" }]
+"4":    [{ nom: "Hawaï" }]
+"6":    [{ nom: "Porto Rico" }]
+"20":   [{ nom: "Canada" }]
+"21":   [{ nom: "Terre-Neuve" }]
+"31":   [{ nom: "Bahamas" }]
+"40":   [{ nom: "Cuba" }]
+"41":   [{ nom: "Haïti" }]
+"42":   [{ nom: "République dominicaine" }]
+"51":   [{ nom: "Jamaïque" }]
+"52":   [{ nom: "Trinité-et-Tobago" }]
+"53":   [{ nom: "Barbade" }]
+"65":   [{ nom: "Guadeloupe" }]
+"66":   [{ nom: "Martinique" }]
+"70":   [{ nom: "Mexique" }]
+"80":   # renommé Belize le 1er juin 1973 (« British Honduras »)
+  - { fin: 1972, nom: "Honduras britannique" }
+  - { debut: 1973, nom: "Belize" }
+"90":   [{ nom: "Guatemala" }]
+"91":   [{ nom: "Honduras" }]
+"92":   [{ nom: "Salvador" }]
+"93":   [{ nom: "Nicaragua" }]
+"94":   [{ nom: "Costa Rica" }]
+"95":   [{ nom: "Panama" }]
+"100":  [{ nom: "Colombie" }]
+"101":  [{ nom: "Venezuela" }]
+"110":  # indépendance le 26 mai 1966 (« List of national independence days »)
+  - { fin: 1965, nom: "Guyane britannique" }
+  - { debut: 1966, nom: "Guyana" }
+"115":  # indépendance le 25 novembre 1975 (« Suriname »)
+  - { fin: 1974, nom: "Guyane néerlandaise" }
+  - { debut: 1975, nom: "Suriname" }
+"120":  [{ nom: "Guyane" }]
+"1201": [{ nom: "Inini" }]
+"130":  [{ nom: "Équateur" }]
+"135":  [{ nom: "Pérou" }]
+"140":  [{ nom: "Brésil" }]
+"145":  [{ nom: "Bolivie" }]
+"150":  [{ nom: "Paraguay" }]
+"155":  [{ nom: "Chili" }]
+"160":  [{ nom: "Argentine" }]
+"165":  [{ nom: "Uruguay" }]
+
+# --- Europe ---
+"200":  [{ nom: "Royaume-Uni" }]
+"205":  [{ nom: "Irlande" }]
+"210":  [{ nom: "Pays-Bas" }]
+"211":  [{ nom: "Belgique" }]
+"212":  [{ nom: "Luxembourg" }]
+"220":  [{ nom: "France" }]
+"225":  [{ nom: "Suisse" }]
+"230":  [{ nom: "Espagne" }]
+"235":  [{ nom: "Portugal" }]
+"255":  [{ nom: "Allemagne" }]
+"260":  # RFA fondée le 23 mai 1949 (« West Germany ») ; réunification le 3 octobre 1990 (fin du tracé de la RDA dans CShapes)
+  - { fin: 1948, nom: "Allemagne (zones occidentales)" }
+  - { debut: 1949, fin: 1989, nom: "RFA" }
+  - { debut: 1990, nom: "Allemagne" }
+"265":  # RDA fondée en octobre 1949 (« List of communist states »)
+  - { fin: 1948, nom: "Allemagne (zone soviétique)" }
+  - { debut: 1949, nom: "RDA" }
+"290":  [{ nom: "Pologne" }]
+"305":  [{ nom: "Autriche" }]
+"310":  [{ nom: "Hongrie" }]
+"315":  [{ nom: "Tchécoslovaquie" }]
+"316":  [{ nom: "République tchèque" }]
+"317":  [{ nom: "Slovaquie" }]
+"325":  [{ nom: "Italie" }]
+"338":  [{ nom: "Malte" }]
+"339":  [{ nom: "Albanie" }]
+"340":  [{ nom: "Serbie" }]
+"341":  [{ nom: "Monténégro" }]
+"343":  # « Macédoine du Nord » en 2019 (« North Macedonia »)
+  - { fin: 2018, nom: "Macédoine" }
+  - { debut: 2019, nom: "Macédoine du Nord" }
+"344":  [{ nom: "Croatie" }]
+"345":  # « Serbie-et-Monténégro » le 4 février 2003 (« Serbia and Montenegro »)
+  - { fin: 2002, nom: "Yougoslavie" }
+  - { debut: 2003, nom: "Serbie-et-Monténégro" }
+"346":  [{ nom: "Bosnie-Herzégovine" }]
+"347":  [{ nom: "Kosovo" }]
+"349":  [{ nom: "Slovénie" }]
+"350":  [{ nom: "Grèce" }]
+"352":  [{ nom: "Chypre" }]
+"355":  [{ nom: "Bulgarie" }]
+"359":  [{ nom: "Moldavie" }]
+"360":  [{ nom: "Roumanie" }]
+"365":  # URSS dissoute le 26 décembre 1991 (« List of communist states »)
+  - { fin: 1990, nom: "URSS" }
+  - { debut: 1991, nom: "Russie" }
+"366":  [{ nom: "Estonie" }]
+"367":  [{ nom: "Lettonie" }]
+"368":  [{ nom: "Lituanie" }]
+"369":  [{ nom: "Ukraine" }]
+"370":  [{ nom: "Biélorussie" }]
+"371":  [{ nom: "Arménie" }]
+"372":  [{ nom: "Géorgie" }]
+"373":  [{ nom: "Azerbaïdjan" }]
+"375":  [{ nom: "Finlande" }]
+"380":  [{ nom: "Suède" }]
+"385":  [{ nom: "Norvège" }]
+"390":  [{ nom: "Danemark" }]
+"395":  [{ nom: "Islande" }]
+
+# --- Afrique ---
+"402":  [{ nom: "Cap-Vert" }]
+"404":  # indépendance proclamée le 24 septembre 1973 (« List of national independence days »)
+  - { fin: 1972, nom: "Guinée portugaise" }
+  - { debut: 1973, nom: "Guinée-Bissao" }
+"411":  # indépendance le 12 octobre 1968
+  - { fin: 1967, nom: "Guinée espagnole" }
+  - { debut: 1968, nom: "Guinée équatoriale" }
+"420":  [{ nom: "Gambie" }]
+"432":  # République soudanaise le 24 novembre 1958, fédération du Mali en 1959, Mali le 22 septembre 1960 (« French Sudan »)
+  - { fin: 1957, nom: "Soudan français" }
+  - { debut: 1958, fin: 1958, nom: "République soudanaise" }
+  - { debut: 1959, fin: 1959, nom: "Fédération du Mali" }
+  - { debut: 1960, nom: "Mali" }
+"433":  [{ nom: "Sénégal" }]
+"434":  # renommé Bénin le 30 novembre 1975 (« People's Republic of Benin »)
+  - { fin: 1974, nom: "Dahomey" }
+  - { debut: 1975, nom: "Bénin" }
+"435":  [{ nom: "Mauritanie" }]
+"436":  [{ nom: "Niger" }]
+"437":  [{ nom: "Côte d'Ivoire" }]
+"438":  # indépendance le 2 octobre 1958
+  - { fin: 1957, nom: "Guinée française" }
+  - { debut: 1958, nom: "Guinée" }
+"439":  # renommé Burkina Faso en août 1984 (« Burkina Faso » : le 2 ou le 4 août selon les passages)
+  - { fin: 1983, nom: "Haute-Volta" }
+  - { debut: 1984, nom: "Burkina Faso" }
+"450":  [{ nom: "Liberia" }]
+"451":  [{ nom: "Sierra Leone" }]
+"452":  # indépendance le 6 mars 1957
+  - { fin: 1956, nom: "Côte-de-l'Or" }
+  - { debut: 1957, nom: "Ghana" }
+"461":  [{ nom: "Togo" }]
+"462":  [{ nom: "Togo britannique" }]
+"471":  [{ nom: "Cameroun" }]
+"472":  [{ nom: "Cameroun britannique" }]
+"475":  [{ nom: "Nigeria" }]
+"481":  [{ nom: "Gabon" }]
+"482":  # République centrafricaine le 1er décembre 1958 (« Ubangi-Shari ») ; Empire du 4 décembre 1976 au 21 septembre 1979 (« Central African Empire »)
+  - { fin: 1957, nom: "Oubangui-Chari" }
+  - { debut: 1958, fin: 1975, nom: "République centrafricaine" }
+  - { debut: 1976, fin: 1978, nom: "Empire centrafricain" }
+  - { debut: 1979, nom: "République centrafricaine" }
+"483":  [{ nom: "Tchad" }]
+"484":  # République du Congo le 28 novembre 1958 (« Republic of the Congo »)
+  - { fin: 1957, nom: "Moyen-Congo" }
+  - { debut: 1958, nom: "Congo" }
+"490":  # indépendance le 30 juin 1960 ; « République démocratique du Congo » en 1964 (« First Congolese Republic ») ;
+        # Zaïre du 27 octobre 1971 au 21 mai 1997 (« Zaire »)
+  - { fin: 1959, nom: "Congo belge" }
+  - { debut: 1960, fin: 1963, nom: "Congo-Léopoldville" }
+  - { debut: 1964, fin: 1970, nom: "République démocratique du Congo" }
+  - { debut: 1971, fin: 1996, nom: "Zaïre" }
+  - { debut: 1997, nom: "République démocratique du Congo" }
+"500":  [{ nom: "Ouganda" }]
+"501":  [{ nom: "Kénya" }]
+"510":  # union avec Zanzibar le 26 avril 1964, nom de Tanzanie le 29 octobre 1964 (« Tanzania »)
+  - { fin: 1963, nom: "Tanganyika" }
+  - { debut: 1964, nom: "Tanzanie" }
+"511":  [{ nom: "Zanzibar" }]
+"515":  [{ nom: "Ruanda-Urundi" }]
+"516":  [{ nom: "Burundi" }]
+"517":  [{ nom: "Rwanda" }]
+"520":  [{ nom: "Somalie" }]
+"521":  [{ nom: "Somaliland britannique" }]
+"5200": [{ nom: "Somalie italienne" }]
+"522":  # renommé en 1967 (« French Territory of the Afars and the Issas ») ; indépendance le 27 juin 1977
+  - { fin: 1966, nom: "Côte française des Somalis" }
+  - { debut: 1967, fin: 1976, nom: "Territoire français des Afars et des Issas" }
+  - { debut: 1977, nom: "Djibouti" }
+"530":  [{ nom: "Éthiopie" }]
+"531":  [{ nom: "Érythrée" }]
+"540":  [{ nom: "Angola" }]
+"541":  [{ nom: "Mozambique" }]
+"550":  [{ nom: "Fédération de Rhodésie et du Nyassaland" }]
+"551":  # indépendance le 24 octobre 1964
+  - { fin: 1963, nom: "Rhodésie du Nord" }
+  - { debut: 1964, nom: "Zambie" }
+"552":  # « Rhodesia », nom officiel avec la déclaration unilatérale d'indépendance du 11 novembre 1965 (« Rhodesia ») ;
+        # Zimbabwe-Rhodésie du 1er juin 1979 au 18 avril 1980, indépendance ce jour-là (« Zimbabwe Rhodesia »)
+  - { fin: 1964, nom: "Rhodésie du Sud" }
+  - { debut: 1965, fin: 1978, nom: "Rhodésie" }
+  - { debut: 1979, fin: 1979, nom: "Zimbabwe-Rhodésie" }
+  - { debut: 1980, nom: "Zimbabwe" }
+"553":  # indépendance le 6 juillet 1964
+  - { fin: 1963, nom: "Nyassaland" }
+  - { debut: 1964, nom: "Malawi" }
+"560":  [{ nom: "Afrique du Sud" }]
+"565":  # nommé Namibie par l'ONU le 12 juin 1968, résolution 2372 (« South West Africa »)
+  - { fin: 1967, nom: "Sud-Ouest africain" }
+  - { debut: 1968, nom: "Namibie" }
+"570":  # indépendance le 4 octobre 1966
+  - { fin: 1965, nom: "Basutoland" }
+  - { debut: 1966, nom: "Lesotho" }
+"571":  # indépendance le 30 septembre 1966
+  - { fin: 1965, nom: "Bechuanaland" }
+  - { debut: 1966, nom: "Botswana" }
+"572":  # renommé Eswatini le 19 avril 2018 (« Eswatini »)
+  - { fin: 2017, nom: "Swaziland" }
+  - { debut: 2018, nom: "Eswatini" }
+"580":  [{ nom: "Madagascar" }]
+"581":  [{ nom: "Comores" }]
+"585":  [{ nom: "La Réunion" }]
+"590":  [{ nom: "Maurice" }]
+"600":  [{ nom: "Maroc" }]
+"602":  [{ nom: "Maroc espagnol" }]
+"609":  # l'Espagne quitte le territoire en 1975-1976 (« Western Sahara »)
+  - { fin: 1975, nom: "Sahara espagnol" }
+  - { debut: 1976, nom: "Sahara occidental" }
+"610":  [{ nom: "Afrique-Occidentale espagnole" }]
+"615":  [{ nom: "Algérie" }]
+"616":  [{ nom: "Tunisie" }]
+"620":  [{ nom: "Libye" }]
+"625":  [{ nom: "Soudan" }]
+"626":  [{ nom: "Soudan du Sud" }]
+"6021": [{ nom: "Bande de Tarfaya" }]
+
+# --- Proche et Moyen-Orient ---
+"630":  [{ nom: "Iran" }]
+"640":  [{ nom: "Turquie" }]
+"645":  [{ nom: "Irak" }]
+"651":  [{ nom: "Égypte" }]
+"652":  [{ nom: "Syrie" }]
+"660":  [{ nom: "Liban" }]
+"663":  # renommé royaume hachémite de Jordanie en avril 1950 (« Emirate of Transjordan »)
+  - { fin: 1949, nom: "Transjordanie" }
+  - { debut: 1950, nom: "Jordanie" }
+"665":  [{ nom: "Palestine" }]
+"666":  [{ nom: "Israël" }]
+"6511": [{ nom: "Bande de Gaza" }]
+"6631": [{ nom: "Cisjordanie" }]
+"670":  [{ nom: "Arabie saoudite" }]
+"678":  # coup d'État républicain du 26 septembre 1962, unification le 22 mai 1990 (« Yemen Arab Republic »)
+  - { fin: 1961, nom: "Yémen" }
+  - { debut: 1962, fin: 1989, nom: "Yémen du Nord" }
+  - { debut: 1990, nom: "Yémen" }
+"680":  [{ nom: "Yémen du Sud" }]
+"681":  [{ nom: "Aden" }]
+"6801": [{ nom: "Fédération d'Arabie du Sud" }]
+"6812": [{ nom: "Protectorat d'Aden oriental" }]
+"690":  [{ nom: "Koweït" }]
+"692":  [{ nom: "Bahreïn" }]
+"694":  [{ nom: "Qatar" }]
+"696":  # Émirats arabes unis le 2 décembre 1971 (« List of national independence days »)
+  - { fin: 1970, nom: "États de la Trêve" }
+  - { debut: 1971, nom: "Émirats arabes unis" }
+"698":  # sultanat d'Oman le 9 août 1970 (« Muscat and Oman »)
+  - { fin: 1969, nom: "Mascate et Oman" }
+  - { debut: 1970, nom: "Oman" }
+
+# --- Asie ---
+"700":  [{ nom: "Afghanistan" }]
+"701":  [{ nom: "Turkménistan" }]
+"702":  [{ nom: "Tadjikistan" }]
+"703":  [{ nom: "Kirghizstan" }]
+"704":  [{ nom: "Ouzbékistan" }]
+"705":  [{ nom: "Kazakhstan" }]
+"710":  [{ nom: "Chine" }]
+"711":  [{ nom: "Tibet" }]
+"712":  [{ nom: "Mongolie" }]
+"713":  [{ nom: "Taïwan" }]
+"730":  [{ nom: "Corée" }]
+"731":  [{ nom: "Corée du Nord" }]
+"732":  [{ nom: "Corée du Sud" }]
+"740":  [{ nom: "Japon" }]
+"7351": [{ nom: "Sakhaline du Sud" }]
+"750":  # indépendance le 15 août 1947
+  - { fin: 1946, nom: "Inde britannique" }
+  - { debut: 1947, nom: "Inde" }
+"7506": [{ nom: "Jammu-et-Cachemire" }]
+"7708": [{ nom: "Azad Cachemire" }]
+"760":  [{ nom: "Bhoutan" }]
+"770":  [{ nom: "Pakistan" }]
+"771":  [{ nom: "Bangladesh" }]
+"775":  [{ nom: "Birmanie" }]
+"780":  # Sri Lanka en 1972 (« Dominion of Ceylon »)
+  - { fin: 1971, nom: "Ceylan" }
+  - { debut: 1972, nom: "Sri Lanka" }
+"781":  [{ nom: "Maldives" }]
+"790":  [{ nom: "Népal" }]
+"800":  # « Le pays reprend le nom de Siam le 9 septembre 1945 », Thaïlande le 11 mai 1949 (Wikipédia fr, « Thaïlande »)
+  - { fin: 1948, nom: "Siam" }
+  - { debut: 1949, nom: "Thaïlande" }
+"811":  # République khmère le 9 octobre 1970 (« Khmer Republic ») ; Kampuchéa démocratique, constitution du 5 janvier 1976
+        # (« Democratic Kampuchea ») ; République populaire du Kampuchéa du 7 janvier 1979, État du Cambodge le 30 avril 1989
+        # (« People's Republic of Kampuchea »)
+  - { fin: 1969, nom: "Cambodge" }
+  - { debut: 1970, fin: 1974, nom: "République khmère" }
+  - { debut: 1975, fin: 1975, nom: "Cambodge" }
+  - { debut: 1976, fin: 1978, nom: "Kampuchéa démocratique" }
+  - { debut: 1979, fin: 1988, nom: "République populaire du Kampuchéa" }
+  - { debut: 1989, nom: "Cambodge" }
+"812":  [{ nom: "Laos" }]
+"815":  [{ nom: "Vietnam" }]
+"816":  # le tracé couvre tout le pays dès la chute de Saïgon, le 30 avril 1975 (CShapes) ; réunification officielle le 2 juillet 1976
+  - { fin: 1974, nom: "Nord-Vietnam" }
+  - { debut: 1975, nom: "Vietnam" }
+"817":  [{ nom: "Sud-Vietnam" }]
+"820":  # Union malaise en 1946, fédération le 1er février 1948, Malaisie le 16 septembre 1963 (« Federation of Malaya »)
+  - { fin: 1947, nom: "Union malaise" }
+  - { debut: 1948, fin: 1962, nom: "Fédération de Malaisie" }
+  - { debut: 1963, nom: "Malaisie" }
+"821":  [{ nom: "États malais fédérés" }]
+"822":  [{ nom: "États malais non fédérés" }]
+"823":  [{ nom: "Bornéo du Nord" }]
+"824":  [{ nom: "Sarawak" }]
+"827":  [{ nom: "Établissements des détroits" }]
+"830":  [{ nom: "Singapour" }]
+"835":  [{ nom: "Brunei" }]
+"840":  [{ nom: "Philippines" }]
+"850":  [{ nom: "Indonésie" }]
+"851":  # administration de l'ONU du 1er octobre 1962 au 1er mai 1963, puis indonésienne (« United Nations Temporary Executive Authority »)
+  - { fin: 1962, nom: "Nouvelle-Guinée néerlandaise" }
+  - { debut: 1963, nom: "Irian occidental" }
+"860":  # indépendance proclamée le 28 novembre 1975 (« Indonesian occupation of East Timor »)
+  - { fin: 1974, nom: "Timor portugais" }
+  - { debut: 1975, nom: "Timor oriental" }
+
+# --- Océanie ---
+"900":  [{ nom: "Australie" }]
+"910":  [{ nom: "Papouasie-Nouvelle-Guinée" }]
+"911":  [{ nom: "Papouasie" }]
+"912":  [{ nom: "Nouvelle-Guinée" }]
+"920":  [{ nom: "Nouvelle-Zélande" }]
+"930":  [{ nom: "Nouvelle-Calédonie" }]
+"940":  [{ nom: "Îles Salomon" }]
+"950":  [{ nom: "Îles Fidji" }]
+"960":  # « Polynésie française » en 1957 (« French Polynesia »)
+  - { fin: 1956, nom: "Établissements français de l'Océanie" }
+  - { debut: 1957, nom: "Polynésie française" }

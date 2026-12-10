@@ -101,12 +101,12 @@ En exploration libre, un événement est visible de son début à sa fin, puis s
 - **Les frontières de l'époque** viennent de CShapes 2.0 (ETH Zurich). Ce jeu de données donne les frontières des États **et** des territoires dépendants (colonies, protectorats) de 1886 à 2019, avec leurs dates. Après 2019, on prolonge les derniers tracés jusqu'à aujourd'hui. Sa licence, confirmée sur la page officielle (icr.ethz.ch/data/cshapes), est CC BY-NC-SA 4.0 : usage non commercial, source citée dans l'appli, et le fichier de frontières qu'on en tire reste sous la même licence. Le jeu de données se télécharge en GeoJSON, avec un guide de codage (codebook) qui décrit ses champs.
 - **La carte montre l'état du monde au 31 décembre de l'année affichée.** En 1960, les dix-sept indépendances africaines de l'année sont donc faites ; en 1991, l'URSS a disparu.
 - **Les frontières d'aujourd'hui** sont tracées en trait fin par-dessus, pour se repérer (Natural Earth).
-- **La carte suit les frontières reconnues par la communauté internationale.** Elle n'applique pas l'annexion de la Crimée par la Russie (2014), que CShapes inclut ; c'est la fiche de l'événement qui la raconte. Le Kosovo, indépendant depuis 2008 et reconnu par une large partie des États, reste tel que CShapes le dessine.
-- **Les camps** viennent d'une table à nous, par pays et par période :
+- **La carte suit les frontières reconnues par la communauté internationale.** Elle n'applique pas, alors que CShapes les inclut, l'annexion de la Crimée par la Russie (2014), les territoires occupés par Israël en 1967 (Cisjordanie, bande de Gaza, Golan, Sinaï jusqu'en 1982), le partage du Sahara occidental entre le Maroc et la Mauritanie (1975-1979) ni l'annexion du Timor oriental par l'Indonésie (1976-1999). Les notes de la table des camps disent ces occupations, et les fiches d'événements les racontent. Le Kosovo, indépendant depuis 2008 et reconnu par une large partie des États, reste tel que CShapes le dessine.
+- **Les camps** viennent d'une table à nous, par pays et par période ; l'en-tête de `contenu/monde/camps.yaml` donne la règle de chacun :
   - OTAN, avec les dates d'adhésion ;
-  - allié des États-Unis par traité (traité de Rio, Japon, Corée du Sud, ANZUS…) ;
-  - monde communiste (URSS, démocraties populaires, Chine…) ;
-  - colonie, avec la puissance coloniale. CShapes dessine bien les colonies comme territoires à part, mais son GeoJSON ne dit ni leur statut ni qui les gouverne : c'est notre table qui le dit ;
+  - allié des États-Unis par traité (traité de Rio, Philippines, Japon, Corée du Sud, Taïwan, ANZUS, pacte de Manille) ; le pacte de Bagdad, puis le CENTO, y figure aussi, avec une note qui dit que les États-Unis le soutiennent sans en être membres ;
+  - monde communiste (URSS, démocraties populaires, Chine…), de la prise du pouvoir du parti communiste à la perte de son monopole ou du pouvoir ;
+  - colonie ou dépendance, avec la puissance qui gouverne : colonie, protectorat, territoire sous mandat ou sous tutelle, territoire d'outre-mer non intégré, territoire non autonome selon l'ONU. CShapes dessine bien ces territoires à part, mais son GeoJSON ne dit ni leur statut ni qui les gouverne : c'est notre table qui le dit, avec l'année de l'indépendance (« Colonie : France · indépendance en 1960 ») ;
   - aucun des quatre.
 
   Les pays coupés en deux (RFA et RDA, Nord et Sud-Vietnam) n'ont plus besoin d'une catégorie à part : CShapes les dessine séparément. Les tables de la maquette (`OTAN`, `ALLIES`, `COMMUNISTES`, `COLONIES`) servent de point de départ, à vérifier une par une.
@@ -196,9 +196,10 @@ L'auteur ne les a pas tranchées explicitement :
 - le ton des fiches, de niveau master en science politique (§5.1), déduit de sa remarque sur l'apparence ;
 - les frontières d'aujourd'hui en trait fin par-dessus celles de l'époque ;
 - la carte montre l'état du monde au 31 décembre de l'année affichée ;
-- la carte suit les frontières reconnues : la Crimée reste ukrainienne après 2014, le Kosovo est indépendant depuis 2008 ;
+- la carte suit les frontières reconnues : la Crimée reste ukrainienne après 2014, Israël garde ses lignes de 1949, le Sahara occidental et le Timor oriental restent à part, le Kosovo est indépendant depuis 2008 ;
 - la fiche en quatre parties, de 120 à 200 mots ;
-- les catégories de camps (OTAN, allié des États-Unis par traité, monde communiste, colonie, aucun) ;
+- les catégories de camps (OTAN, allié des États-Unis par traité, monde communiste, colonie ou dépendance, aucun) et leurs règles, écrites en tête de `camps.yaml` : le pacte de Bagdad compté parmi les alliances des États-Unis, comme le demandait le plan ; les départements d'outre-mer dans le camp de la France, l'Algérie parmi les colonies ; Porto Rico, la Nouvelle-Calédonie et la Polynésie française parmi les dépendances ; le Nicaragua sandiniste resté allié « par traité » (traité de Rio), avec une note ; les dates de début des régimes communistes prises dans la liste des États communistes de Wikipédia, sauf la Pologne (1947), la Bulgarie (1946) et le Bénin (1975), et le Congo compté à partir de la république populaire (1969) ;
+- les noms français actuels de la liste du ministère des Affaires étrangères (Kirghizstan, Biélorussie, Guinée-Bissao, Kénya…) ;
 - un événement reste visible quatre ans après sa fin ;
 - les règles d'exactitude du §5.4, dont la mention « brouillon » tant qu'un fil n'est pas relu ;
 - la liste et l'ordre des fils du §5.3 ;

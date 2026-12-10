@@ -177,3 +177,42 @@ describe("verifierContenu : pays connus (point de vigilance 4)", () => {
     expect(verifierContenu(c).avertissements.filter((m) => m.includes("9999"))).toEqual([]);
   });
 });
+
+describe("verifierContenu : tables camps.yaml et noms.yaml", () => {
+  it("refuse un camp inconnu et une clé inconnue", () => {
+    const c = contenu({ camps: { "220": [{ debut: 1949, fin: 1949, camp: "otann" }, { debut: 1950, camp: "otan", independence: 1960 }] } });
+    const { erreurs } = verifierContenu(c);
+    expect(erreurs).toContainEqual(expect.stringMatching(/camps\.yaml.*220.*otann/));
+    expect(erreurs).toContainEqual(expect.stringMatching(/camps\.yaml.*220.*independence/));
+  });
+  it("refuse une période dont le début suit la fin", () => {
+    const c = contenu({ camps: { "220": [{ debut: 1960, fin: 1950, camp: "otan" }] } });
+    expect(verifierContenu(c).erreurs).toContainEqual(expect.stringMatching(/camps\.yaml.*220.*1960/));
+  });
+  it("refuse deux périodes qui se chevauchent pour un même pays", () => {
+    const c = contenu({
+      camps: { "290": [{ debut: 1947, fin: 1989, camp: "communiste" }, { debut: 1989, camp: "otan" }] },
+      noms: { "365": [{ fin: 1991, nom: "URSS" }, { debut: 1991, nom: "Russie" }] },
+    });
+    const { erreurs } = verifierContenu(c);
+    expect(erreurs).toContainEqual(expect.stringMatching(/camps\.yaml.*290.*chevauchent/));
+    expect(erreurs).toContainEqual(expect.stringMatching(/noms\.yaml.*365.*chevauchent/));
+  });
+  it("refuse une période de noms.yaml sans nom", () => {
+    const c = contenu({ noms: { "220": [{ debut: 1950 }] } });
+    expect(verifierContenu(c).erreurs).toContainEqual(expect.stringMatching(/noms\.yaml.*220.*nom/));
+  });
+  it("avertit quand la puissance d'une colonie n'a pas de nom français", () => {
+    const c = contenu({ camps: { "615": [{ fin: 1961, camp: "colonie", puissance: "220" }] } });
+    expect(verifierContenu(c).avertissements).toContainEqual(expect.stringMatching(/camps\.yaml.*615.*220/));
+  });
+  it("accepte des tables bien formées", () => {
+    const c = contenu({
+      camps: { "615": [{ fin: 1961, camp: "colonie", puissance: "220", independance: 1962 }], "220": [{ debut: 1949, camp: "otan", note: "x" }] },
+      noms: { "220": [{ nom: "France" }], "365": [{ fin: 1990, nom: "URSS" }, { debut: 1991, nom: "Russie" }] },
+    });
+    const { erreurs, avertissements } = verifierContenu(c);
+    expect(erreurs.filter((m) => m.includes(".yaml"))).toEqual([]);
+    expect(avertissements.filter((m) => m.includes(".yaml"))).toEqual([]);
+  });
+});
