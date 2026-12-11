@@ -21,7 +21,7 @@ describe("styleDeLaMap", () => {
   });
   it("aucun service extérieur : polices, relief et données viennent du site lui-même", () => {
     expect(s.glyphs).toBe(`${BASE}glyphs/{fontstack}/{range}.pbf`);
-    expect(s.sources.relief).toMatchObject({ type: "raster", tiles: [`${BASE}relief/{z}/{x}/{y}.webp`], maxzoom: 5 });
+    expect(s.sources.relief).toMatchObject({ type: "raster", tiles: [`${BASE}relief/{z}/{x}/{y}.webp`], maxzoom: 6 });
     for (const src of Object.values(s.sources)) {
       if (typeof src.data === "string") expect(src.data.startsWith(BASE)).toBe(true);
       for (const t of src.tiles ?? []) expect(t.startsWith(BASE)).toBe(true);

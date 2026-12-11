@@ -18,7 +18,7 @@ Après avoir vu la première version :
 1. **Un atlas clair.** Papier, océan bleu pâle, pays de l'époque en six couleurs politiques douces (deux voisins n'ont jamais la même, calcul « non adjacent » de mapshaper), relief ombré en surimpression, lacs et fleuves bleus, côtes fines, noms en typographie de carte (Noto Sans, italique pour l'eau et le relief, capitales espacées pour les pays et les chaînes). Les couleurs des camps de la guerre froide deviennent un thème qu'on choisit (« Couleur des pays » : carte politique, camps, sans couleur).
 2. **Deux vues.** Bouton « Globe / Planisphère » ; le planisphère est en Mercator (seule projection plane de MapLibre). Le choix est gardé d'une visite à l'autre.
 3. **Ce qui s'affiche, et à partir de quel zoom** (pour ne jamais surcharger) :
-   - relief ombré : toujours (tuiles Natural Earth 1:50m, zooms 0 à 5, transparentes sur la mer et les plaines) ;
+   - relief ombré : toujours (tuiles Natural Earth 1:10m, zooms 0 à 6, transparentes sur la mer et les plaines ; le 2026-12-11, l'auteur a demandé des montagnes « plus précises » et « moins floues » : la source au 1:50m, qui s'arrêtait au zoom 5, a été remplacée) ;
    - fleuves et lacs : toujours ; petits fleuves et noms des fleuves au zoom moyen ;
    - noms des grandes chaînes (Alpes, Himalaya, Andes…) assez tôt, les autres reliefs et déserts ensuite, les sommets (▲ avec l'altitude) seulement de près ;
    - océans, puis mers, puis golfes et détroits ;

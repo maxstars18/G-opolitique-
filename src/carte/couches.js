@@ -84,7 +84,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       terres: geo("terres"),
       frontieres: { ...vide(), attribution: "Frontières de l'époque : CShapes 2.0 (ETH Zurich), CC BY-NC-SA 4.0" },
       actuelles: geo("frontieres-actuelles"),
-      relief: { type: "raster", tiles: [`${base}relief/{z}/{x}/{y}.webp`], tileSize: 256, maxzoom: 5, attribution: NATURAL_EARTH },
+      relief: { type: "raster", tiles: [`${base}relief/{z}/{x}/{y}.webp`], tileSize: 256, maxzoom: 6, attribution: NATURAL_EARTH },
       lacs: geo("lacs"),
       fleuves: geo("fleuves"),
       subdivisions: geo("subdivisions-lignes"),

@@ -1,18 +1,20 @@
-// Prépare les tuiles du relief ombré de la map : public/relief/{z}/{x}/{y}.webp, zooms 0 à 5, en projection de Mercator
-// (celle des tuiles de MapLibre). Source : Natural Earth, « Shaded Relief » au 1:50 millions (SR_50M.tif, 10 800 × 5 400
-// pixels, domaine public), dans donnees-brutes/naturalearth/SR_50M/ (hors git).
+// Prépare les tuiles du relief ombré de la map : public/relief/{z}/{x}/{y}.webp, zooms 0 à 6, en projection de Mercator
+// (celle des tuiles de MapLibre). Source : Natural Earth, « Shaded Relief » au 1:10 millions (SR_HR.tif, 21 600 × 10 800
+// pixels, domaine public), dans donnees-brutes/naturalearth/SR_HR/ (hors git). Le zoom 6 (16 384 pixels pour le tour
+// de la Terre) est le plus fin que cette source permet sans agrandir l'image.
 // Chaque tuile est un calque transparent posé sur les couleurs de la carte : ombres sombres, lumières claires. Le
 // raster vaut 206 sur la mer et les terres plates : ces zones restent transparentes.
-// Usage : node scripts/preparer-relief.mjs   (une minute environ ; résultat versionné)
+// Usage : node scripts/preparer-relief.mjs   (deux minutes environ ; résultat versionné, à ne relancer que si la
+// préparation change : chaque version des tuiles alourdit l'historique du dépôt)
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const racine = fileURLToPath(new URL("..", import.meta.url));
-const entree = join(racine, "donnees-brutes", "naturalearth", "SR_50M", "SR_50M.tif");
+const entree = join(racine, "donnees-brutes", "naturalearth", "SR_HR", "SR_HR.tif");
 const sortie = join(racine, "public", "relief");
-const ZOOM_MAX = 5;
+const ZOOM_MAX = 6;
 const TUILE = 256;
 const PLAT = 206;
 const OMBRE = [32, 40, 52];

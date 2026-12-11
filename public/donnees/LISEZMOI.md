@@ -13,7 +13,7 @@ Modifications apportées par `scripts/preparer-frontieres.mjs` :
 
 `frontieres.geojson` porte aussi `teinte` (0 à 5), la couleur de la carte politique, calculée par mapshaper pour que deux tracés voisins n'aient jamais la même.
 
-`geo/` et `../relief/` viennent de **Natural Earth** (naturalearthdata.com, domaine public) : terres, frontières d'aujourd'hui, lacs, fleuves au 1:50m ; montagnes, déserts, plateaux, sommets, mers et villes au 1:10m ; États et provinces au 1:50m (neuf grands pays) ; relief ombré « Shaded Relief » au 1:50m, découpé en tuiles. Préparés par `scripts/preparer-geographie.mjs` et `scripts/preparer-relief.mjs` (noms français de Natural Earth, champs réduits, simplification).
+`geo/` et `../relief/` viennent de **Natural Earth** (naturalearthdata.com, domaine public) : terres, frontières d'aujourd'hui, lacs, fleuves au 1:50m ; montagnes, déserts, plateaux, sommets, mers et villes au 1:10m ; États et provinces au 1:50m (neuf grands pays) ; relief ombré « Shaded Relief » au 1:10m, découpé en tuiles (zooms 0 à 6). Préparés par `scripts/preparer-geographie.mjs` et `scripts/preparer-relief.mjs` (noms français de Natural Earth, champs réduits, simplification).
 
 `../glyphs/` : polices Noto Sans (Regular, Medium, Italic), licence SIL Open Font License, au format de MapLibre, reprises de github.com/protomaps/basemaps-assets.
 
