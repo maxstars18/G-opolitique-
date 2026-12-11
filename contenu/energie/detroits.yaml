@@ -1,0 +1,163 @@
+# Détroits stratégiques du pétrole (thème « Énergie et matières premières »), lus par `npm run contenu`.
+#
+# Volumes : EIA (U.S. Energy Information Administration), « World Oil Transit Chokepoints », mise à jour du 3 mars
+# 2026, tableaux 1 à 8 (lus le 2026-12-11) : millions de barils par jour (mbj) de pétrole brut, de condensats et de
+# produits pétroliers, dans les deux sens. 2025 = premier semestre 2025, sauf pour le canal de Panama, compté en
+# exercices budgétaires (du 1er octobre au 30 septembre). Textes : la même page de l'EIA.
+#
+# Chaque détroit : id, nom, lon, lat (un point sur le passage), flux [{ annee, mbj, note? }], note? (sur les années),
+# texte (Markdown, deux ou trois phrases, sigles expliqués), sources [{ titre, url }].
+
+- id: ormuz
+  nom: Détroit d'Ormuz
+  lon: 56.4
+  lat: 26.6
+  flux:
+    - { annee: 2020, mbj: 19.2 }
+    - { annee: 2021, mbj: 19.7 }
+    - { annee: 2022, mbj: 21.9 }
+    - { annee: 2023, mbj: 21.8 }
+    - { annee: 2024, mbj: 20.7 }
+    - { annee: 2025, mbj: 20.9, note: premier semestre }
+  texte: >-
+    Entre l'Iran et Oman, le détroit d'Ormuz relie le golfe Persique au golfe d'Oman et à la mer d'Arabie. Au premier
+    semestre 2025, il a vu passer l'équivalent d'environ 20 % de la consommation mondiale de pétrole et d'un quart du
+    pétrole transporté par mer ; 89 % du brut qui le traverse part vers l'Asie. Les oléoducs qui le contournent, en Arabie
+    saoudite et aux Émirats arabes unis, ne pourraient en transporter qu'environ 4,7 millions de barils par jour.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: malacca
+  nom: Détroit de Malacca
+  lon: 101.0
+  lat: 2.5
+  flux:
+    - { annee: 2020, mbj: 22.8 }
+    - { annee: 2021, mbj: 22.1 }
+    - { annee: 2022, mbj: 23.0 }
+    - { annee: 2023, mbj: 24.0 }
+    - { annee: 2024, mbj: 22.5 }
+    - { annee: 2025, mbj: 23.2, note: premier semestre }
+  texte: >-
+    Entre la péninsule malaise et l'île indonésienne de Sumatra, le détroit de Malacca relie l'océan Indien au
+    Pacifique : c'est la route maritime la plus courte entre les producteurs du Moyen-Orient et les marchés d'Asie de
+    l'Est et du Sud-Est. Premier passage pétrolier du monde, il a vu passer 29 % du pétrole transporté par mer au
+    premier semestre 2025 ; la Chine reçoit 48 % des importations qui le traversent.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: suez
+  nom: Canal de Suez et oléoduc SUMED
+  lon: 32.3
+  lat: 30.6
+  flux:
+    - { annee: 2020, mbj: 5.4 }
+    - { annee: 2021, mbj: 5.2 }
+    - { annee: 2022, mbj: 7.3 }
+    - { annee: 2023, mbj: 8.8 }
+    - { annee: 2024, mbj: 4.8 }
+    - { annee: 2025, mbj: 4.9, note: premier semestre }
+  texte: >-
+    Le canal de Suez et l'oléoduc SUMED (Suez-Méditerranée, d'Aïn Soukhna sur la mer Rouge à Sidi Kerir sur la
+    Méditerranée, 2,5 millions de barils par jour de capacité) traversent l'Égypte. Le pétrole qui y passe a presque
+    diminué de moitié entre 2023 et 2024 : depuis novembre 2023, les attaques de la milice houthie, basée au Yémen,
+    contre les navires en mer Rouge poussent une partie des pétroliers à faire le tour de l'Afrique.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: bab-el-mandeb
+  nom: Détroit de Bab-el-Mandeb
+  lon: 43.3
+  lat: 12.6
+  flux:
+    - { annee: 2020, mbj: 5.7 }
+    - { annee: 2021, mbj: 6.0 }
+    - { annee: 2022, mbj: 8.0 }
+    - { annee: 2023, mbj: 9.3 }
+    - { annee: 2024, mbj: 4.1 }
+    - { annee: 2025, mbj: 4.2, note: premier semestre }
+  texte: >-
+    Entre la Corne de l'Afrique et le Yémen, le détroit de Bab-el-Mandeb relie la mer Rouge au golfe d'Aden et à la
+    mer d'Arabie : c'est l'autre porte de la route de Suez. Le pétrole qui le traverse a diminué de plus de moitié
+    après le début des attaques houthies contre les navires, en novembre 2023, et le gaz naturel liquéfié (GNL) n'y
+    passe presque plus depuis 2024.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: detroits-danois
+  nom: Détroits danois
+  lon: 10.9
+  lat: 55.5
+  flux:
+    - { annee: 2020, mbj: 3.1 }
+    - { annee: 2021, mbj: 3.1 }
+    - { annee: 2022, mbj: 4.2 }
+    - { annee: 2023, mbj: 5.0 }
+    - { annee: 2024, mbj: 4.9 }
+    - { annee: 2025, mbj: 4.9, note: premier semestre }
+  texte: >-
+    Les détroits danois (le Grand-Belt, le Petit-Belt et l'Øresund) relient la mer Baltique à la mer du Nord. Le
+    pétrole qui les traverse a augmenté de près de 60 % entre 2021 et le premier semestre 2025 : depuis la guerre en
+    Ukraine (2022) et les sanctions de l'Union européenne, la Russie, qui reste le premier exportateur par cette route,
+    envoie son pétrole de la Baltique vers l'Asie et la Turquie plutôt que vers l'Europe de l'Ouest.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: detroits-turcs
+  nom: Détroits turcs (Bosphore et Dardanelles)
+  lon: 26.4
+  lat: 40.2
+  note: volumes mesurés aux Dardanelles
+  flux:
+    - { annee: 2020, mbj: 3.2 }
+    - { annee: 2021, mbj: 3.3 }
+    - { annee: 2022, mbj: 3.2 }
+    - { annee: 2023, mbj: 3.5 }
+    - { annee: 2024, mbj: 3.6 }
+    - { annee: 2025, mbj: 3.7, note: premier semestre }
+  texte: >-
+    Le Bosphore et les Dardanelles, en Turquie, relient la mer Noire à la mer de Marmara, puis à la mer Égée ; larges
+    de moins d'un demi-mille marin (environ 900 mètres) à leur point le plus étroit, ils comptent parmi les passages
+    les plus difficiles du monde. Ils voient passer surtout le pétrole du Kazakhstan, premier exportateur par cette
+    route, et celui de la Russie, chargés à Novorossiisk et dans les autres ports de la mer Noire.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: panama
+  nom: Canal de Panama
+  lon: -79.7
+  lat: 9.1
+  note: exercices budgétaires du canal, du 1er octobre de l'année précédente au 30 septembre
+  flux:
+    - { annee: 2020, mbj: 1.7 }
+    - { annee: 2021, mbj: 1.8 }
+    - { annee: 2022, mbj: 2.2 }
+    - { annee: 2023, mbj: 2.2 }
+    - { annee: 2024, mbj: 2.0 }
+    - { annee: 2025, mbj: 2.3 }
+  texte: >-
+    Le canal de Panama relie l'océan Pacifique à la mer des Caraïbes et à l'Atlantique. Il voit passer surtout des
+    produits pétroliers raffinés, transportés sur des navires plus petits que les grands pétroliers de brut. Les
+    volumes ont baissé pendant l'exercice 2024 à cause de la sécheresse, qui a fait baisser le lac Gatún, dont l'eau
+    fait fonctionner les écluses.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }
+
+- id: cap-de-bonne-esperance
+  nom: Cap de Bonne-Espérance
+  lon: 18.5
+  lat: -34.4
+  flux:
+    - { annee: 2020, mbj: 7.9 }
+    - { annee: 2021, mbj: 7.2 }
+    - { annee: 2022, mbj: 6.1 }
+    - { annee: 2023, mbj: 6.2 }
+    - { annee: 2024, mbj: 9.3 }
+    - { annee: 2025, mbj: 9.1, note: premier semestre }
+  texte: >-
+    Au sud de l'Afrique du Sud, le cap de Bonne-Espérance n'est pas un détroit mais la grande route qui contourne la
+    mer Rouge et le canal de Suez : si ceux-ci fermaient, les pétroliers allant de la mer d'Arabie vers l'Europe
+    mettraient environ 15 jours de plus. Les attaques en mer Rouge depuis novembre 2023 y ont détourné de nombreux
+    navires : 11 % du pétrole transporté par mer l'a contourné au premier semestre 2025.
+  sources:
+    - { titre: "EIA (U.S. Energy Information Administration, agence d'information sur l'énergie du gouvernement des États-Unis), « World Oil Transit Chokepoints », mise à jour du 3 mars 2026", url: "https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints" }

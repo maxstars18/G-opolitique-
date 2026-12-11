@@ -44,10 +44,11 @@ async function principal() {
     camps: contenu.camps,
     noms: contenu.noms,
     zones: contenu.zones,
+    detroits: contenu.detroits ?? [],
   };
   await mkdir(dirname(sortie), { recursive: true });
   await writeFile(sortie, JSON.stringify(donnees), "utf8");
-  console.log(`contenu.json : ${donnees.evenements.length} événement(s), ${donnees.fils.length} fil(s), ${avertissements.length} avertissement(s).`);
+  console.log(`contenu.json : ${donnees.evenements.length} événement(s), ${donnees.fils.length} fil(s), ${donnees.detroits.length} détroit(s), ${avertissements.length} avertissement(s).`);
   return 0;
 }
 

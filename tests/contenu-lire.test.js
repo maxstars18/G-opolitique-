@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lireDate, lireEvenement, lireFil, lireContenu } from "../src/contenu/lire.js";
@@ -50,5 +51,16 @@ describe("lireContenu", () => {
     expect(c.camps["365"]).toEqual([{ debut: 1945, fin: 1991, camp: "communiste" }]);
     expect(c.noms["365"][1]).toEqual({ debut: 1992, nom: "Russie" });
     expect(c.zones).toEqual({});
+    expect(c.detroits).toEqual([]);
+  });
+
+  it("lit les détroits de contenu/energie/detroits.yaml, textes en HTML", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "geo-"));
+    mkdirSync(join(tmp, "energie"));
+    writeFileSync(join(tmp, "energie", "detroits.yaml"), "- id: ormuz\n  nom: Détroit d'Ormuz\n  lon: 56.4\n  lat: 26.6\n  flux: [{ annee: 2024, mbj: 20.7 }]\n  texte: Entre l'**Iran** et Oman.\n  sources: [{ titre: EIA, url: 'https://www.eia.gov/' }]\n");
+    const c = await lireContenu(tmp);
+    expect(c.detroits).toHaveLength(1);
+    expect(c.detroits[0]).toMatchObject({ id: "ormuz", lon: 56.4, flux: [{ annee: 2024, mbj: 20.7 }] });
+    expect(c.detroits[0].texte).toContain("<strong>Iran</strong>");
   });
 });

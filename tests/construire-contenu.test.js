@@ -19,7 +19,7 @@ describe("scripts/construire-contenu.mjs", () => {
     const r = lancer(join(tmp, "contenu"), sortie);
     expect(r.status).toBe(0);
     const json = JSON.parse(readFileSync(sortie, "utf8"));
-    expect(json).toMatchObject({ evenements: [], fils: [], camps: {}, noms: {}, zones: {} });
+    expect(json).toMatchObject({ evenements: [], fils: [], camps: {}, noms: {}, zones: {}, detroits: [] });
   });
   it("un contenu incohérent sort avec 1, nomme l'erreur et n'écrit rien", () => {
     const tmp = mkdtempSync(join(tmpdir(), "geo-"));

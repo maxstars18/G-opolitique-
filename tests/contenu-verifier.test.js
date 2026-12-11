@@ -216,3 +216,31 @@ describe("verifierContenu : tables camps.yaml et noms.yaml", () => {
     expect(avertissements.filter((m) => m.includes(".yaml"))).toEqual([]);
   });
 });
+
+describe("verifierContenu : détroits (contenu/energie/detroits.yaml)", () => {
+  const detroit = (extra = {}) => ({
+    id: "ormuz", nom: "Détroit d'Ormuz", lon: 56.4, lat: 26.6,
+    flux: [{ annee: 2023, mbj: 21.8 }, { annee: 2024, mbj: 20.7 }],
+    texte: "<p>Entre l'Iran et Oman.</p>",
+    sources: [{ titre: "EIA, World Oil Transit Chokepoints", url: "https://www.eia.gov/" }],
+    ...extra,
+  });
+  const erreursDe = (detroits) => verifierContenu({ ...contenu(), detroits }).erreurs.filter((e) => e.startsWith("detroits.yaml"));
+
+  it("un détroit complet ne donne aucune erreur", () => expect(erreursDe([detroit()])).toEqual([]));
+  it("refuse un détroit sans source", () => {
+    expect(erreursDe([detroit({ sources: [] })])).toContainEqual("detroits.yaml : ormuz : aucune source");
+  });
+  it("refuse des coordonnées impossibles et un champ manquant", () => {
+    expect(erreursDe([detroit({ lat: 126.6 })])).toContainEqual(expect.stringMatching(/ormuz.*lat/));
+    expect(erreursDe([detroit({ texte: "" })])).toContainEqual(expect.stringMatching(/ormuz.*texte/));
+  });
+  it("refuse des flux mal formés ou des années qui ne croissent pas", () => {
+    expect(erreursDe([detroit({ flux: [{ annee: 2024, mbj: 20.7 }, { annee: 2023, mbj: 21.8 }] })])).toContainEqual(expect.stringMatching(/ormuz.*croiss/));
+    expect(erreursDe([detroit({ flux: [{ annee: "2024", mbj: "beaucoup" }] })])).toContainEqual(expect.stringMatching(/ormuz.*flux/));
+  });
+  it("refuse deux détroits de même identifiant, et un fichier qui n'est pas une liste", () => {
+    expect(erreursDe([detroit(), detroit()])).toContainEqual(expect.stringMatching(/ormuz.*double/));
+    expect(erreursDe({ ormuz: detroit() })).toContainEqual(expect.stringMatching(/liste/));
+  });
+});

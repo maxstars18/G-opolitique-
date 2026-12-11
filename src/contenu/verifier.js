@@ -145,6 +145,30 @@ function verifierTables(contenu, erreurs, avertissements) {
   }, erreurs);
 }
 
+// contenu/energie/detroits.yaml : une liste de { id, nom, lon, lat, flux: [{ annee, mbj }], texte, sources }.
+const CHAMPS_DETROIT = ["id", "nom", "lon", "lat", "flux", "texte"];
+function verifierDetroits(detroits, erreurs) {
+  if (detroits === undefined) return;
+  if (!Array.isArray(detroits)) {
+    erreurs.push("detroits.yaml : une liste de détroits est attendue");
+    return;
+  }
+  const vus = new Set();
+  for (const d of detroits) {
+    const f = `detroits.yaml : ${d?.id ?? "?"}`;
+    for (const champ of CHAMPS_DETROIT) if (vide(d?.[champ])) erreurs.push(`${f} : champ obligatoire manquant : ${champ}`);
+    if (vus.has(d?.id)) erreurs.push(`${f} : identifiant en double`);
+    vus.add(d?.id);
+    verifierCoordonnee(f, "lat", d?.lat, 90, erreurs);
+    verifierCoordonnee(f, "lon", d?.lon, 180, erreurs);
+    verifierSources(f, d?.sources, erreurs);
+    if (Array.isArray(d?.flux)) {
+      if (d.flux.some((x) => !Number.isInteger(x?.annee) || typeof x?.mbj !== "number")) erreurs.push(`${f} : flux mal formé (annee entière, mbj en nombre)`);
+      else if (d.flux.some((x, i) => i > 0 && x.annee <= d.flux[i - 1].annee)) erreurs.push(`${f} : les années des flux doivent être croissantes`);
+    }
+  }
+}
+
 export function verifierContenu(contenu, { cidsConnus } = {}) {
   const erreurs = [];
   const avertissements = [];
@@ -159,6 +183,7 @@ export function verifierContenu(contenu, { cidsConnus } = {}) {
   for (const e of evenements) verifierEvenement(e, contexte, erreurs, avertissements);
   for (const fl of fils) verifierFil(fl, contexte, erreurs, avertissements);
   verifierTables(contenu, erreurs, avertissements);
+  verifierDetroits(contenu.detroits, erreurs);
   if (cidsConnus) {
     for (const cid of Object.keys(contenu.camps ?? {})) if (!cidsConnus.has(cid)) avertissements.push(`camps.yaml : pays inconnu : ${cid}`);
     for (const cid of Object.keys(contenu.noms ?? {})) if (!cidsConnus.has(cid)) avertissements.push(`noms.yaml : pays inconnu : ${cid}`);

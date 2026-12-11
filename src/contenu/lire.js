@@ -160,11 +160,16 @@ export async function lireContenu(dossier) {
   for (const nom of await fichiers(join(dossier, "zones"), ".geojson")) {
     zones[basename(nom, ".geojson")] = JSON.parse(await readFile(join(dossier, "zones", nom), "utf8"));
   }
+  // Détroits stratégiques du thème énergie : une liste (fichier absent → aucune) ; le texte est en Markdown.
+  const detroits = await lireYaml(join(dossier, "energie", "detroits.yaml"));
   return {
     evenements,
     fils,
     camps: await lireYaml(join(dossier, "monde", "camps.yaml")),
     noms: await lireYaml(join(dossier, "monde", "noms.yaml")),
     zones,
+    detroits: Array.isArray(detroits)
+      ? detroits.map((d) => ({ ...d, texte: typeof d?.texte === "string" ? marked.parse(d.texte).trim() : d?.texte }))
+      : Object.keys(detroits).length ? detroits : [],
   };
 }
