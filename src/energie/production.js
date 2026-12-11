@@ -66,3 +66,35 @@ export function libellesClasses(energie, seuils) {
   const entre = (a, b) => (memeMot(a, b) ? `${a.n} à ${ecrire(b)}` : `${ecrire(a)} à ${ecrire(b)}`);
   return [moins(mots[0]), entre(mots[0], mots[1]), entre(mots[1], mots[2]), entre(mots[2], mots[3]), `plus de ${ecrire(mots[3])}`];
 }
+
+// ---- Vue fixe : la moyenne annuelle des dernières années, pour voir d'un coup d'œil les plus gros producteurs ----
+export const ANNEES_DE_LA_MOYENNE = 20;
+// Classes de couleur par rang : 4 = les 5 premiers, 3 = du 6e au 10e, 2 = du 11e au 20e, 1 = les autres producteurs,
+// 0 = production nulle.
+export const RANGS_DES_CLASSES = [5, 10, 20];
+
+// { debut, fin, valeurs: Map cid → moyenne annuelle (années connues seulement), classement: [{ cid, moyenne, rang }] }
+// sur les ANNEES_DE_LA_MOYENNE dernières années des données ; un pays sans aucune donnée dans la fenêtre est absent.
+export function moyennesRecentes(production, energie) {
+  const e = production?.[energie];
+  if (!e) return null;
+  const fin = e.fin;
+  const debut = Math.max(e.debut, fin - ANNEES_DE_LA_MOYENNE + 1);
+  const valeurs = new Map();
+  for (const [cid, serie] of Object.entries(e.valeurs)) {
+    const connues = serie.slice(debut - e.debut, fin - e.debut + 1).filter((v) => typeof v === "number");
+    if (connues.length) valeurs.set(cid, connues.reduce((a, b) => a + b, 0) / connues.length);
+  }
+  const classement = [...valeurs].filter(([, m]) => m > 0).sort((a, b) => b[1] - a[1]).map(([cid, moyenne], i) => ({ cid, moyenne, rang: i + 1 }));
+  return { debut, fin, valeurs, classement };
+}
+
+// cid → classe de couleur selon le rang dans la moyenne (voir RANGS_DES_CLASSES).
+export function classesMoyenne(production, energie) {
+  const m = moyennesRecentes(production, energie);
+  const classes = new Map();
+  if (!m) return classes;
+  for (const [cid, moyenne] of m.valeurs) if (moyenne === 0) classes.set(cid, 0);
+  for (const { cid, rang } of m.classement) classes.set(cid, rang <= RANGS_DES_CLASSES[0] ? 4 : rang <= RANGS_DES_CLASSES[1] ? 3 : rang <= RANGS_DES_CLASSES[2] ? 2 : 1);
+  return classes;
+}

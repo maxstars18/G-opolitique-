@@ -13,7 +13,7 @@ import { creerEtat } from "./etat.js";
 import { actionDeTouche } from "./clavier.js";
 import { lireCouleurs } from "./couleurs.js";
 import { lirePreferences, ecrirePreferences } from "./preferences.js";
-import { classesA, valeurA, texteProduction, libellesClasses, ENERGIES_DE_LA_MAP } from "../energie/production.js";
+import { classesA, valeurA, texteProduction, libellesClasses, ENERGIES_DE_LA_MAP, moyennesRecentes, classesMoyenne } from "../energie/production.js";
 
 const PREMIERE_ANNEE = 1945;
 const ANNEE_COURANTE = new Date().getFullYear();
@@ -39,12 +39,13 @@ async function demarrer() {
   const etat = creerEtat({
     annee: preferences.annee ?? ANNEE_COURANTE, selection: null, filActif: null, vue: "etape", lecture: false,
     couleurs: preferences.couleurs, projection: preferences.projection, couches: preferences.couches,
+    periodeProduction: preferences.periodeProduction,
     panneau: null, pays: null, objet: null,
   });
   const dom = {
     entete: document.querySelector(".entete"), annee: $("annee"), filsEnCours: $("fils-en-cours"), barreFil: $("barre-fil"),
     legende: $("legende"), infobulle: $("infobulle"), couches: $("panneau-couches"), fiche: $("panneau-fiche"),
-    boutonCouches: $("bouton-couches"), lecture: $("lecture"), recherche: $("recherche"), listeLieux: $("liste-lieux"),
+    boutonCouches: $("bouton-couches"), lecture: $("lecture"), aujourdhui: $("aujourdhui"), recherche: $("recherche"), listeLieux: $("liste-lieux"),
   };
   const modifierCouches = (partiel) => ({ couches: { ...etat.lire().couches, ...partiel } });
 
@@ -59,6 +60,10 @@ async function demarrer() {
     return chargementProduction;
   };
   const energieDe = (s) => (ENERGIES_DE_LA_MAP[s.couleurs] ? s.couleurs : null);
+  // Vue fixe : moyenne annuelle des 20 dernières années, calculée une fois par énergie.
+  const cacheMoyennes = {};
+  const moyennes = (energie) => (production ? (cacheMoyennes[energie] ??= moyennesRecentes(production, energie)) : null);
+  const ordinal = (rang) => (rang === 1 ? "1er" : `${rang}e`);
 
   // ---- Actions ----
   function choisir(id) {
@@ -100,9 +105,15 @@ async function demarrer() {
     const montrer = note && (s.couleurs === "camps" || !CAMPS_GEOPOLITIQUES.includes(camp));
     // Couleur « production » : la valeur du pays pour l'année.
     const energie = energieDe(s);
-    const ligneProduction = energie && production
-      ? `<br><span>${echapper(ENERGIES_DE_LA_MAP[energie].titre)} : ${echapper(texteProduction(energie, valeurA(production, energie, proprietes.cid, s.annee)))}</span>`
-      : "";
+    let ligneProduction = "";
+    if (energie && production && s.periodeProduction === "moyenne") {
+      const m = moyennes(energie);
+      const rang = m.classement.find((c) => c.cid === proprietes.cid)?.rang;
+      const texte = `${ENERGIES_DE_LA_MAP[energie].titre}, moyenne par an ${m.debut}-${m.fin} : ${texteProduction(energie, m.valeurs.get(proprietes.cid) ?? null)}`;
+      ligneProduction = `<br><span>${echapper(texte + (rang ? ` · ${ordinal(rang)} producteur` : ""))}</span>`;
+    } else if (energie && production) {
+      ligneProduction = `<br><span>${echapper(ENERGIES_DE_LA_MAP[energie].titre)} : ${echapper(texteProduction(energie, valeurA(production, energie, proprietes.cid, s.annee)))}</span>`;
+    }
     return `<b>${echapper(nom)}</b><span class="infobulle-annee">${s.annee}</span>${montrer ? `<br><span>${echapper(note)}</span>` : ""}${ligneProduction}`;
   }
   // La fiche courte d'un gisement ou d'un détroit touché (thème énergie).
@@ -165,7 +176,9 @@ async function demarrer() {
     }
     carte.afficherAnnee(s.annee, {
       camps: contenu.camps, noms: contenu.noms, mode: s.couleurs,
-      classes: energie && production ? classesA(production, energie, s.annee) : null,
+      classes: energie && production
+        ? (s.periodeProduction === "moyenne" ? classesMoyenne(production, energie) : classesA(production, energie, s.annee))
+        : null,
     });
   }
   carte.afficherDetroits(contenu.detroits ?? []);
@@ -173,9 +186,19 @@ async function demarrer() {
   // ---- Panneau des couches et légende ----
   const ligneLegende = (fond, texte, forme = "") => `<div class="ligne-legende"><i class="${forme}" style="background:${fond}"></i>${texte}</div>`;
   // Légende d'une production : titre (avec l'année sur la carte), unité, cinq classes et « pas de donnée ».
-  function legendeProduction(energie, annee = null) {
+  function legendeProduction(energie, annee = null, periode = "annee") {
     const e = ENERGIES_DE_LA_MAP[energie];
     const nom = energie[0].toUpperCase() + energie.slice(1);
+    if (periode === "moyenne") {
+      // Vue fixe : la couleur suit le rang du pays, et la liste nomme les dix premiers.
+      const m = moyennes(energie);
+      const teinte = (k) => couleurs[`production${nom}${k}`];
+      const premiers = m ? m.classement.slice(0, 10).map(({ cid, moyenne }) => `<li>${echapper(nomA(contenu.noms, { cid }, ANNEE_COURANTE))} : ${echapper(texteProduction(energie, moyenne))}</li>`).join("") : "";
+      return `<div class="legende-titre">${e.titre} : moyenne par an${m ? `, ${m.debut}-${m.fin}` : ""}</div><div class="legende-unite">${e.detail}, pays d'aujourd'hui · EIA</div>`
+        + ligneLegende(teinte(4), "les 5 premiers producteurs") + ligneLegende(teinte(3), "du 6e au 10e") + ligneLegende(teinte(2), "du 11e au 20e")
+        + ligneLegende(teinte(1), "les autres producteurs") + ligneLegende(teinte(0), "production nulle") + ligneLegende(couleurs.sansDonnee, "pas de donnée")
+        + (premiers ? `<div class="legende-titre">Les 10 premiers</div><ol class="legende-classement">${premiers}</ol>` : "");
+    }
     const classes = production ? libellesClasses(energie, production[energie].seuils) : [];
     return `<div class="legende-titre">${e.titre}${annee ? ` en ${annee}` : ""}</div><div class="legende-unite">${e.unite} (${e.detail}) · EIA</div>`
       + classes.map((libelle, k) => ligneLegende(couleurs[`production${nom}${k}`], libelle)).join("")
@@ -193,13 +216,15 @@ async function demarrer() {
     const caseCouche = (g) => `<label class="choix"><input type="checkbox" data-couche="${g.id}"${s.couches[g.id] ? " checked" : ""}>${echapper(g.libelle)}</label>`;
     const groupe = (nom) => COUCHES_OPTIONNELLES.filter((g) => g.groupe === nom).map(caseCouche).join("");
     const couleur = (valeur, libelle) => `<label class="choix"><input type="radio" name="couleurs" value="${valeur}"${s.couleurs === valeur ? " checked" : ""}>${libelle}</label>`;
+    const periode = (valeur, libelle) => `<label class="choix choix-periode"><input type="radio" name="periode" value="${valeur}"${s.periodeProduction === valeur ? " checked" : ""}>${libelle}</label>`;
+    const choixPeriode = periode("moyenne", "Moyenne des 20 dernières années") + periode("annee", "Année par année (suit la frise)");
     const fils = s.couches.evenements && contenu.fils.length
       ? `<ul class="liste-fils">${contenu.fils.map((f) => `<li><button type="button" data-fil="${echapper(f.id)}"><span class="nom-fil" style="color:${echapper(f.couleur)}">${echapper(f.nom)}</span>${f.statut === "brouillon" ? `<span class="brouillon">brouillon</span>` : ""}<span class="periode">${f.debut} – ${f.fin}</span></button></li>`).join("")}</ul>`
       : "";
     return `<div class="panneau-entete"><h2>Couches</h2><button type="button" class="fermer" data-fermer-panneau aria-label="Fermer">×</button></div>
       <section><h3>Couleur des pays</h3>${couleur("atlas", "Carte politique")}${couleur("camps", "Camps de la guerre froide")}
         ${s.couleurs === "camps" ? `<div class="legende-camps">${legendeCamps()}</div>` : ""}
-        ${Object.keys(ENERGIES_DE_LA_MAP).map((e) => couleur(e, ENERGIES_DE_LA_MAP[e].titre) + (s.couleurs === e ? `<div class="legende-camps">${legendeProduction(e)}</div>` : "")).join("")}
+        ${Object.keys(ENERGIES_DE_LA_MAP).map((e) => couleur(e, ENERGIES_DE_LA_MAP[e].titre) + (s.couleurs === e ? `<div class="legende-camps">${choixPeriode}${legendeProduction(e, null, s.periodeProduction)}</div>` : "")).join("")}
         ${couleur("aucune", "Sans couleur")}</section>
       <section><h3>Fond</h3>${groupe("Fond")}</section>
       <section><h3>Repères</h3>${groupe("Repères")}</section>
@@ -219,7 +244,7 @@ async function demarrer() {
     const blocs = [];
     const energie = energieDe(s);
     if (s.couleurs === "camps") blocs.push(`<div class="legende-titre">Camps en ${s.annee}</div>${legendeCamps()}`);
-    else if (energie) blocs.push(legendeProduction(energie, s.annee));
+    else if (energie) blocs.push(legendeProduction(energie, s.annee, s.periodeProduction));
     if (s.couches.gisements) blocs.push(legendeGisements());
     if (s.couches.detroits) blocs.push(legendeDetroits());
     const ouverte = dom.legende.querySelector("details")?.open ?? !surTelephone();
@@ -270,7 +295,7 @@ async function demarrer() {
       if (ancien) carte.changerProjection(s.projection);
       document.querySelectorAll("[data-projection]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.projection === s.projection)));
     }
-    if (change("annee") || change("couleurs")) afficherAnneeSurCarte(s);
+    if (change("annee") || change("couleurs") || change("periodeProduction")) afficherAnneeSurCarte(s);
     if (change("couches")) {
       carte.afficherCouches(s.couches);
       if (ancien && s.couches.evenements !== ancien.couches.evenements) frise.definirFils(s.couches.evenements ? contenu.fils : []);
@@ -305,17 +330,18 @@ async function demarrer() {
       dom.fiche.scrollTop = 0;
     }
     dom.fiche.hidden = !ficheOuverte || s.panneau === "couches";
-    if (s.panneau === "couches" && (change("panneau") || change("couches") || change("couleurs"))) dom.couches.innerHTML = panneauCouches(s);
+    if (s.panneau === "couches" && (change("panneau") || change("couches") || change("couleurs") || change("periodeProduction"))) dom.couches.innerHTML = panneauCouches(s);
     dom.couches.hidden = s.panneau !== "couches";
     dom.boutonCouches.setAttribute("aria-expanded", String(s.panneau === "couches"));
     rendreBarreFil(s, fil, sequence);
 
-    if (change("couleurs") || change("annee") || change("couches")) rendreLegende(s);
+    if (change("couleurs") || change("annee") || change("couches") || change("periodeProduction")) rendreLegende(s);
     if (s.objet) {
       if (s.objet !== ancien?.objet || s.annee !== ancien?.annee) montrerInfobulle(texteObjet(s.objet, s), s.objet.point, true);
     } else if (s.pays) placerInfobulle(s.pays.proprietes, s.pays.point);
     else if (ancien?.pays || ancien?.objet) montrerInfobulle(null, null);
 
+    dom.aujourdhui.hidden = s.annee === ANNEE_COURANTE;
     dom.lecture.textContent = s.lecture ? "❚❚" : "▶";
     dom.lecture.setAttribute("aria-pressed", String(s.lecture));
     dom.lecture.setAttribute("aria-label", s.lecture ? "Mettre en pause" : "Lancer la lecture");
@@ -335,7 +361,13 @@ async function demarrer() {
   dom.couches.addEventListener("change", (ev) => {
     const cible = ev.target;
     if (cible.dataset.couche) etat.modifier(modifierCouches({ [cible.dataset.couche]: cible.checked }));
-    else if (cible.name === "couleurs") etat.modifier({ couleurs: cible.value });
+    else if (cible.name === "couleurs" || cible.name === "periode") {
+      const changement = cible.name === "couleurs" ? { couleurs: cible.value } : { periodeProduction: cible.value };
+      const s = { ...etat.lire(), ...changement };
+      // La moyenne porte sur les pays d'aujourd'hui : la carte revient à l'année en cours.
+      if (energieDe(s) && s.periodeProduction === "moyenne") { arreterLecture(); changement.annee = ANNEE_COURANTE; }
+      etat.modifier(changement);
+    }
   });
   dom.couches.addEventListener("click", (ev) => {
     if (ev.target.closest("[data-fermer-panneau]")) etat.modifier({ panneau: null });
@@ -358,6 +390,8 @@ async function demarrer() {
   });
   document.querySelectorAll("[data-projection]").forEach((b) => b.addEventListener("click", () => etat.modifier({ projection: b.dataset.projection })));
   dom.lecture.addEventListener("click", () => (etat.lire().lecture ? arreterLecture() : lancerLecture()));
+  // Revenir à l'année en cours, d'un seul toucher.
+  dom.aujourdhui.addEventListener("click", () => { arreterLecture(); etat.modifier({ annee: ANNEE_COURANTE }); });
 
   // ---- Recherche : pays (noms d'époque compris), lieux de Natural Earth, événements ----
   let lieux = null;
@@ -423,7 +457,7 @@ async function demarrer() {
   window.addEventListener("resize", () => frise.redessiner());
 
   etat.abonner(rendre);
-  etat.abonner((s) => ecrirePreferences(stockage, { projection: s.projection, couleurs: s.couleurs, couches: s.couches, annee: s.annee }));
+  etat.abonner((s) => ecrirePreferences(stockage, { projection: s.projection, couleurs: s.couleurs, couches: s.couches, annee: s.annee, periodeProduction: s.periodeProduction }));
   rendre(etat.lire(), null);
   window.laMap = { etat, carte };
 }

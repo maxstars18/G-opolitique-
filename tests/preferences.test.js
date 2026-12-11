@@ -40,6 +40,11 @@ describe("préférences de la map", () => {
     const s = stockage({ "la-map:preferences": JSON.stringify({ couches: { gisements: true, detroits: "oui" } }) });
     expect(lirePreferences(s).couches).toMatchObject({ gisements: true, detroits: false });
   });
+  it("montre par défaut la moyenne des dernières années pour la production, et relit le choix « année par année »", () => {
+    expect(PREFERENCES_PAR_DEFAUT.periodeProduction).toBe("moyenne");
+    const lire = (periodeProduction) => lirePreferences(stockage({ "la-map:preferences": JSON.stringify({ periodeProduction }) })).periodeProduction;
+    expect([lire("annee"), lire("moyenne"), lire("siecle")]).toEqual(["annee", "moyenne", "moyenne"]);
+  });
   it("ne plante pas sans stockage (navigation privée)", () => {
     expect(lirePreferences(null)).toEqual(PREFERENCES_PAR_DEFAUT);
     expect(() => ecrirePreferences(null, PREFERENCES_PAR_DEFAUT)).not.toThrow();

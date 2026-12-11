@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { valeurA, classesA, texteProduction, ENERGIES_DE_LA_MAP, libellesClasses } from "../src/energie/production.js";
+import { valeurA, classesA, texteProduction, ENERGIES_DE_LA_MAP, libellesClasses, moyennesRecentes, classesMoyenne, ANNEES_DE_LA_MOYENNE } from "../src/energie/production.js";
 
 const nombre = (n, d = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const PRODUCTION = {
@@ -58,5 +58,37 @@ describe("libellesClasses", () => {
     expect(libellesClasses("gaz", [1, 10, 50, 200])).toEqual(["moins d'un milliard", "1 à 10 milliards", "10 à 50 milliards", "50 à 200 milliards", "plus de 200 milliards"]);
     expect(libellesClasses("charbon", [1000, 10000, 100000, 500000])).toEqual(["moins d'un million", "1 à 10 millions", "10 à 100 millions", "100 à 500 millions", "plus de 500 millions"]);
     expect(ENERGIES_DE_LA_MAP.gaz.unite).toBe("m³ par an");
+  });
+});
+
+describe("moyennesRecentes et classesMoyenne (vue fixe : moyenne des dernières années)", () => {
+  // 25 pays fictifs sur 1990-2025 : le pays n produit n chaque année ; le pays 99 ne produit qu'à partir de 2020.
+  const valeurs = {};
+  for (let n = 1; n <= 25; n++) valeurs[String(n)] = Array(36).fill(n);
+  valeurs["99"] = Array(36).fill(null).map((_, i) => (1990 + i >= 2020 ? 1000 : null));
+  valeurs["0"] = Array(36).fill(0);
+  valeurs["50"] = Array(36).fill(null);
+  valeurs["7"][2025 - 1990] = null; // une année manquante ne compte pas
+  valeurs["8"][1990 - 1990] = 9999; // hors de la fenêtre : ignoré
+  const P = { petrole: { debut: 1990, fin: 2025, seuils: [10, 100, 1000, 5000], valeurs } };
+
+  it("fait la moyenne annuelle sur les 20 dernières années connues, sans les années manquantes", () => {
+    expect(ANNEES_DE_LA_MOYENNE).toBe(20);
+    const m = moyennesRecentes(P, "petrole");
+    expect([m.debut, m.fin]).toEqual([2006, 2025]);
+    expect(m.classement[0]).toEqual({ cid: "99", moyenne: 1000, rang: 1 });
+    expect(m.valeurs.get("8")).toBe(8);
+    expect(m.valeurs.get("7")).toBe(7);
+    expect(m.valeurs.get("0")).toBe(0);
+    expect(m.valeurs.has("50")).toBe(false);
+    expect(m.classement.map((c) => c.cid).slice(0, 4)).toEqual(["99", "25", "24", "23"]);
+    expect(m.classement.find((c) => c.cid === "0")).toBeUndefined();
+  });
+
+  it("colore par rang : 5 premiers, 6e à 10e, 11e à 20e, autres producteurs, production nulle ; sans donnée à part", () => {
+    const c = classesMoyenne(P, "petrole");
+    // rangs : 99 → 1, puis le pays n au rang 27 − n (22 → 5e, 21 → 6e, 17 → 10e, 16 → 11e, 7 → 20e, 6 → 21e).
+    expect([c.get("99"), c.get("22"), c.get("21"), c.get("17"), c.get("16"), c.get("7"), c.get("6"), c.get("1"), c.get("0")]).toEqual([4, 4, 3, 3, 2, 2, 1, 1, 0]);
+    expect(c.has("50")).toBe(false);
   });
 });

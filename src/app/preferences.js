@@ -6,6 +6,7 @@ export const PREFERENCES_PAR_DEFAUT = Object.freeze({
   projection: "globe",
   couleurs: "atlas",
   annee: null,
+  periodeProduction: "moyenne",
   couches: Object.freeze({
     relief: true,
     hydrographie: true,
@@ -20,7 +21,7 @@ export const PREFERENCES_PAR_DEFAUT = Object.freeze({
   }),
 });
 
-const VALEURS = { projection: ["globe", "plan"], couleurs: ["atlas", "camps", "aucune", "petrole", "gaz", "charbon"] };
+const VALEURS = { projection: ["globe", "plan"], couleurs: ["atlas", "camps", "aucune", "petrole", "gaz", "charbon"], periodeProduction: ["moyenne", "annee"] };
 
 export function lirePreferences(stockage) {
   let brut = {};
