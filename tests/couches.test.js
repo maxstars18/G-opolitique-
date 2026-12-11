@@ -83,4 +83,16 @@ describe("remplissagePays", () => {
     expect(e).toContain(c.campCommuniste);
   });
   it("sans couleur : toutes les terres pareilles", () => expect(remplissagePays(c, "aucune")).toBe(c.terre));
+  it("production : cinq teintes selon la classe de l'année, une couleur à part sans donnée", () => {
+    const teintes = (e) => [0, 1, 2, 3, 4].map((k) => `#${e}${k}${k}${k}${k}${k}`);
+    const cc = { ...c, sansDonnee: "#abcabc" };
+    for (const [energie, nom] of [["petrole", "Petrole"], ["gaz", "Gaz"], ["charbon", "Charbon"]]) {
+      teintes(energie[0] === "p" ? "a" : energie[0] === "g" ? "b" : "c").forEach((t, k) => { cc[`production${nom}${k}`] = t; });
+    }
+    const e = JSON.stringify(remplissagePays(cc, "gaz"));
+    expect(e).toContain('["feature-state","classe"]');
+    for (const t of teintes("b")) expect(e).toContain(t);
+    expect(e).not.toContain("#a00000");
+    expect(e).toContain(cc.sansDonnee);
+  });
 });

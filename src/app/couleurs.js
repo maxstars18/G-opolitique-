@@ -7,6 +7,8 @@ const VARIABLES = {
   pays0: "--pays-0", pays1: "--pays-1", pays2: "--pays-2", pays3: "--pays-3", pays4: "--pays-4", pays5: "--pays-5",
   campOtan: "--camp-otan", campAllie: "--camp-allie", campCommuniste: "--camp-communiste",
   campColonie: "--camp-colonie", campColonieTrait: "--camp-colonie-trait", campAucun: "--camp-aucun",
+  ...Object.fromEntries(["petrole", "gaz", "charbon"].flatMap((e) => [0, 1, 2, 3, 4].map((k) => [`production${e[0].toUpperCase()}${e.slice(1)}${k}`, `--production-${e}-${k}`]))),
+  sansDonnee: "--sans-donnee",
   etiquettePays: "--etiquette-pays", etiquetteVille: "--etiquette-ville", etiquetteSubdivision: "--etiquette-subdivision",
   etiquetteMer: "--etiquette-mer", etiquetteFleuve: "--etiquette-fleuve", etiquetteRelief: "--etiquette-relief", halo: "--halo",
   policeTexte: "--police-texte", policeInterface: "--police-interface",

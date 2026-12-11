@@ -13,6 +13,7 @@ import { creerEtat } from "./etat.js";
 import { actionDeTouche } from "./clavier.js";
 import { lireCouleurs } from "./couleurs.js";
 import { lirePreferences, ecrirePreferences } from "./preferences.js";
+import { classesA, ENERGIES_DE_LA_MAP } from "../energie/production.js";
 
 const PREMIERE_ANNEE = 1945;
 const ANNEE_COURANTE = new Date().getFullYear();
@@ -117,6 +118,30 @@ async function demarrer() {
     surFil: ouvrir,
   });
 
+  // ---- Couleur des pays selon la production d'énergie : production.json, téléchargé au premier choix ----
+  let production = null;
+  let chargementProduction = null;
+  const chargerProduction = () => {
+    chargementProduction ??= fetch(`${BASE}donnees/energie/production.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`production.json : erreur ${r.status}`))))
+      .then((donnees) => { production = donnees; })
+      .catch((erreur) => { chargementProduction = null; console.warn("la map : production d'énergie indisponible", erreur); });
+    return chargementProduction;
+  };
+  const energieDe = (s) => (ENERGIES_DE_LA_MAP[s.couleurs] ? s.couleurs : null);
+  function afficherAnneeSurCarte(s) {
+    const energie = energieDe(s);
+    if (energie && !production) {
+      chargerProduction().then(() => {
+        if (production && energieDe(etat.lire()) === energie) afficherAnneeSurCarte(etat.lire());
+      });
+    }
+    carte.afficherAnnee(s.annee, {
+      camps: contenu.camps, noms: contenu.noms, mode: s.couleurs,
+      classes: energie && production ? classesA(production, energie, s.annee) : null,
+    });
+  }
+
   // ---- Panneau des couches ----
   const ligneLegende = (fond, texte) => `<div class="ligne-legende"><i style="background:${fond}"></i>${texte}</div>`;
   const legendeCamps = () => ligneLegende(couleurs.campOtan, "OTAN") + ligneLegende(couleurs.campAllie, "Allié des États-Unis par traité")
@@ -184,7 +209,7 @@ async function demarrer() {
       if (ancien) carte.changerProjection(s.projection);
       document.querySelectorAll("[data-projection]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.projection === s.projection)));
     }
-    if (change("annee") || change("couleurs")) carte.afficherAnnee(s.annee, { camps: contenu.camps, noms: contenu.noms, mode: s.couleurs });
+    if (change("annee") || change("couleurs")) afficherAnneeSurCarte(s);
     if (change("couches")) {
       carte.afficherCouches(s.couches);
       if (ancien && s.couches.evenements !== ancien.couches.evenements) frise.definirFils(s.couches.evenements ? contenu.fils : []);

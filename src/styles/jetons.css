@@ -45,6 +45,24 @@
   --camp-colonie-trait: #a8895a;
   --camp-aucun: #ebe8e0;
 
+  /* Thème « énergie » : couleur des pays selon la production de l'année, de la classe 0 (nulle ou très faible) à 4 */
+  --production-petrole-0: #f1e6d2;
+  --production-petrole-1: #e2c9a0;
+  --production-petrole-2: #cda46c;
+  --production-petrole-3: #a8763f;
+  --production-petrole-4: #6b4626;
+  --production-gaz-0: #ece8f1;
+  --production-gaz-1: #d6cbe3;
+  --production-gaz-2: #b49fce;
+  --production-gaz-3: #8667a8;
+  --production-gaz-4: #553f7e;
+  --production-charbon-0: #ecebe7;
+  --production-charbon-1: #d3d0c9;
+  --production-charbon-2: #aaa69e;
+  --production-charbon-3: #76726a;
+  --production-charbon-4: #42403b;
+  --sans-donnee: #fdfcf9;
+
   /* Noms sur la carte */
   --etiquette-pays: #2c3036;
   --etiquette-ville: #2c3036;

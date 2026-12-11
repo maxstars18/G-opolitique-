@@ -45,9 +45,18 @@ describe("productionParCid", () => {
     expect(Object.keys(valeurs)).toEqual(["365"]);
   });
 
-  it("ignore une série sans aucune production et refuse un code inconnu qui produit, en le nommant", () => {
+  it("ignore un code inconnu qui ne produit rien et refuse un code inconnu qui produit, en le nommant", () => {
     expect(() => productionParCid([{ energie: "gaz", code: "ATL", data: [["2000", 0], ["2001", "--"]] }], table)).not.toThrow();
     expect(() => productionParCid([{ energie: "gaz", code: "ATL", data: [["2000", 3]] }], table)).toThrow(/ATL/);
+  });
+
+  it("garde à zéro un pays connu qui ne produit rien (production nulle, pas « pas de donnée »)", () => {
+    const p = productionParCid([
+      { energie: "charbon", code: "NOR", data: [["2023", 0], ["2024", 0]] },
+      { energie: "charbon", code: "SAU", data: [["2023", 5], ["2024", "--"]] },
+    ], table);
+    expect(p.charbon.valeurs["385"]).toEqual([0, 0]);
+    expect(p.charbon.valeurs["670"]).toEqual([5, null]);
   });
 
   it("arrondit les valeurs et donne les seuils fixes de l'énergie", () => {

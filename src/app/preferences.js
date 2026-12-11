@@ -18,7 +18,7 @@ export const PREFERENCES_PAR_DEFAUT = Object.freeze({
   }),
 });
 
-const VALEURS = { projection: ["globe", "plan"], couleurs: ["atlas", "camps", "aucune"] };
+const VALEURS = { projection: ["globe", "plan"], couleurs: ["atlas", "camps", "aucune", "petrole", "gaz", "charbon"] };
 
 export function lirePreferences(stockage) {
   let brut = {};

@@ -115,8 +115,9 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
   return {
     instance: carte,
 
-    // Les pays de l'année, leurs noms d'époque et, selon le mode, leurs couleurs (« atlas », « camps » ou « aucune »).
-    afficherAnnee(nouvelleAnnee, { camps, noms, mode: nouveauMode = "atlas" }) {
+    // Les pays de l'année, leurs noms d'époque et, selon le mode, leurs couleurs (« atlas », « camps », « aucune », ou la
+    // production d'une énergie : classes = Map cid → classe de l'année, voir src/energie/production.js).
+    afficherAnnee(nouvelleAnnee, { camps, noms, mode: nouveauMode = "atlas", classes = null }) {
       annee = nouvelleAnnee;
       if (nouveauMode !== mode) {
         mode = nouveauMode;
@@ -129,7 +130,7 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
       const colonies = [];
       for (const { feature: f } of presents) {
         const { camp } = campA(camps, f.properties, annee, noms);
-        carte.setFeatureState({ source: "frontieres", id: f.id }, { camp: mode === "camps" ? camp : null });
+        carte.setFeatureState({ source: "frontieres", id: f.id }, { camp: mode === "camps" ? camp : null, classe: classes?.get(f.properties.cid) ?? null });
         if (mode === "camps" && camp === "colonie") colonies.push(f.id);
       }
       carte.setFilter("pays-colonies", ["all", filtre, ["in", ["id"], ["literal", colonies]]]);

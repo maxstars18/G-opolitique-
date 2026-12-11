@@ -30,16 +30,19 @@ export function serieUtile(ligne) {
 const nombre = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 // Les séries → { petrole, gaz, charbon }, chacune { unite, debut, fin, seuils, valeurs: { cid: [valeur ou null par
-// année, depuis debut] } }. « -- », « NA », « ie » (estimation insuffisante) deviennent null. Une série sans aucune
-// production est laissée ; un code qui produit sans figurer dans la table arrête la préparation.
+// année, depuis debut] } }. « -- », « NA », « ie » (estimation insuffisante) deviennent null. Un pays de la table qui
+// ne produit rien garde ses zéros (« aucune production », pas « pas de donnée ») ; un code absent de la table est laissé
+// s'il ne produit rien, et arrête la préparation s'il produit.
 export function productionParCid(series, table) {
   const resultat = {};
   for (const [energie, e] of Object.entries(ENERGIES)) {
     const retenues = [];
     for (const s of series.filter((x) => x.energie === energie)) {
       if (table.ignores.has(s.code)) continue;
-      if (!s.data.some(([, v]) => nombre(v) > 0)) continue;
-      if (!table.eia.has(s.code)) throw new Error(`code de l'EIA absent de scripts/energie/pays.yaml : ${s.code}`);
+      if (!table.eia.has(s.code)) {
+        if (!s.data.some(([, v]) => nombre(v) > 0)) continue;
+        throw new Error(`code de l'EIA absent de scripts/energie/pays.yaml : ${s.code}`);
+      }
       retenues.push(s);
     }
     const annees = retenues.flatMap((s) => s.data.map(([a]) => Number(a)));

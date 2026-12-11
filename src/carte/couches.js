@@ -34,7 +34,8 @@ export const COUCHES_OPTIONNELLES = [
   { id: "evenements", libelle: "Événements et fils", groupe: "Thèmes", couches: ["evenements", "numeros"] },
 ];
 
-// Couleur des pays : « atlas » (carte politique, voisins de couleurs différentes), « camps » (guerre froide) ou « aucune ».
+// Couleur des pays : « atlas » (carte politique, voisins de couleurs différentes), « camps » (guerre froide), « aucune »,
+// ou la production de l'année : « petrole », « gaz », « charbon » (thème énergie).
 export function remplissagePays(c, mode) {
   if (mode === "camps") {
     return [
@@ -44,6 +45,11 @@ export function remplissagePays(c, mode) {
     ];
   }
   if (mode === "aucune") return c.terre;
+  const energie = { petrole: "Petrole", gaz: "Gaz", charbon: "Charbon" }[mode];
+  if (energie) {
+    // Production d'énergie (thème énergie) : la classe de l'année, posée sur chaque pays par carte.afficherAnnee.
+    return ["match", ["coalesce", ["feature-state", "classe"], -1], ...[0, 1, 2, 3, 4].flatMap((k) => [k, c[`production${energie}${k}`]]), c.sansDonnee];
+  }
   return ["match", ["get", "teinte"], 0, c.pays0, 1, c.pays1, 2, c.pays2, 3, c.pays3, 4, c.pays4, 5, c.pays5, c.terre];
 }
 

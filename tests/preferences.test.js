@@ -30,6 +30,11 @@ describe("préférences de la map", () => {
     expect(lirePreferences(s)).toEqual(PREFERENCES_PAR_DEFAUT);
     expect(lirePreferences(stockage({ "la-map:preferences": "{pas du json" }))).toEqual(PREFERENCES_PAR_DEFAUT);
   });
+  it("accepte la couleur des pays selon la production d'énergie, pas une énergie inconnue", () => {
+    const lire = (couleurs) => lirePreferences(stockage({ "la-map:preferences": JSON.stringify({ couleurs }) })).couleurs;
+    expect(["petrole", "gaz", "charbon"].map(lire)).toEqual(["petrole", "gaz", "charbon"]);
+    expect(lire("uranium")).toBe("atlas");
+  });
   it("ne plante pas sans stockage (navigation privée)", () => {
     expect(lirePreferences(null)).toEqual(PREFERENCES_PAR_DEFAUT);
     expect(() => ecrirePreferences(null, PREFERENCES_PAR_DEFAUT)).not.toThrow();
