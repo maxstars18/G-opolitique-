@@ -7,6 +7,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES, filtreGisements } from "./couches.js";
 import { creerChargeur } from "./chargement.js";
+import { tracerPictogramme, COTE_PICTOGRAMME } from "./pictogrammes.js";
 import { arcGrandCercle } from "./arcs.js";
 import { donneesEtiquette, etiquettesPays } from "./etiquettes.js";
 import { filtreFrontieres, dateCarte, campA } from "../monde/etat.js";
@@ -40,6 +41,10 @@ const IMAGES = {
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(6, 6, 3, 0, 2 * Math.PI); ctx.stroke(); ctx.fill();
   }),
+  // Les gisements : goutte (pétrole), flamme (gaz), les deux (pétrole et gaz), voir pictogrammes.js.
+  ...Object.fromEntries(["petrole", "gaz", "mixte"].map((nature) => [
+    `picto-${nature}`, (c) => dessiner(COTE_PICTOGRAMME, (ctx) => tracerPictogramme(ctx, nature, c)),
+  ])),
   // Un détroit stratégique : un losange rouge sombre bordé de blanc.
   "losange-detroit": (c) => dessiner(22, (ctx, n) => {
     ctx.fillStyle = c.detroit;

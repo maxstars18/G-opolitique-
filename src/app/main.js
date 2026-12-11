@@ -2,6 +2,7 @@
 import "../styles/jetons.css";
 import "../styles/app.css";
 import { creerCarte } from "../carte/carte.js";
+import { urlPictogramme } from "../carte/pictogrammes.js";
 import { COUCHES_OPTIONNELLES } from "../carte/couches.js";
 import { zoomPourSurface } from "../carte/etiquettes.js";
 import { creerFrise } from "../frise/frise.js";
@@ -204,9 +205,12 @@ async function demarrer() {
       + classes.map((libelle, k) => ligneLegende(couleurs[`production${nom}${k}`], libelle)).join("")
       + ligneLegende(couleurs.sansDonnee, "pas de donnée");
   }
+  // Les pictogrammes des gisements, en images, dessinés une fois pour la légende.
+  const pictos = Object.fromEntries(["petrole", "gaz", "mixte"].map((n) => [n, urlPictogramme(n, couleurs)]));
+  const lignePicto = (nature, texte) => `<div class="ligne-legende"><img class="picto" src="${pictos[nature]}" alt="">${texte}</div>`;
   const legendeGisements = () => `<div class="legende-titre">Gisements</div>`
-    + ligneLegende(couleurs.gisementPetrole, "pétrole", "rond") + ligneLegende(couleurs.gisementGaz, "gaz", "rond")
-    + ligneLegende(couleurs.gisementMixte, "pétrole et gaz", "rond") + `<div class="legende-unite">taille selon la production · GEM</div>`;
+    + lignePicto("petrole", "pétrole") + lignePicto("gaz", "gaz") + lignePicto("mixte", "pétrole et gaz")
+    + `<div class="legende-unite">plus le symbole est grand, plus le gisement produit · GEM</div>`;
   const legendeDetroits = () => ligneLegende(couleurs.detroit, "détroit stratégique (EIA)", "losange");
   const legendeCamps = () => ligneLegende(couleurs.campOtan, "OTAN") + ligneLegende(couleurs.campAllie, "Allié des États-Unis par traité")
     + ligneLegende(couleurs.campCommuniste, "Monde communiste")

@@ -49,9 +49,16 @@ describe("styleDeLaMap", () => {
       expect(ids.indexOf(id), id).toBeGreaterThan(ids.indexOf("pays-contour"));
       expect(ids.indexOf(id), id).toBeLessThan(ids.indexOf("pays-noms-1"));
     }
-    // Les petits gisements passent par-dessus les gros : on peut toucher les deux quand ils se chevauchent.
-    const cle = s.layers.find((l) => l.id === "gisements-1").layout["circle-sort-key"];
-    expect(JSON.stringify(cle)).toContain("bep_j");
+    // Un pictogramme par gisement (goutte, flamme, les deux), d'autant plus grand que la production est forte ;
+    // les petits passent par-dessus les gros : on peut toucher les deux quand ils se chevauchent.
+    const g = s.layers.find((l) => l.id === "gisements-1");
+    expect(g.type).toBe("symbol");
+    for (const picto of ["picto-petrole", "picto-gaz", "picto-mixte"]) expect(JSON.stringify(g.layout["icon-image"])).toContain(picto);
+    expect(JSON.stringify(g.layout["icon-size"])).toContain("bep_j");
+    expect(JSON.stringify(g.layout["symbol-sort-key"])).toContain("bep_j");
+    expect(g.layout["icon-allow-overlap"]).toBe(true);
+    // Le nom se place à côté du pictogramme, plus loin quand il est grand.
+    expect(JSON.stringify(s.layers.find((l) => l.id === "gisements-noms").layout["text-radial-offset"])).toContain("bep_j");
   });
   it("couches dans l'ordre : fonds, relief, eaux, frontières, noms, puis les événements par-dessus", () => {
     const ids = s.layers.map((l) => l.id);

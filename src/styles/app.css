@@ -45,6 +45,7 @@ svg { flex: none; }
 .legende[hidden] { display: none; }
 .ligne-legende i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .12); }
 .ligne-legende i.rond { border-radius: 50%; border-color: #fff; }
+.ligne-legende img.picto { width: 15px; height: 15px; margin: 0 6px 0 -2px; vertical-align: -3px; }
 .ligne-legende i.losange { width: 8px; height: 8px; margin: 0 8px 0 1px; transform: rotate(45deg); border-color: #fff; }
 .legende details summary { cursor: pointer; font-weight: 600; color: var(--texte); }
 .legende-titre { margin-top: 4px; font-weight: 600; color: var(--texte); }

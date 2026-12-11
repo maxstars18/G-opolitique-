@@ -86,7 +86,10 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
     paint: { "text-color": couleur, ...halo, ...paint },
   });
   const classe = (k) => ["==", ["get", "classe"], k];
-  const rayonGisement = ["interpolate", ["linear"], ["sqrt", ["coalesce", ["get", "bep_j"], 0]], 0, 2, 300, 3.8, 1800, 10];
+  // Taille du pictogramme d'un gisement (1 = 32 pixels) et écart de son nom, selon la racine de la production.
+  const racineProduction = ["sqrt", ["coalesce", ["get", "bep_j"], 0]];
+  const tailleGisement = ["interpolate", ["linear"], racineProduction, 0, 0.32, 300, 0.5, 1800, 1.3];
+  const ecartNomGisement = ["interpolate", ["linear"], racineProduction, 0, 0.7, 300, 1, 1800, 2.3];
 
   const villes = (k, minzoom, taille) => noms(`villes-${k}`, "villes", {
     minzoom, filtre: classe(k), police: k === 1 ? POLICE.moyenne : POLICE.normale, taille, couleur: c.etiquetteVille,
@@ -160,18 +163,18 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": c.encre, "line-width": 1.3, "line-opacity": 0.8 } },
       { id: "trace-fil", type: "line", source: "trace", paint: { "line-color": ["get", "couleur"], "line-width": 1.2, "line-opacity": 0.7, "line-dasharray": [1, 2] } },
 
-      // Thème énergie : les gisements, du rang 3 (dessous, de près seulement) au rang 1 (dessus, toujours) ; le rayon
-      // suit la racine de la production (équivalent pétrole), un petit point quand elle n'est pas publiée.
+      // Thème énergie : les gisements, du rang 3 (dessous, de près seulement) au rang 1 (dessus, toujours). Chacun est un
+      // pictogramme (goutte : pétrole, flamme : gaz, les deux : gisement mixte, dessinés dans carte.js) dont la taille
+      // suit la racine de la production (équivalent pétrole) ; un petit pictogramme quand elle n'est pas publiée.
       ...[3, 2, 1].map((rang) => ({
-        id: `gisements-${rang}`, type: "circle", source: "gisements", minzoom: ZOOM_DES_GISEMENTS[rang], filter: filtreGisements(rang, null),
-        // Les petits par-dessus les gros : quand deux cercles se chevauchent, on peut toucher les deux.
-        layout: { "circle-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]] },
-        paint: {
-          "circle-color": ["match", ["get", "carburant"], "petrole", c.gisementPetrole, "gaz", c.gisementGaz, c.gisementMixte],
-          "circle-radius": selonZoom(1, ["*", 0.8, rayonGisement], 7, ["*", 1.6, rayonGisement]),
-          "circle-opacity": 0.85,
-          "circle-stroke-color": c.halo,
-          "circle-stroke-width": 0.6,
+        id: `gisements-${rang}`, type: "symbol", source: "gisements", minzoom: ZOOM_DES_GISEMENTS[rang], filter: filtreGisements(rang, null),
+        layout: {
+          "icon-image": ["match", ["get", "carburant"], "petrole", "picto-petrole", "gaz", "picto-gaz", "picto-mixte"],
+          "icon-size": selonZoom(1, ["*", 0.8, tailleGisement], 7, ["*", 1.4, tailleGisement]),
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+          // Les petits par-dessus les gros : quand deux pictogrammes se chevauchent, on peut toucher les deux.
+          "symbol-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]],
         },
       })),
       {
@@ -194,7 +197,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       }),
       noms("gisements-noms", "gisements", {
         minzoom: 3.2, filtre: filtreGisements(1, null), police: POLICE.italique, taille: 10, couleur: c.etiquetteGisement,
-        layout: { "text-anchor": "left", "text-offset": [0.8, 0], "symbol-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]] },
+        layout: { "text-variable-anchor": ["left", "right"], "text-radial-offset": ecartNomGisement, "symbol-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]] },
       }),
       noms("lacs-noms", "lacs", { minzoom: 4.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10, couleur: c.etiquetteFleuve }),
       noms("subdivisions-noms", "subdivisions-noms", {
