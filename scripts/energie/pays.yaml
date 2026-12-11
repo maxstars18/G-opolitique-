@@ -1,0 +1,287 @@
+# Correspondance des pays de Global Energy Monitor (noms anglais) et de l'EIA (codes) avec les cid de la map
+# (gwcode de CShapes 2.0, voir CLAUDE.md). Lue par scripts/preparer-energie.mjs, vérifiée par tests/energie-pays.test.js.
+# - gem : nom de « Country/Area » → cid, ou { nom: "…" } pour un territoire sans tracé sur la map.
+# - eia : code « geography » → cid, ou { cid, depuis, jusqua } (années incluses) pour les États qui ont changé : l'URSS
+#   jusqu'en 1991 puis la Russie (même cid 365), les deux Allemagnes jusqu'en 1990, la Tchécoslovaquie, la Yougoslavie.
+# - ignores_eia : regroupements de l'EIA (monde, continents, OPEP…), sans pays à colorer.
+# Les séries de l'EIA sans aucune production sont ignorées sans figurer ici.
+gem:
+  Albania: '339'
+  Algeria: '615'
+  Angola: '540'
+  Argentina: '160'
+  Australia: '900'
+  Austria: '305'
+  Azerbaijan: '373'
+  Bahrain: '692'
+  Bangladesh: '771'
+  Barbados: '53'
+  Bolivia: '145'
+  Brazil: '140'
+  Brunei: '835'
+  Cameroon: '471'
+  Canada: '20'
+  Chad: '483'
+  Chile: '155'
+  China: '710'
+  Colombia: '100'
+  Cuba: '40'
+  Cyprus: '352'
+  Côte d'Ivoire: '437'
+  Denmark: '390'
+  Ecuador: '130'
+  Egypt: '651'
+  Ethiopia: '530'
+  Falkland Islands:
+    nom: îles Malouines (Falkland)
+  France: '220'
+  Gabon: '481'
+  Germany: '260'
+  Ghana: '452'
+  Grenada:
+    nom: Grenade
+  Guatemala: '90'
+  Guyana: '110'
+  Hungary: '310'
+  India: '750'
+  Indonesia: '850'
+  Iran: '630'
+  Iraq: '645'
+  Ireland: '205'
+  Israel: '666'
+  Italy: '325'
+  Japan: '740'
+  Jordan: '663'
+  Kazakhstan: '705'
+  Kenya: '501'
+  Kuwait: '690'
+  Libya: '620'
+  Madagascar: '580'
+  Malaysia: '820'
+  Mauritania: '435'
+  Mexico: '70'
+  Mongolia: '712'
+  Morocco: '600'
+  Mozambique: '541'
+  Myanmar: '775'
+  Namibia: '565'
+  Netherlands: '210'
+  New Zealand: '920'
+  Nigeria: '475'
+  Norway: '385'
+  Oman: '698'
+  Pakistan: '770'
+  Palestine:
+    nom: Territoires palestiniens
+  Papua New Guinea: '910'
+  Peru: '135'
+  Philippines: '840'
+  Poland: '290'
+  Qatar: '694'
+  Republic of the Congo: '484'
+  Romania: '360'
+  Russia: '365'
+  Saudi Arabia: '670'
+  Senegal: '433'
+  South Africa: '560'
+  South Sudan: '626'
+  Spain: '230'
+  Suriname: '115'
+  Syria: '652'
+  Tanzania: '510'
+  Thailand: '800'
+  Timor-Leste: '860'
+  Trinidad and Tobago: '52'
+  Tunisia: '616'
+  Turkmenistan: '701'
+  Türkiye: '640'
+  Uganda: '500'
+  Ukraine: '369'
+  United Arab Emirates: '696'
+  United Kingdom: '200'
+  United States: '2'
+  Uzbekistan: '704'
+  Venezuela: '101'
+  Vietnam: '816'
+  Yemen: '678'
+  Zimbabwe: '552'
+eia:
+  AFG: '700'
+  AGO: '540'
+  ALB: '339'
+  ARE: '696'
+  ARG: '160'
+  ARM: '371'
+  AUS: '900'
+  AUT: '305'
+  AZE: '373'
+  BEL: '211'
+  BEN: '434'
+  BGD: '771'
+  BGR: '355'
+  BHR: '692'
+  BIH: '346'
+  BLR: '370'
+  BLZ: '80'
+  BOL: '145'
+  BRA: '140'
+  BRB: '53'
+  BRN: '835'
+  BTN: '760'
+  BWA: '571'
+  CAN: '20'
+  CHE: '225'
+  CHL: '155'
+  CHN: '710'
+  CIV: '437'
+  CMR: '471'
+  COD: '490'
+  COG: '484'
+  COL: '100'
+  CSK:
+    cid: '315'
+    jusqua: 1992
+  CUB: '40'
+  CZE:
+    cid: '316'
+    depuis: 1993
+  DDR:
+    cid: '265'
+    jusqua: 1990
+  DEU:
+    cid: '260'
+    depuis: 1991
+  DEUW:
+    cid: '260'
+    jusqua: 1990
+  DNK: '390'
+  DZA: '615'
+  ECU: '130'
+  EGY: '651'
+  ESP: '230'
+  ETH: '530'
+  FRA: '220'
+  GAB: '481'
+  GBR: '200'
+  GEO: '372'
+  GHA: '452'
+  GNQ: '411'
+  GRC: '350'
+  GTM: '90'
+  GUY: '110'
+  HRV: '344'
+  HUN: '310'
+  IDN: '850'
+  IND: '750'
+  IRL: '205'
+  IRN: '630'
+  IRQ: '645'
+  ISR: '666'
+  ITA: '325'
+  JOR: '663'
+  JPN: '740'
+  KAZ: '705'
+  KGZ: '703'
+  KHM: '811'
+  KOR: '732'
+  KWT: '690'
+  LAO: '812'
+  LBY: '620'
+  LSO: '570'
+  LTU: '368'
+  MAR: '600'
+  MDA: '359'
+  MEX: '70'
+  MKD: '343'
+  MMR: '775'
+  MNE: '341'
+  MNG: '712'
+  MOZ: '541'
+  MRT: '435'
+  MWI: '553'
+  MYS: '820'
+  NER: '436'
+  NGA: '475'
+  NLD: '210'
+  NOR: '385'
+  NPL: '790'
+  NZL: '920'
+  OMN: '698'
+  PAK: '770'
+  PER: '135'
+  PHL: '840'
+  PNG: '910'
+  POL: '290'
+  PRK: '731'
+  PRT: '235'
+  QAT: '694'
+  ROU: '360'
+  RUS:
+    cid: '365'
+    depuis: 1992
+  RWA: '517'
+  SAU: '670'
+  SCG:
+    cid: '345'
+    depuis: 1992
+    jusqua: 2005
+  SDN: '625'
+  SEN: '433'
+  SRB: '340'
+  SSD: '626'
+  SUN:
+    cid: '365'
+    jusqua: 1991
+  SUR: '115'
+  SVK: '317'
+  SVN: '349'
+  SWE: '380'
+  SWZ: '572'
+  SYR: '652'
+  TCD: '483'
+  THA: '800'
+  TJK: '702'
+  TKM: '701'
+  TLS: '860'
+  TTO: '52'
+  TUN: '616'
+  TUR: '640'
+  TWN: '713'
+  TZA: '510'
+  UKR: '369'
+  USA: '2'
+  UZB: '704'
+  VEN: '101'
+  VNM: '816'
+  XKS: '347'
+  YEM: '678'
+  YUG:
+    cid: '345'
+    jusqua: 1991
+  ZAF: '560'
+  ZMB: '551'
+  ZWE: '552'
+ignores_eia:
+  - ABW+AFG+AGO+ALB+ARE+ARG+ARM+ATA+ATG+AZE+BDI+BEN+BFA+BGD+BGR+BHR+BHS+BIH+BLR+BLZ+BMU+BOL+BRA+BRB+BRN+BTN+BWA+CAF+CHN+CIV+CMR+COD+COG+COK+COM+CPV+CUB+CYM+CYP+DJI+DMA+DOM+DZA+ECU+EGY+ERI+ESH+ETH+FJI+FLK+FRO+FSM+GAB+GEO+GHA+GIB+GIN+GLP+GMB+GNB+GNQ+GRD+GRL+GTM+GUF+GUY+HKG+HND+HRV+HTI+IDN+IND+IRN+IRQ+JAM+JOR+KAZ+KEN+KGZ+KHM+KIR+KNA+KWT+LAO+LBN+LBR+LBY+LCA+LKA+LSO+MAC+MAR+MDA+MDG+MDV+MKD+MLI+MLT+MMR+MNE+MNG+MNP+MOZ+MRT+MSR+MTQ+MUS+MWI+MYS+NAM+NCL+NER+NGA+NIC+NIU+NLDA+NPL+NRU+OMN+PAK+PAN+PER+PHL+PNG+PRK+PRY+PSE+PYF+QAT+REU+ROU+RUS+RWA+SAU+SCG+SDN+SEN+SGP+SHN+SLB+SLE+SLV+SOM+SPM+SRB+SSD+STP+SUN+SUR+SWZ+SYC+SYR+TCA+TCD+TGO+THA+TJK+TKM+TLS+TON+TTO+TUN+TUV+TWN+TZA+UGA+UKR+URY+USIQ+UZB+VCT+VEN+VGB+VNM+VUT+WAK+WSM+XKS+YEM+YUG+ZAF+ZMB+ZWE
+  - ABW+AFG+AGO+ALB+ARG+ARM+ASM+ATA+ATG+AUS+AUT+AZE+BDI+BEL+BEN+BFA+BGD+BGR+BHR+BHS+BIH+BLR+BLZ+BMU+BOL+BRA+BRB+BRN+BTN+BWA+CAF+CAN+CHE+CHL+CHN+CIV+CMR+COD+COK+COL+COM+CPV+CRI+CSK+CUB+CYM+CYP+CZE+DDR+DEU+DEUW+DJI+DMA+DNK+DOM+ECU+EGY+ERI+ESH+ESP+EST+ETH+FIN+FJI+FLK+FRA+FRO+FSM+GBR+GEO+GHA+GIB+GIN+GLP+GMB+GNB+GRC+GRD+GRL+GTM+GUF+GUM+GUY+HITZ+HKG+HND+HRV+HTI+HUN+IDN+IND+IRL+ISL+ISR+ITA+JAM+JOR+JPN+KAZ+KEN+KGZ+KHM+KIR+KNA+KOR+LAO+LBN+LBR+LCA+LKA+LSO+LTU+LUX+LVA+MAC+MAR+MDA+MDG+MDV+MEX+MKD+MLI+MLT+MMR+MNE+MNG+MNP+MOZ+MRT+MSR+MTQ+MUS+MWI+MYS+NAM+NCL+NER+NIC+NIU+NLD+NLDA+NOR+NPL+NRU+NZL+OMN+PAK+PAN+PER+PHL+PNG+POL+PRI+PRK+PRT+PRY+PSE+PYF+QAT+REU+ROU+RUS+RWA+SCG+SDN+SEN+SGP+SHN+SLB+SLE+SLV+SOM+SPM+SRB+SSD+STP+SUN+SUR+SVK+SVN+SWE+SWZ+SYC+SYR+TCA+TCD+TGO+THA+TJK+TKM+TLS+TON+TTO+TUN+TUR+TUV+TWN+TZA+UGA+UKR+URY+USA+USIQ+UZB+VCT+VGB+VIR+VNM+VUT+WAK+WSM+XKS+YEM+YUG+ZAF+ZMB+ZWE
+  - ABW+ARG+ATA+ATG+BHS+BLZ+BMU+BOL+BRB+CHL+COL+CRI+CUB+CYM+DMA+DOM+ECU+FLK+GLP+GRD+GRL+GTM+GUF+GUY+HND+HTI+JAM+KNA+LCA+MSR+MTQ+NIC+NLDA+PAN+PER+PRI+PRY+SLV+SPM+SUR+TCA+TTO+URY+VCT+VEN+VGB+VIR
+  - ABW+ARG+ATA+ATG+BHS+BLZ+BOL+BRA+BRB+CHL+COL+CRI+CUB+CYM+DMA+DOM+ECU+FLK+GLP+GRD+GTM+GUF+GUY+HND+HTI+JAM+KNA+LCA+MSR+MTQ+NIC+NLDA+PAN+PER+PRI+PRY+SLV+SUR+TCA+TTO+URY+VCT+VEN+VGB+VIR
+  - AFG+ASM+AUS+BGD+BRN+BTN+CHN+COK+FJI+FSM+GUM+HITZ+HKG+IDN+IND+JPN+KHM+KIR+KOR+LAO+LKA+MAC+MDV+MMR+MNG+MNP+MYS+NCL+NIU+NPL+NRU+NZL+PAK+PHL+PNG+PRK+PYF+SGP+SLB+THA+TLS+TON+TUV+TWN+USIQ+VNM+VUT+WAK+WSM
+  - AFG+ASM+BGD+BRN+BTN+COK+FJI+FSM+GUM+HITZ+HKG+IDN+KHM+KIR+LAO+LKA+MAC+MDV+MMR+MNG+MNP+MYS+NCL+NIU+NPL+NRU+PAK+PHL+PNG+PRK+PYF+SGP+SLB+THA+TLS+TON+TUV+TWN+USIQ+VNM+VUT+WAK+WSM
+  - AGO+BDI+BEN+BFA+BWA+CAF+CIV+CMR+COD+COG+COM+CPV+DJI+DZA+EGY+ERI+ESH+ETH+GAB+GHA+GIN+GMB+GNB+GNQ+KEN+LBR+LBY+LSO+MAR+MDG+MLI+MOZ+MRT+MUS+MWI+NAM+NER+NGA+REU+RWA+SDN+SEN+SHN+SLE+SOM+SSD+STP+SWZ+SYC+TCD+TGO+TUN+TZA+UGA+ZAF+ZMB+ZWE
+  - ALB+AUT+BEL+BGR+BIH+CHE+CSK+CYP+CZE+DDR+DEU+DEUW+DNK+ESP+EST+FIN+FRA+FRO+GBR+GIB+GRC+HRV+HUN+IRL+ISL+ITA+LTU+LUX+LVA+MKD+MLT+MNE+NLD+NOR+POL+PRT+ROU+SCG+SRB+SVK+SVN+SWE+TUR+XKS+YUG
+  - ALB+AUT+BEL+BGR+BIH+CHE+CSK+CYP+CZE+DDR+DEU+DEUW+DNK+ESP+EST+FIN+FRA+FRO+GBR+GIB+GRC+HRV+HUN+IRL+ISL+ITA+LTU+LUX+LVA+MKD+MLT+MNE+NLD+NOR+POL+PRT+ROU+SRB+SVK+SVN+SWE+TUR+XKS
+  - ARE+BHR+IRN+IRQ+ISR+JOR+KWT+LBN+OMN+PSE+QAT+SAU+SYR+YEM
+  - ARE+BHR+IRN+IRQ+KWT+QAT+SAU
+  - ARE+COG+DZA+GAB+GNQ+IRN+IRQ+KWT+LBY+NGA+SAU+VEN
+  - ARM+AZE+BLR+GEO+KAZ+KGZ+MDA+RUS+SUN+TJK+TKM+UKR+UZB
+  - ARM+AZE+BLR+GEO+KAZ+KGZ+MDA+SCG+SUN+TJK+TKM+UKR+UZB+YUG
+  - ASM+AUS+AUT+BEL+CAN+CHE+CHL+COL+CRI+CSK+CZE+DDR+DEU+DEUW+DNK+ESP+EST+FIN+FRA+GBR+GRC+GUM+HITZ+HUN+IRL+ISL+ISR+ITA+JPN+KOR+LTU+LUX+LVA+MEX+NLD+NOR+NZL+POL+PRI+PRT+SVK+SVN+SWE+TUR+USA+USOH+VIR
+  - ASM+AUS+GUM+JPN+KOR+NZL
+  - AUS+NZL
+  - AUT+BEL+BGR+CSK+CYP+CZE+DDR+DEU+DEUW+DNK+ESP+EST+FIN+FRA+GRC+HRV+HUN+IRL+ITA+LTU+LUX+LVA+MLT+NLD+POL+PRT+ROU+SVK+SVN+SWE
+  - AUT+BEL+CHE+CSK+CZE+DDR+DEU+DEUW+DNK+ESP+EST+FIN+FRA+GBR+GRC+HUN+IRL+ISL+ITA+LTU+LUX+LVA+NLD+NOR+POL+PRT+SVK+SVN+SWE+TUR
+  - BMU+CAN+GRL+MEX+SPM+USA
+  - CAN+MEX+USA
+  - COG+DZA+GAB+GNQ+LBY+NGA
+  - WLD
