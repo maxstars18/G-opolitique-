@@ -6,6 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // on lui donne l'adresse du worker construit par Vite, en développement comme en production.
 import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES } from "./couches.js";
+import { creerChargeur } from "./chargement.js";
 import { arcGrandCercle } from "./arcs.js";
 import { donneesEtiquette, etiquettesPays } from "./etiquettes.js";
 import { filtreFrontieres, dateCarte, campA } from "../monde/etat.js";
@@ -13,6 +14,8 @@ import { filtreFrontieres, dateCarte, campA } from "../monde/etat.js";
 maplibregl.setWorkerUrl(urlTravailleur);
 
 const VIDE = { type: "FeatureCollection", features: [] };
+// Fichier de chaque source chargée à la demande (voir COUCHES_OPTIONNELLES).
+const FICHIERS = Object.fromEntries(COUCHES_OPTIONNELLES.flatMap((g) => Object.entries(g.sources ?? {})));
 const collection = (features) => ({ type: "FeatureCollection", features });
 
 // Petites images dessinées une fois : rayures des colonies, points des villes et des capitales.
@@ -80,6 +83,14 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
   // Les sources restent derrière le bouton « i » : dépliées d'office, elles couvriraient le bas d'un écran de téléphone.
   conteneur.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
   carte.getSource("frontieres").setData(frontieres);
+  const chargeur = creerChargeur(
+    async (id) => {
+      const reponse = await fetch(`${base}${FICHIERS[id]}`);
+      if (!reponse.ok) throw new Error(`${FICHIERS[id]} : erreur ${reponse.status}`);
+      return reponse.json();
+    },
+    (id, donnees) => carte.getSource(id)?.setData(donnees),
+  );
 
   const pays = frontieres.features.map((f) => ({ feature: f, ...donneesEtiquette(f) }));
   const visibles = (a) => {
@@ -125,12 +136,16 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
       carte.getSource("pays-noms").setData(etiquettesPays(presents, noms, annee));
     },
 
-    // couches : { relief: true, villes: false, … } (clés de COUCHES_OPTIONNELLES)
+    // couches : { relief: true, villes: false, … } (clés de COUCHES_OPTIONNELLES). Les données d'une couche allumée
+    // pour la première fois sont téléchargées à ce moment-là.
     afficherCouches(couches) {
+      const aCharger = [];
       for (const groupe of COUCHES_OPTIONNELLES) {
         const visible = couches[groupe.id] !== false;
         for (const id of groupe.couches) if (carte.getLayer(id)) carte.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+        if (visible) aCharger.push(...Object.keys(groupe.sources ?? {}));
       }
+      return chargeur.activer(aCharger);
     },
 
     changerProjection(projection) {

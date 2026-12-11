@@ -27,6 +27,18 @@ describe("styleDeLaMap", () => {
       for (const t of src.tiles ?? []) expect(t.startsWith(BASE)).toBe(true);
     }
   });
+  it("ne déclare au démarrage que des sources vides pour les couches qu'on allume et éteint : leurs fichiers se chargent à la demande", () => {
+    const groupe = COUCHES_OPTIONNELLES.find((g) => g.id === "frontieresActuelles");
+    expect(groupe.sources).toEqual({ actuelles: "donnees/geo/frontieres-actuelles.geojson" });
+    expect(s.sources.actuelles.data).toEqual({ type: "FeatureCollection", features: [] });
+    for (const g of COUCHES_OPTIONNELLES) {
+      for (const id of Object.keys(g.sources ?? {})) {
+        expect(s.sources[id], id).toBeDefined();
+        expect(typeof s.sources[id].data, id).toBe("object");
+      }
+    }
+    expect(s.sources.terres.data).toBe(`${BASE}donnees/geo/terres.geojson`);
+  });
   it("couches dans l'ordre : fonds, relief, eaux, frontières, noms, puis les événements par-dessus", () => {
     const ids = s.layers.map((l) => l.id);
     expect(ids).toEqual(ORDRE_DES_COUCHES);

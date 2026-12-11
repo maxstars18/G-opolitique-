@@ -8,15 +8,29 @@ const NATURAL_EARTH = "Natural Earth (domaine public)";
 const POLICE = { normale: ["Noto Sans Regular"], moyenne: ["Noto Sans Medium"], italique: ["Noto Sans Italic"] };
 const selonZoom = (...paires) => ["interpolate", ["linear"], ["zoom"], ...paires];
 
-// Les couches qu'on allume ou éteint dans le panneau « Couches » ; la clé est celle des préférences.
+// Les couches qu'on allume ou éteint dans le panneau « Couches » ; la clé est celle des préférences. « sources » : les
+// fichiers de données de la couche (chemins relatifs au site), téléchargés seulement quand on l'allume (chargement.js).
+const fichierGeo = (nom) => `donnees/geo/${nom}.geojson`;
 export const COUCHES_OPTIONNELLES = [
   { id: "relief", libelle: "Relief", groupe: "Fond", couches: ["relief"] },
-  { id: "hydrographie", libelle: "Fleuves et lacs", groupe: "Repères", couches: ["lacs", "fleuves", "fleuves-petits", "lacs-noms", "fleuves-noms"] },
-  { id: "reliefsNoms", libelle: "Montagnes, déserts, sommets", groupe: "Repères", couches: ["reliefs-3", "reliefs-2", "reliefs-1", "sommets"] },
-  { id: "mers", libelle: "Mers et océans", groupe: "Repères", couches: ["mers-3", "mers-2", "mers-1"] },
-  { id: "villes", libelle: "Villes", groupe: "Repères", couches: ["villes-3", "villes-2", "villes-1"] },
-  { id: "subdivisions", libelle: "États et provinces", groupe: "Repères", couches: ["subdivisions", "subdivisions-noms"] },
-  { id: "frontieresActuelles", libelle: "Frontières d'aujourd'hui", groupe: "Repères", couches: ["frontieres-actuelles"] },
+  {
+    id: "hydrographie", libelle: "Fleuves et lacs", groupe: "Repères", couches: ["lacs", "fleuves", "fleuves-petits", "lacs-noms", "fleuves-noms"],
+    sources: { lacs: fichierGeo("lacs"), fleuves: fichierGeo("fleuves") },
+  },
+  {
+    id: "reliefsNoms", libelle: "Montagnes, déserts, sommets", groupe: "Repères", couches: ["reliefs-3", "reliefs-2", "reliefs-1", "sommets"],
+    sources: { reliefs: fichierGeo("reliefs"), sommets: fichierGeo("sommets") },
+  },
+  { id: "mers", libelle: "Mers et océans", groupe: "Repères", couches: ["mers-3", "mers-2", "mers-1"], sources: { mers: fichierGeo("mers") } },
+  { id: "villes", libelle: "Villes", groupe: "Repères", couches: ["villes-3", "villes-2", "villes-1"], sources: { villes: fichierGeo("villes") } },
+  {
+    id: "subdivisions", libelle: "États et provinces", groupe: "Repères", couches: ["subdivisions", "subdivisions-noms"],
+    sources: { subdivisions: fichierGeo("subdivisions-lignes"), "subdivisions-noms": fichierGeo("subdivisions-noms") },
+  },
+  {
+    id: "frontieresActuelles", libelle: "Frontières d'aujourd'hui", groupe: "Repères", couches: ["frontieres-actuelles"],
+    sources: { actuelles: fichierGeo("frontieres-actuelles") },
+  },
   { id: "evenements", libelle: "Événements et fils", groupe: "Thèmes", couches: ["evenements", "numeros"] },
 ];
 
@@ -34,7 +48,9 @@ export function remplissagePays(c, mode) {
 }
 
 export function styleDeLaMap(c, { base, projection = "globe" }) {
-  const geo = (fichier) => ({ type: "geojson", data: `${base}donnees/geo/${fichier}.geojson`, attribution: NATURAL_EARTH });
+  const geo = (fichier) => ({ type: "geojson", data: `${base}${fichierGeo(fichier)}`, attribution: NATURAL_EARTH });
+  // Les sources des couches optionnelles naissent vides : la carte les remplit quand on allume la couche.
+  const aLaDemande = () => ({ ...vide(), attribution: NATURAL_EARTH });
   const halo = { "text-halo-color": c.halo, "text-halo-width": 1.3, "text-halo-blur": 0.4 };
 
   // Une couche de noms : texte, police, taille, couleur, et ce qui varie d'une couche à l'autre.
@@ -83,16 +99,16 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
     sources: {
       terres: geo("terres"),
       frontieres: { ...vide(), attribution: "Frontières de l'époque : CShapes 2.0 (ETH Zurich), CC BY-NC-SA 4.0" },
-      actuelles: geo("frontieres-actuelles"),
+      actuelles: aLaDemande(),
       relief: { type: "raster", tiles: [`${base}relief/{z}/{x}/{y}.webp`], tileSize: 256, maxzoom: 6, attribution: NATURAL_EARTH },
-      lacs: geo("lacs"),
-      fleuves: geo("fleuves"),
-      subdivisions: geo("subdivisions-lignes"),
-      "subdivisions-noms": geo("subdivisions-noms"),
-      reliefs: geo("reliefs"),
-      sommets: geo("sommets"),
-      mers: geo("mers"),
-      villes: geo("villes"),
+      lacs: aLaDemande(),
+      fleuves: aLaDemande(),
+      subdivisions: aLaDemande(),
+      "subdivisions-noms": aLaDemande(),
+      reliefs: aLaDemande(),
+      sommets: aLaDemande(),
+      mers: aLaDemande(),
+      villes: aLaDemande(),
       "pays-noms": vide(),
       zones: vide(),
       selection: vide(),
