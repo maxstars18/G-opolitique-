@@ -69,6 +69,32 @@ export function tracerPictogramme(ctx, nature, c) {
   }
 }
 
+// Minerais : un disque clair bordé de la couleur du métal, avec son symbole chimique.
+export const SYMBOLES_MINERAIS = { or: "Au", cuivre: "Cu", fer: "Fe", nickel: "Ni" };
+export function tracerSymboleMinerai(ctx, minerai, c) {
+  const couleur = { or: c.mineraiOr, cuivre: c.mineraiCuivre, fer: c.mineraiFer, nickel: c.mineraiNickel }[minerai];
+  ctx.beginPath();
+  ctx.arc(32, 32, 28, 0, 2 * Math.PI);
+  ctx.fillStyle = c.panneau;
+  ctx.fill();
+  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = couleur;
+  ctx.stroke();
+  ctx.fillStyle = couleur;
+  ctx.font = "bold 27px Arial, Helvetica, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(SYMBOLES_MINERAIS[minerai], 32, 34);
+}
+
+// Le pictogramme en image (adresse « data: »), pour la légende : nature d'un gisement ou minerai d'une mine.
+export function urlSymboleMinerai(minerai, c) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = COTE_PICTOGRAMME;
+  tracerSymboleMinerai(canvas.getContext("2d"), minerai, c);
+  return canvas.toDataURL("image/png");
+}
+
 // Le pictogramme en image (adresse « data: »), pour la légende.
 export function urlPictogramme(nature, c) {
   const canvas = document.createElement("canvas");

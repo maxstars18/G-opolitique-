@@ -2,11 +2,11 @@
 import "../styles/jetons.css";
 import "../styles/app.css";
 import { creerCarte } from "../carte/carte.js";
-import { urlPictogramme } from "../carte/pictogrammes.js";
+import { urlPictogramme, urlSymboleMinerai, SYMBOLES_MINERAIS } from "../carte/pictogrammes.js";
 import { COUCHES_OPTIONNELLES } from "../carte/couches.js";
 import { zoomPourSurface } from "../carte/etiquettes.js";
 import { creerFrise } from "../frise/frise.js";
-import { ficheEvenement, ficheVueEnsemble, ficheBilan, echapper, ficheGisement, ficheDetroit } from "../fiche/fiche.js";
+import { ficheEvenement, ficheVueEnsemble, ficheBilan, echapper, ficheGisement, ficheDetroit, ficheMine } from "../fiche/fiche.js";
 import { campA, nomA } from "../monde/etat.js";
 import { sequenceDuFil, ouvrirFil, quitterFil, pas, selectionner, filsEnCours, zoomDuFil, centreDuFil } from "../fils/navigation.js";
 import { evenementsVisibles } from "../fils/visibilite.js";
@@ -14,7 +14,7 @@ import { creerEtat } from "./etat.js";
 import { actionDeTouche } from "./clavier.js";
 import { lireCouleurs } from "./couleurs.js";
 import { lirePreferences, ecrirePreferences } from "./preferences.js";
-import { classesA, valeurA, texteProduction, libellesClasses, ENERGIES_DE_LA_MAP, moyennesRecentes, classesMoyenne } from "../energie/production.js";
+import { classesA, valeurA, texteProduction, libellesClasses, ENERGIES_DE_LA_MAP, MINERAIS_DE_LA_MAP, RESSOURCES, moyennesRecentes, classesMoyenne, classesRangAnnee } from "../energie/production.js";
 
 const PREMIERE_ANNEE = 1945;
 const ANNEE_COURANTE = new Date().getFullYear();
@@ -51,19 +51,24 @@ async function demarrer() {
   const modifierCouches = (partiel) => ({ couches: { ...etat.lire().couches, ...partiel } });
 
   // ---- Production d'énergie par pays (thème énergie) : production.json, téléchargé au premier choix d'une énergie ----
-  let production = null;
-  let chargementProduction = null;
-  const chargerProduction = () => {
-    chargementProduction ??= fetch(`${BASE}donnees/energie/production.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`production.json : erreur ${r.status}`))))
-      .then((donnees) => { production = donnees; })
-      .catch((erreur) => { chargementProduction = null; console.warn("la map : production d'énergie indisponible", erreur); });
-    return chargementProduction;
+  // Deux fichiers : l'énergie (EIA) et les minerais (USGS), chacun téléchargé au premier choix d'une de ses ressources.
+  const FICHIERS_DE_PRODUCTION = { energie: "donnees/energie/production.json", mineraux: "donnees/mineraux/production.json" };
+  const donneesDeProduction = {};
+  const chargements = {};
+  const chargerProduction = (famille) => {
+    chargements[famille] ??= fetch(`${BASE}${FICHIERS_DE_PRODUCTION[famille]}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${FICHIERS_DE_PRODUCTION[famille]} : erreur ${r.status}`))))
+      .then((donnees) => { donneesDeProduction[famille] = donnees; })
+      .catch((erreur) => { chargements[famille] = null; console.warn("la map : production indisponible", erreur); });
+    return chargements[famille];
   };
-  const energieDe = (s) => (ENERGIES_DE_LA_MAP[s.couleurs] ? s.couleurs : null);
+  // La ressource choisie dans « Couleur des pays » (une énergie ou un minerai), ou null.
+  const energieDe = (s) => (RESSOURCES[s.couleurs] ? s.couleurs : null);
+  const estMinerai = (r) => Boolean(MINERAIS_DE_LA_MAP[r]);
+  const productionDe = (r) => (r ? donneesDeProduction[RESSOURCES[r].famille] ?? null : null);
   // Vue fixe : moyenne annuelle des 20 dernières années, calculée une fois par énergie.
   const cacheMoyennes = {};
-  const moyennes = (energie) => (production ? (cacheMoyennes[energie] ??= moyennesRecentes(production, energie)) : null);
+  const moyennes = (r) => (productionDe(r) ? (cacheMoyennes[r] ??= moyennesRecentes(productionDe(r), r)) : null);
   const ordinal = (rang) => (rang === 1 ? "1er" : `${rang}e`);
 
   // ---- Actions ----
@@ -106,14 +111,15 @@ async function demarrer() {
     const montrer = note && (s.couleurs === "camps" || !CAMPS_GEOPOLITIQUES.includes(camp));
     // Couleur « production » : la valeur du pays pour l'année.
     const energie = energieDe(s);
+    const production = productionDe(energie);
     let ligneProduction = "";
     if (energie && production && s.periodeProduction === "moyenne") {
       const m = moyennes(energie);
       const rang = m.classement.find((c) => c.cid === proprietes.cid)?.rang;
-      const texte = `${ENERGIES_DE_LA_MAP[energie].titre}, moyenne par an ${m.debut}-${m.fin} : ${texteProduction(energie, m.valeurs.get(proprietes.cid) ?? null)}`;
+      const texte = `${RESSOURCES[energie].titre}, moyenne par an ${m.debut}-${m.fin} : ${texteProduction(energie, m.valeurs.get(proprietes.cid) ?? null)}`;
       ligneProduction = `<br><span>${echapper(texte + (rang ? ` · ${ordinal(rang)} producteur` : ""))}</span>`;
     } else if (energie && production) {
-      ligneProduction = `<br><span>${echapper(ENERGIES_DE_LA_MAP[energie].titre)} : ${echapper(texteProduction(energie, valeurA(production, energie, proprietes.cid, s.annee)))}</span>`;
+      ligneProduction = `<br><span>${echapper(RESSOURCES[energie].titre)} : ${echapper(texteProduction(energie, valeurA(production, energie, proprietes.cid, s.annee)))}</span>`;
     }
     return `<b>${echapper(nom)}</b><span class="infobulle-annee">${s.annee}</span>${montrer ? `<br><span>${echapper(note)}</span>` : ""}${ligneProduction}`;
   }
@@ -124,7 +130,8 @@ async function demarrer() {
       const detroit = (contenu.detroits ?? []).find((d) => d.id === p.id);
       return detroit ? ficheDetroit(detroit) : null;
     }
-    return ficheGisement(p, p.cid ? nomA(contenu.noms, { cid: String(p.cid), nom_en: p.pays_nom }, s.annee) : p.pays_nom);
+    const nomDuPays = p.cid ? nomA(contenu.noms, { cid: String(p.cid), nom_en: p.pays_nom }, s.annee) : p.pays_nom;
+    return objet.nature === "mine" ? ficheMine(p, nomDuPays) : ficheGisement(p, nomDuPays);
   }
   // L'infobulle : le nom d'un pays (survol ou toucher), ou la fiche d'un objet, avec sa croix pour la fermer.
   function montrerInfobulle(html, point, objet = false) {
@@ -166,21 +173,24 @@ async function demarrer() {
   // ---- Couleur des pays selon la production d'énergie (production.json chargé plus haut, au premier choix) ----
   function afficherAnneeSurCarte(s) {
     const energie = energieDe(s);
+    const production = productionDe(energie);
     if (energie && !production) {
-      chargerProduction().then(() => {
+      chargerProduction(RESSOURCES[energie].famille).then(() => {
         const t = etat.lire();
-        if (!production || energieDe(t) !== energie) return;
+        if (!productionDe(energie) || energieDe(t) !== energie) return;
         afficherAnneeSurCarte(t);
         rendreLegende(t);
         if (t.panneau === "couches") dom.couches.innerHTML = panneauCouches(t);
       });
     }
-    carte.afficherAnnee(s.annee, {
-      camps: contenu.camps, noms: contenu.noms, mode: s.couleurs,
-      classes: energie && production
-        ? (s.periodeProduction === "moyenne" ? classesMoyenne(production, energie) : classesA(production, energie, s.annee))
-        : null,
-    });
+    // Énergie année par année : seuils fixes ; minerais année par année et moyennes : rang du pays.
+    let classes = null;
+    if (energie && production) {
+      if (s.periodeProduction === "moyenne") classes = classesMoyenne(production, energie);
+      else if (estMinerai(energie)) classes = classesRangAnnee(production, energie, s.annee);
+      else classes = classesA(production, energie, s.annee);
+    }
+    carte.afficherAnnee(s.annee, { camps: contenu.camps, noms: contenu.noms, mode: s.couleurs, classes });
   }
   carte.afficherDetroits(contenu.detroits ?? []);
 
@@ -188,14 +198,31 @@ async function demarrer() {
   const ligneLegende = (fond, texte, forme = "") => `<div class="ligne-legende"><i class="${forme}" style="background:${fond}"></i>${texte}</div>`;
   // Légende d'une production : titre (avec l'année sur la carte), unité, cinq classes et « pas de donnée ».
   function legendeProduction(energie, annee = null, periode = "annee") {
-    const e = ENERGIES_DE_LA_MAP[energie];
-    const nom = energie[0].toUpperCase() + energie.slice(1);
-    if (periode === "moyenne") {
-      // Vue fixe : la couleur suit le rang du pays, et la liste nomme les dix premiers.
-      const m = moyennes(energie);
+    const e = RESSOURCES[energie];
+    const minerai = estMinerai(energie);
+    const nom = minerai ? "Minerai" : energie[0].toUpperCase() + energie.slice(1);
+    const source = minerai ? "USGS" : "EIA";
+    const production = productionDe(energie);
+    if (periode === "moyenne" || minerai) {
+      // La couleur suit le rang du pays (moyenne des dernières années, ou année de la frise pour un minerai), et la liste
+      // nomme les dix premiers.
       const teinte = (k) => couleurs[`production${nom}${k}`];
-      const premiers = m ? m.classement.slice(0, 10).map(({ cid, moyenne }) => `<li>${echapper(nomA(contenu.noms, { cid }, ANNEE_COURANTE))} : ${echapper(texteProduction(energie, moyenne))}</li>`).join("") : "";
-      return `<div class="legende-titre">${e.titre} : moyenne par an${m ? `, ${m.debut}-${m.fin}` : ""}</div><div class="legende-unite">${e.detail}, pays d'aujourd'hui · EIA</div>`
+      let titre = e.titre;
+      let classement = [];
+      if (periode === "moyenne") {
+        const m = moyennes(energie);
+        titre += ` : moyenne par an${m ? `, ${m.debut}-${m.fin}` : ""}`;
+        classement = m?.classement ?? [];
+      } else {
+        titre += annee ? ` en ${annee}` : ", année par année";
+        if (production && annee) {
+          classement = Object.keys(production[energie].valeurs)
+            .map((cid) => ({ cid, moyenne: valeurA(production, energie, cid, annee) }))
+            .filter((c) => c.moyenne > 0).sort((a, b) => b.moyenne - a.moyenne);
+        }
+      }
+      const premiers = classement.slice(0, 10).map(({ cid, moyenne }) => `<li>${echapper(nomA(contenu.noms, { cid }, annee ?? ANNEE_COURANTE))} : ${echapper(texteProduction(energie, moyenne))}</li>`).join("");
+      return `<div class="legende-titre">${titre}</div><div class="legende-unite">${e.detail}${periode === "moyenne" ? ", pays d'aujourd'hui" : ""} · ${source}</div>`
         + ligneLegende(teinte(4), "les 5 premiers producteurs") + ligneLegende(teinte(3), "du 6e au 10e") + ligneLegende(teinte(2), "du 11e au 20e")
         + ligneLegende(teinte(1), "les autres producteurs") + ligneLegende(teinte(0), "production nulle") + ligneLegende(couleurs.sansDonnee, "pas de donnée")
         + (premiers ? `<div class="legende-titre">Les 10 premiers</div><ol class="legende-classement">${premiers}</ol>` : "");
@@ -211,6 +238,11 @@ async function demarrer() {
   const legendeGisements = () => `<div class="legende-titre">Gisements</div>`
     + lignePicto("petrole", "pétrole") + lignePicto("gaz", "gaz") + lignePicto("mixte", "pétrole et gaz")
     + `<div class="legende-unite">plus le symbole est grand, plus le gisement produit · GEM</div>`;
+  const symboles = Object.fromEntries(Object.keys(SYMBOLES_MINERAIS).map((m) => [m, urlSymboleMinerai(m, couleurs)]));
+  const legendeMines = () => `<div class="legende-titre">Mines</div>`
+    + [["or", "or"], ["cuivre", "cuivre"], ["fer", "fer"], ["nickel", "nickel"]]
+      .map(([m, texte]) => `<div class="ligne-legende"><img class="picto" src="${symboles[m]}" alt="">${texte}</div>`).join("")
+    + `<div class="legende-unite">taille selon la production moyenne, métal par métal · base ouverte des mines</div>`;
   const legendeDetroits = () => ligneLegende(couleurs.detroit, "détroit stratégique (EIA)", "losange");
   const legendeCamps = () => ligneLegende(couleurs.campOtan, "OTAN") + ligneLegende(couleurs.campAllie, "Allié des États-Unis par traité")
     + ligneLegende(couleurs.campCommuniste, "Monde communiste")
@@ -221,25 +253,31 @@ async function demarrer() {
     const groupe = (nom) => COUCHES_OPTIONNELLES.filter((g) => g.groupe === nom).map(caseCouche).join("");
     const couleur = (valeur, libelle) => `<label class="choix"><input type="radio" name="couleurs" value="${valeur}"${s.couleurs === valeur ? " checked" : ""}>${libelle}</label>`;
     const periode = (valeur, libelle) => `<label class="choix choix-periode"><input type="radio" name="periode" value="${valeur}"${s.periodeProduction === valeur ? " checked" : ""}>${libelle}</label>`;
-    const choixPeriode = periode("moyenne", "Moyenne des 20 dernières années") + periode("annee", "Année par année (suit la frise)");
+    const choixPeriode = (r) => periode("moyenne", estMinerai(r) ? "Moyenne des dernières années connues" : "Moyenne des 20 dernières années") + periode("annee", "Année par année (suit la frise)");
+    const choixRessources = (liste) => Object.keys(liste).map((e) => couleur(e, liste[e].titre) + (s.couleurs === e ? `<div class="legende-camps">${choixPeriode(e)}${legendeProduction(e, null, s.periodeProduction)}</div>` : "")).join("");
     const fils = s.couches.evenements && contenu.fils.length
       ? `<ul class="liste-fils">${contenu.fils.map((f) => `<li><button type="button" data-fil="${echapper(f.id)}"><span class="nom-fil" style="color:${echapper(f.couleur)}">${echapper(f.nom)}</span>${f.statut === "brouillon" ? `<span class="brouillon">brouillon</span>` : ""}<span class="periode">${f.debut} – ${f.fin}</span></button></li>`).join("")}</ul>`
       : "";
     return `<div class="panneau-entete"><h2>Couches</h2><button type="button" class="fermer" data-fermer-panneau aria-label="Fermer">×</button></div>
       <section><h3>Couleur des pays</h3>${couleur("atlas", "Carte politique")}${couleur("camps", "Camps de la guerre froide")}
         ${s.couleurs === "camps" ? `<div class="legende-camps">${legendeCamps()}</div>` : ""}
-        ${Object.keys(ENERGIES_DE_LA_MAP).map((e) => couleur(e, ENERGIES_DE_LA_MAP[e].titre) + (s.couleurs === e ? `<div class="legende-camps">${choixPeriode}${legendeProduction(e, null, s.periodeProduction)}</div>` : "")).join("")}
+        <div class="sous-titre">Énergie (EIA)</div>${choixRessources(ENERGIES_DE_LA_MAP)}
+        <div class="sous-titre">Minerais (USGS)</div>${choixRessources(MINERAIS_DE_LA_MAP)}
+        <div class="sous-titre">Autre</div>
         ${couleur("aucune", "Sans couleur")}</section>
       <section><h3>Fond</h3>${groupe("Fond")}</section>
       <section><h3>Repères</h3>${groupe("Repères")}</section>
       <section><h3>Thèmes</h3>${groupe("Thèmes")}${fils}</section>
       <section><h3>Énergie et matières premières</h3>${groupe("Énergie")}
-        ${s.couches.gisements ? `<div class="legende-camps">${legendeGisements()}</div>` : ""}</section>
+        ${s.couches.gisements ? `<div class="legende-camps">${legendeGisements()}</div>` : ""}
+        ${s.couches.mines ? `<div class="legende-camps">${legendeMines()}</div>` : ""}</section>
       <section class="sources"><h3>Sources</h3><p>Frontières de l'époque : CShapes 2.0 (ETH Zurich), licence CC BY-NC-SA 4.0.
         Relief, fleuves, lacs, montagnes, mers, États et provinces, villes et frontières d'aujourd'hui : Natural Earth, domaine public.
         Noms français des pays : ministère de l'Europe et des Affaires étrangères. Polices des noms : Noto Sans (licence SIL OFL).
         Gisements de pétrole et de gaz : Global Energy Monitor, Global Oil and Gas Extraction Tracker (mars 2026), licence CC BY 4.0.
-        Production d'énergie par pays et détroits stratégiques : EIA (agence d'information sur l'énergie des États-Unis), domaine public.</p></section>`;
+        Production d'énergie par pays et détroits stratégiques : EIA (agence d'information sur l'énergie des États-Unis), domaine public.
+        Mines : Jasansky, Lieber, Giljum et Maus, « An open database on global coal and metal mine production » (Scientific Data, 2023), licence CC BY 4.0.
+        Production de minerais par pays : USGS (service géologique des États-Unis), Mineral Commodity Summaries 2023 à 2026, domaine public.</p></section>`;
   }
 
   // Légende sur la carte : la couleur des pays (camps ou production de l'année) et les symboles des couches d'énergie
@@ -250,6 +288,7 @@ async function demarrer() {
     if (s.couleurs === "camps") blocs.push(`<div class="legende-titre">Camps en ${s.annee}</div>${legendeCamps()}`);
     else if (energie) blocs.push(legendeProduction(energie, s.annee, s.periodeProduction));
     if (s.couches.gisements) blocs.push(legendeGisements());
+    if (s.couches.mines) blocs.push(legendeMines());
     if (s.couches.detroits) blocs.push(legendeDetroits());
     const ouverte = dom.legende.querySelector("details")?.open ?? !surTelephone();
     dom.legende.innerHTML = blocs.length ? `<details${ouverte ? " open" : ""}><summary>Légende</summary>${blocs.join("")}</details>` : "";

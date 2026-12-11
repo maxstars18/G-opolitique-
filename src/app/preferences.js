@@ -18,10 +18,11 @@ export const PREFERENCES_PAR_DEFAUT = Object.freeze({
     evenements: false,
     gisements: false,
     detroits: false,
+    mines: false,
   }),
 });
 
-const VALEURS = { projection: ["globe", "plan"], couleurs: ["atlas", "camps", "aucune", "petrole", "gaz", "charbon"], periodeProduction: ["moyenne", "annee"] };
+const VALEURS = { projection: ["globe", "plan"], couleurs: ["atlas", "camps", "aucune", "petrole", "gaz", "charbon", "lithium", "cobalt", "nickel", "cuivre", "terres-rares", "graphite", "fer", "or"], periodeProduction: ["moyenne", "annee"] };
 
 export function lirePreferences(stockage) {
   let brut = {};

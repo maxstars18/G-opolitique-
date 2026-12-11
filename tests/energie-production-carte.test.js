@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { valeurA, classesA, texteProduction, ENERGIES_DE_LA_MAP, libellesClasses, moyennesRecentes, classesMoyenne, ANNEES_DE_LA_MOYENNE } from "../src/energie/production.js";
+import { valeurA, classesA, texteProduction, ENERGIES_DE_LA_MAP, libellesClasses, moyennesRecentes, classesMoyenne, ANNEES_DE_LA_MOYENNE, MINERAIS_DE_LA_MAP, RESSOURCES, classesRangAnnee } from "../src/energie/production.js";
 
 const nombre = (n, d = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const PRODUCTION = {
@@ -90,5 +90,32 @@ describe("moyennesRecentes et classesMoyenne (vue fixe : moyenne des dernières 
     // rangs : 99 → 1, puis le pays n au rang 27 − n (22 → 5e, 21 → 6e, 17 → 10e, 16 → 11e, 7 → 20e, 6 → 21e).
     expect([c.get("99"), c.get("22"), c.get("21"), c.get("17"), c.get("16"), c.get("7"), c.get("6"), c.get("1"), c.get("0")]).toEqual([4, 4, 3, 3, 2, 2, 1, 1, 0]);
     expect(c.has("50")).toBe(false);
+  });
+});
+
+describe("minerais (USGS) : mêmes vues que l'énergie", () => {
+  it("connaît huit minerais, rangés avec les énergies dans les ressources de la map", () => {
+    expect(Object.keys(MINERAIS_DE_LA_MAP)).toEqual(["lithium", "cobalt", "nickel", "cuivre", "terres-rares", "graphite", "fer", "or"]);
+    expect(MINERAIS_DE_LA_MAP.cobalt).toMatchObject({ titre: "Production de cobalt", famille: "mineraux" });
+    expect(RESSOURCES.petrole.famille).toBe("energie");
+    expect(Object.keys(RESSOURCES)).toHaveLength(11);
+  });
+
+  it("écrit les tonnes en français", () => {
+    expect(texteProduction("lithium", 76540)).toBe(`${nombre(76500)} tonnes par an`);
+    expect(texteProduction("or", 358.4)).toBe("358 tonnes par an");
+    expect(texteProduction("fer", 941400000)).toBe("941 millions de tonnes par an");
+    expect(texteProduction("cuivre", 5376000)).toBe("5,4 millions de tonnes par an");
+    expect(texteProduction("cobalt", null)).toBe("pas de donnée");
+  });
+
+  it("année par année, colore selon le rang de l'année (mêmes classes que la moyenne)", () => {
+    const valeurs = {}; for (let n = 1; n <= 25; n++) valeurs[String(n)] = [n, 26 - n];
+    valeurs["0"] = [0, 0];
+    const P = { cobalt: { debut: 2024, fin: 2025, valeurs } };
+    const c2024 = classesRangAnnee(P, "cobalt", 2024);
+    expect([c2024.get("25"), c2024.get("20"), c2024.get("15"), c2024.get("5"), c2024.get("0")]).toEqual([4, 3, 2, 1, 0]);
+    expect(classesRangAnnee(P, "cobalt", 2025).get("1")).toBe(4);
+    expect([...classesRangAnnee(P, "cobalt", 2010).values()].every((v) => v === null)).toBe(true);
   });
 });

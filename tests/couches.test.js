@@ -60,6 +60,16 @@ describe("styleDeLaMap", () => {
     // Le nom se place à côté du pictogramme, plus loin quand il est grand.
     expect(JSON.stringify(s.layers.find((l) => l.id === "gisements-noms").layout["text-radial-offset"])).toContain("bep_j");
   });
+  it("minerais : les mines, chargées à la demande, en logos (symbole chimique) à la taille de leur production", () => {
+    const groupe = COUCHES_OPTIONNELLES.find((g) => g.id === "mines");
+    expect(groupe).toMatchObject({ groupe: "Énergie", sources: { mines: "donnees/mineraux/mines.geojson" } });
+    const m = s.layers.find((l) => l.id === "mines-1");
+    expect(m.type).toBe("symbol");
+    for (const picto of ["picto-or", "picto-cuivre", "picto-fer", "picto-nickel"]) expect(JSON.stringify(m.layout["icon-image"])).toContain(picto);
+    expect(JSON.stringify(m.layout["icon-size"])).toContain("taille");
+    const ids = s.layers.map((l) => l.id);
+    for (const id of groupe.couches) expect(ids.indexOf(id), id).toBeLessThan(ids.indexOf("pays-noms-1"));
+  });
   it("couches dans l'ordre : fonds, relief, eaux, frontières, noms, puis les événements par-dessus", () => {
     const ids = s.layers.map((l) => l.id);
     expect(ids).toEqual(ORDRE_DES_COUCHES);
@@ -115,5 +125,8 @@ describe("remplissagePays", () => {
     for (const t of teintes("b")) expect(e).toContain(t);
     expect(e).not.toContain("#a00000");
     expect(e).toContain(cc.sansDonnee);
+    const m = { ...cc }; [0, 1, 2, 3, 4].forEach((k) => { m[`productionMinerai${k}`] = `#d${k}${k}${k}${k}${k}`; });
+    const em = JSON.stringify(remplissagePays(m, "cobalt"));
+    for (const k of [0, 1, 2, 3, 4]) expect(em).toContain(`#d${k}${k}${k}${k}${k}`);
   });
 });

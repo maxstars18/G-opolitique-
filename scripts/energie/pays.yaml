@@ -1,4 +1,4 @@
-# Correspondance des pays de Global Energy Monitor (noms anglais) et de l'EIA (codes) avec les cid de la map
+# Correspondance des pays de Global Energy Monitor, de la base ouverte des mines et de l'USGS (noms anglais) et de l'EIA (codes) avec les cid de la map
 # (gwcode de CShapes 2.0, voir CLAUDE.md). Lue par scripts/preparer-energie.mjs, vérifiée par tests/energie-pays.test.js.
 # - gem : nom de « Country/Area » → cid, ou { nom: "…" } pour un territoire sans tracé sur la map.
 # - eia : code « geography » → cid, ou { cid, depuis, jusqua } (années incluses) pour les États qui ont changé : l'URSS
@@ -105,6 +105,37 @@ gem:
   Vietnam: '816'
   Yemen: '678'
   Zimbabwe: '552'
+  # Noms de la base ouverte des mines (Jasansky et al., 2023), quand ils diffèrent de ceux de GEM.
+  Bosnia and Herzegovina: "346"
+  Cote d'Ivoire: "437"
+  DR Congo: "490"
+  Dominican Republic: "42"
+  Finland: "375"
+  Guinea: "438"
+  Honduras: "91"
+  Kyrgyzstan: "703"
+  Laos: "812"
+  Liberia: "450"
+  Mali: "432"
+  New Caledonia: { nom: "Nouvelle-Calédonie" }
+  Portugal: "235"
+  Russian Federation: "365"
+  Sierra Leone: "451"
+  Sweden: "380"
+  Tajikistan: "702"
+  Turkey: "640"
+  United States of America: "2"
+  Zambia: "551"
+  # Noms de l'USGS (Mineral Commodity Summaries), quand ils diffèrent.
+  Burkina Faso: "439"
+  Burma: "775"
+  Burundi: "516"
+  Congo (Kinshasa): "490"
+  Greenland: { nom: "Groenland" }
+  Korea, North: "731"
+  Korea, Republic of: "732"
+  Sri Lanka: "780"
+  Sudan: "625"
 eia:
   AFG: '700'
   AGO: '540'

@@ -62,11 +62,21 @@
   --production-charbon-3: #76726a;
   --production-charbon-4: #42403b;
   --sans-donnee: #fdfcf9;
+  --production-minerai-0: #e9efe9;
+  --production-minerai-1: #c7ddd0;
+  --production-minerai-2: #92c0a8;
+  --production-minerai-3: #52957a;
+  --production-minerai-4: #275f4b;
   --gisement-petrole: #5e3d1f;
   --gisement-gaz: #5b4b8f;
   --gisement-mixte: #3f4a55;
   --etiquette-gisement: #4d3a26;
   --detroit: #8a2c26;
+  /* Minerais : couleur du logo de chaque métal */
+  --minerai-or: #9c7a1c;
+  --minerai-cuivre: #a4552f;
+  --minerai-fer: #6e4a42;
+  --minerai-nickel: #4c7064;
 
   /* Noms sur la carte */
   --etiquette-pays: #2c3036;

@@ -177,3 +177,31 @@ export function ficheDetroit(d) {
     + `<div class="fiche-objet-texte">${d.texte ?? ""}</div>`
     + ligne("fiche-objet-source", `source : ${(d.sources ?? []).map((s) => lien(s.url, s.titre)).join(" ; ")}`);
 }
+
+// ---- Minerais : fiche courte d'une mine (base ouverte des mines, Jasansky et al., 2023) ----
+const METAUX_MINE = { or: "d'or", cuivre: "de cuivre", fer: "de minerai de fer", nickel: "de nickel" };
+const EXPLOITATIONS = { "open pit": "à ciel ouvert", underground: "souterraine" };
+// Des tonnes en français : « 1,1 million de tonnes », « 38 000 tonnes », « 55 tonnes ».
+function tonnes(t) {
+  if (t >= 1e6) {
+    const m = t / 1e6;
+    const d = m >= 100 ? 0 : 1;
+    return `${nombreFr(m, d)} ${Number(m.toFixed(d)) >= 2 ? "millions" : "million"} de tonnes`;
+  }
+  return `${nombreFr(t >= 1000 ? Math.round(t / 100) * 100 : Math.round(t))} tonnes`;
+}
+
+export function ficheMine(p, nomDuPays) {
+  const metal = METAUX_MINE[p.minerai] ?? "";
+  const exploitation = (p.exploitation ?? "").split(/,\s*/).map((e) => EXPLOITATIONS[e.toLowerCase()]).filter(Boolean).join(" et ");
+  const lieu = [nomDuPays, exploitation ? `mine ${exploitation}` : null].filter(Boolean);
+  const production = p.production_t
+    ? `production moyenne (${p.annees}) : ${tonnes(p.production_t)} ${metal} par an`
+    : "production non publiée";
+  return ligne("fiche-objet-titre", `<b>${echapper(p.nom)}</b> <span class="infobulle-annee">mine ${metal}</span>`)
+    + (lieu.length ? ligne("fiche-objet-ligne", echapper(lieu.join(" · "))) : "")
+    + ligne("fiche-objet-ligne", echapper(production))
+    + (p.autres ? ligne("fiche-objet-ligne", `produit aussi : ${echapper(p.autres)}`) : "")
+    + ligne("fiche-objet-source", "source : Jasansky, Lieber, Giljum et Maus, base ouverte des mines (Scientific Data, 2023), d'après les rapports des compagnies · "
+      + lien("https://doi.org/10.5281/zenodo.7369478", "données"));
+}

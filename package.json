@@ -13,7 +13,8 @@
     "frontieres": "node scripts/preparer-frontieres.mjs",
     "geographie": "node scripts/preparer-geographie.mjs",
     "relief": "node scripts/preparer-relief.mjs",
-    "energie": "node scripts/preparer-energie.mjs"
+    "energie": "node scripts/preparer-energie.mjs",
+    "mineraux": "node --no-warnings scripts/preparer-mineraux.mjs"
   },
   "repository": {
     "type": "git",

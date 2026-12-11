@@ -36,6 +36,10 @@ export const COUCHES_OPTIONNELLES = [
     couches: ["gisements-3", "gisements-2", "gisements-1", "gisements-noms"], sources: { gisements: "donnees/energie/gisements.geojson" },
   },
   { id: "detroits", libelle: "Détroits stratégiques", groupe: "Énergie", couches: ["detroits", "detroits-noms"] },
+  {
+    id: "mines", libelle: "Mines d'or, de cuivre, de fer, de nickel", groupe: "Énergie",
+    couches: ["mines-2", "mines-1", "mines-noms"], sources: { mines: "donnees/mineraux/mines.geojson" },
+  },
   { id: "evenements", libelle: "Événements et fils", groupe: "Thèmes", couches: ["evenements", "numeros"] },
 ];
 
@@ -50,7 +54,9 @@ export function remplissagePays(c, mode) {
     ];
   }
   if (mode === "aucune") return c.terre;
-  const energie = { petrole: "Petrole", gaz: "Gaz", charbon: "Charbon" }[mode];
+  // Les minerais partagent une même gamme (vert-de-gris) ; la classe vient du rang du pays.
+  const energie = { petrole: "Petrole", gaz: "Gaz", charbon: "Charbon" }[mode]
+    ?? (["lithium", "cobalt", "nickel", "cuivre", "terres-rares", "graphite", "fer", "or"].includes(mode) ? "Minerai" : null);
   if (energie) {
     // Production d'énergie (thème énergie) : la classe de l'année, posée sur chaque pays par carte.afficherAnnee.
     return ["match", ["coalesce", ["feature-state", "classe"], -1], ...[0, 1, 2, 3, 4].flatMap((k) => [k, c[`production${energie}${k}`]]), c.sansDonnee];
@@ -89,6 +95,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
   // Taille du pictogramme d'un gisement (1 = 32 pixels) et écart de son nom, selon la racine de la production.
   const racineProduction = ["sqrt", ["coalesce", ["get", "bep_j"], 0]];
   const tailleGisement = ["interpolate", ["linear"], racineProduction, 0, 0.32, 300, 0.5, 1800, 1.3];
+  const tailleMine = ["interpolate", ["linear"], ["get", "taille"], 0, 0.34, 1, 1.25];
   const ecartNomGisement = ["interpolate", ["linear"], racineProduction, 0, 0.7, 300, 1, 1800, 2.3];
 
   const villes = (k, minzoom, taille) => noms(`villes-${k}`, "villes", {
@@ -137,6 +144,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       evenements: vide(),
       gisements: { ...vide(), attribution: "Gisements : Global Energy Monitor (GOGET, mars 2026), CC BY 4.0" },
       detroits: { ...vide(), attribution: "Détroits et production d'énergie : EIA (domaine public)" },
+      mines: { ...vide(), attribution: "Mines : Jasansky et al., base ouverte des mines (2023), CC BY 4.0" },
     },
     layers: [
       { id: "fond", type: "background", paint: { "background-color": c.ocean } },
@@ -177,6 +185,19 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
           "symbol-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]],
         },
       })),
+      // Minerais : les mines, un logo par métal (symbole chimique, dessiné dans carte.js) dont la taille suit la
+      // production, rapportée à la plus grosse mine du même métal ; les 40 plus grosses de chaque métal toujours, les
+      // autres de plus près.
+      ...[2, 1].map((rang) => ({
+        id: `mines-${rang}`, type: "symbol", source: "mines", minzoom: rang === 1 ? 0 : 3, filter: ["==", ["get", "rang"], rang],
+        layout: {
+          "icon-image": ["match", ["get", "minerai"], "or", "picto-or", "cuivre", "picto-cuivre", "fer", "picto-fer", "picto-nickel"],
+          "icon-size": selonZoom(1, ["*", 0.8, tailleMine], 7, ["*", 1.4, tailleMine]),
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+          "symbol-sort-key": ["-", 0, ["get", "taille"]],
+        },
+      })),
       {
         id: "detroits", type: "symbol", source: "detroits",
         layout: { "icon-image": "losange-detroit", "icon-size": selonZoom(1, 0.85, 6, 1.15), "icon-allow-overlap": true, "icon-ignore-placement": true },
@@ -198,6 +219,14 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       noms("gisements-noms", "gisements", {
         minzoom: 3.2, filtre: filtreGisements(1, null), police: POLICE.italique, taille: 10, couleur: c.etiquetteGisement,
         layout: { "text-variable-anchor": ["left", "right"], "text-radial-offset": ecartNomGisement, "symbol-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]] },
+      }),
+      noms("mines-noms", "mines", {
+        minzoom: 3.4, filtre: ["==", ["get", "rang"], 1], police: POLICE.italique, taille: 10, couleur: c.etiquetteGisement,
+        layout: {
+          "text-variable-anchor": ["left", "right"],
+          "text-radial-offset": ["interpolate", ["linear"], ["get", "taille"], 0, 0.7, 1, 2.2],
+          "symbol-sort-key": ["-", 0, ["get", "taille"]],
+        },
       }),
       noms("lacs-noms", "lacs", { minzoom: 4.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10, couleur: c.etiquetteFleuve }),
       noms("subdivisions-noms", "subdivisions-noms", {

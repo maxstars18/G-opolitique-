@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ficheAccueil, ficheEvenement, ficheVueEnsemble, ficheBilan, echapper, ficheGisement, ficheDetroit } from "../src/fiche/fiche.js";
+import { ficheAccueil, ficheEvenement, ficheVueEnsemble, ficheBilan, echapper, ficheGisement, ficheDetroit, ficheMine } from "../src/fiche/fiche.js";
 
 const evenement = (id, titre, annee, extra = {}) => ({
   id, titre, date: String(annee), lieu: "Lieu", annee, anneeFin: annee, focus: null, fils: ["guerre-froide"],
@@ -161,5 +161,19 @@ describe("ficheDetroit", () => {
 
   it("dit la note qui vaut pour toutes les années (canal de Panama)", () => {
     expect(ficheDetroit({ ...ormuz, note: "exercices budgétaires du canal" })).toContain("exercices budgétaires du canal");
+  });
+});
+
+describe("ficheMine", () => {
+  const nombre = (n) => n.toLocaleString("fr-FR");
+  it("dit le métal, le pays, l'exploitation, la production moyenne et ses années, les autres produits et la source", () => {
+    const html = ficheMine({ nom: "Escondida", minerai: "cuivre", production_t: 1075989, annees: "2001-2018", autres: "or, argent", exploitation: "Open pit" }, "Chili");
+    for (const morceau of ["Escondida", "mine de cuivre", "Chili", "à ciel ouvert", "2001-2018", "1,1 million de tonnes de cuivre par an", "or, argent", "Jasansky"]) expect(html).toContain(morceau);
+  });
+  it("écrit l'or en tonnes, le fer en tonnes de minerai, et « production non publiée » sans chiffre", () => {
+    expect(ficheMine({ nom: "Goldstrike", minerai: "or", production_t: 55.2, annees: "2000-2016" }, "États-Unis")).toContain("55 tonnes d&#39;or par an");
+    expect(ficheMine({ nom: "Hamersley", minerai: "fer", production_t: 121400000, annees: "2005-2019" }, "Australie")).toContain("121 millions de tonnes de minerai de fer par an");
+    expect(ficheMine({ nom: "Petite", minerai: "nickel", production_t: 38000.4, annees: "2015" }, "Canada")).toContain(`${nombre(38000)} tonnes de nickel par an`);
+    expect(ficheMine({ nom: "X", minerai: "nickel", exploitation: "Underground" }, "Canada")).toMatch(/production non publiée[\s\S]*souterraine|souterraine[\s\S]*production non publiée/);
   });
 });

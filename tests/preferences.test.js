@@ -34,6 +34,7 @@ describe("préférences de la map", () => {
     const lire = (couleurs) => lirePreferences(stockage({ "la-map:preferences": JSON.stringify({ couleurs }) })).couleurs;
     expect(["petrole", "gaz", "charbon"].map(lire)).toEqual(["petrole", "gaz", "charbon"]);
     expect(lire("uranium")).toBe("atlas");
+    expect(["cobalt", "terres-rares", "or"].map(lire)).toEqual(["cobalt", "terres-rares", "or"]);
   });
   it("garde les couches du thème énergie éteintes par défaut, et relit leur réglage", () => {
     expect(PREFERENCES_PAR_DEFAUT.couches).toMatchObject({ gisements: false, detroits: false });

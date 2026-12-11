@@ -7,7 +7,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES, filtreGisements } from "./couches.js";
 import { creerChargeur } from "./chargement.js";
-import { tracerPictogramme, COTE_PICTOGRAMME } from "./pictogrammes.js";
+import { tracerPictogramme, tracerSymboleMinerai, SYMBOLES_MINERAIS, COTE_PICTOGRAMME } from "./pictogrammes.js";
 import { arcGrandCercle } from "./arcs.js";
 import { donneesEtiquette, etiquettesPays } from "./etiquettes.js";
 import { filtreFrontieres, dateCarte, campA } from "../monde/etat.js";
@@ -45,6 +45,10 @@ const IMAGES = {
   ...Object.fromEntries(["petrole", "gaz", "mixte"].map((nature) => [
     `picto-${nature}`, (c) => dessiner(COTE_PICTOGRAMME, (ctx) => tracerPictogramme(ctx, nature, c)),
   ])),
+  // Les mines : le symbole chimique du métal (Au, Cu, Fe, Ni).
+  ...Object.fromEntries(Object.keys(SYMBOLES_MINERAIS).map((minerai) => [
+    `picto-${minerai}`, (c) => dessiner(COTE_PICTOGRAMME, (ctx) => tracerSymboleMinerai(ctx, minerai, c)),
+  ])),
   // Un détroit stratégique : un losange rouge sombre bordé de blanc.
   "losange-detroit": (c) => dessiner(22, (ctx, n) => {
     ctx.fillStyle = c.detroit;
@@ -71,7 +75,8 @@ export const zoomDeDepart = (largeur, projection) => {
 };
 
 // Couches qu'on touche pour ouvrir une fiche (thème énergie), du dessus vers le dessous.
-const COUCHES_A_TOUCHER = ["detroits", "gisements-1", "gisements-2", "gisements-3"];
+const COUCHES_A_TOUCHER = ["detroits", "mines-1", "mines-2", "gisements-1", "gisements-2", "gisements-3"];
+const NATURE_DE_LA_COUCHE = (id) => (id === "detroits" ? "detroit" : id.startsWith("mines") ? "mine" : "gisement");
 // Marge autour du doigt ou du pointeur, en pixels : un petit point se touche mal sur un téléphone.
 const MARGE_DU_TOUCHER = 8;
 
@@ -129,7 +134,7 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
     const couches = COUCHES_A_TOUCHER.filter((id) => carte.getLayer(id));
     const objet = carte.queryRenderedFeatures([[x - MARGE_DU_TOUCHER, y - MARGE_DU_TOUCHER], [x + MARGE_DU_TOUCHER, y + MARGE_DU_TOUCHER]], { layers: couches })[0];
     if (objet && surClicObjet) {
-      return surClicObjet({ nature: objet.layer.id === "detroits" ? "detroit" : "gisement", proprietes: objet.properties, point: e.point });
+      return surClicObjet({ nature: NATURE_DE_LA_COUCHE(objet.layer.id), proprietes: objet.properties, point: e.point });
     }
     const lePays = carte.queryRenderedFeatures(e.point, { layers: ["pays-remplissage"] })[0];
     surClicPays?.(lePays?.properties ?? null, e.point);

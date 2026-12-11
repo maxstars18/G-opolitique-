@@ -3,10 +3,25 @@
 import { classe } from "./classes.js";
 
 export const ENERGIES_DE_LA_MAP = {
-  petrole: { titre: "Production de pétrole", detail: "brut et condensats", unite: "barils par jour" },
-  gaz: { titre: "Production de gaz", detail: "gaz naturel sec", unite: "m³ par an" },
-  charbon: { titre: "Production de charbon", detail: "houille et lignite", unite: "tonnes par an" },
+  petrole: { titre: "Production de pétrole", detail: "brut et condensats", unite: "barils par jour", famille: "energie" },
+  gaz: { titre: "Production de gaz", detail: "gaz naturel sec", unite: "m³ par an", famille: "energie" },
+  charbon: { titre: "Production de charbon", detail: "houille et lignite", unite: "tonnes par an", famille: "energie" },
 };
+
+// Les minerais (USGS, production minière par pays ; public/donnees/mineraux/production.json, en tonnes par an).
+const minerai = (titre, detail) => ({ titre, detail, unite: "tonnes par an", famille: "mineraux" });
+export const MINERAIS_DE_LA_MAP = {
+  lithium: minerai("Production de lithium", "contenu en lithium"),
+  cobalt: minerai("Production de cobalt", "contenu en cobalt"),
+  nickel: minerai("Production de nickel", "contenu en nickel"),
+  cuivre: minerai("Production de cuivre", "contenu en cuivre"),
+  "terres-rares": minerai("Production de terres rares", "en oxydes de terres rares"),
+  graphite: minerai("Production de graphite", "graphite naturel"),
+  fer: minerai("Production de minerai de fer", "minerai utilisable"),
+  or: minerai("Production d'or", "contenu en or"),
+};
+// Toutes les ressources qu'on peut choisir dans « Couleur des pays ».
+export const RESSOURCES = { ...ENERGIES_DE_LA_MAP, ...MINERAIS_DE_LA_MAP };
 
 // La valeur d'un pays pour une année, ou null (année hors des données, pays absent, pas de donnée).
 export function valeurA(production, energie, cid, annee) {
@@ -34,6 +49,10 @@ const grand = (n, decimales, singulier, pluriel) => `${fr(n, decimales)} ${Numbe
 export function texteProduction(energie, valeur) {
   if (valeur === null || valeur === undefined) return "pas de donnée";
   if (valeur === 0) return "aucune production";
+  if (MINERAIS_DE_LA_MAP[energie]) {
+    if (valeur >= 1e6) return `${grand(valeur / 1e6, valeur >= 1e8 ? 0 : 1, "million", "millions")} de tonnes par an`;
+    return `${fr(valeur >= 1000 ? Math.round(valeur / 100) * 100 : Math.round(valeur))} tonnes par an`;
+  }
   if (energie === "petrole") {
     if (valeur >= 1000) return `${grand(valeur / 1000, 1, "million", "millions")} de barils par jour`;
     if (valeur >= 1) return `${fr(Math.round(valeur) * 1000)} barils par jour`;
@@ -89,12 +108,27 @@ export function moyennesRecentes(production, energie) {
   return { debut, fin, valeurs, classement };
 }
 
-// cid → classe de couleur selon le rang dans la moyenne (voir RANGS_DES_CLASSES).
+// cid → classe de couleur selon le rang (voir RANGS_DES_CLASSES), à partir de valeurs (Map cid → valeur ou null).
+function classesSelonRang(valeurs) {
+  const classes = new Map();
+  const classement = [...valeurs].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  for (const [cid, v] of valeurs) classes.set(cid, v === 0 ? 0 : null);
+  classement.forEach(([cid], i) => {
+    const rang = i + 1;
+    classes.set(cid, rang <= RANGS_DES_CLASSES[0] ? 4 : rang <= RANGS_DES_CLASSES[1] ? 3 : rang <= RANGS_DES_CLASSES[2] ? 2 : 1);
+  });
+  return classes;
+}
+
+// cid → classe de couleur selon le rang dans la moyenne ; un pays sans donnée dans la fenêtre est absent.
 export function classesMoyenne(production, energie) {
   const m = moyennesRecentes(production, energie);
-  const classes = new Map();
-  if (!m) return classes;
-  for (const [cid, moyenne] of m.valeurs) if (moyenne === 0) classes.set(cid, 0);
-  for (const { cid, rang } of m.classement) classes.set(cid, rang <= RANGS_DES_CLASSES[0] ? 4 : rang <= RANGS_DES_CLASSES[1] ? 3 : rang <= RANGS_DES_CLASSES[2] ? 2 : 1);
-  return classes;
+  return m ? classesSelonRang(m.valeurs) : new Map();
+}
+
+// cid → classe de couleur selon le rang de l'année (minerais : pas de seuils fixes qui vaillent pour tous).
+export function classesRangAnnee(production, energie, annee) {
+  const e = production?.[energie];
+  if (!e) return new Map();
+  return classesSelonRang(new Map(Object.keys(e.valeurs).map((cid) => [cid, valeurA(production, energie, cid, annee)])));
 }
