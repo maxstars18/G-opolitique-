@@ -78,6 +78,14 @@ Les données d'une couche optionnelle ne sont demandées au site que la premièr
 
 Production de plus de 90 minerais par pays en 2025 (USGS, Mineral Commodity Summaries 2026, domaine public) et principales mines de minerais critiques (USGS, inventaire de 2017, domaine public). Conçue à part, après la première étape.
 
+## Ce qui a été fait (2026-12-11)
+
+Plan : `docs/superpowers/plans/2026-12-11-theme-energie.md` ; registre des décisions : `.superpowers/sdd/2026-12-11-theme-energie/progress.md` (hors git).
+
+- Gisements (7 250 points), production par pays (pétrole depuis 1973, gaz et charbon depuis 1980), huit détroits stratégiques, couleur des pays selon la production, fiches au toucher, légende sur la carte, chargement des couches à la demande (aussi pour les couches existantes).
+- Choix de Claude en construisant : seuils de couleur fixes et ronds (pétrole 10 000 / 100 000 / 1 million / 5 millions de barils par jour ; gaz 1 / 10 / 50 / 200 milliards de m³ ; charbon 1 / 10 / 100 / 500 millions de tonnes) plutôt que des quantiles, pour faire ressortir les géants et comparer les années ; un pays qui ne produit rien est en « production nulle », pas en « pas de donnée » ; teintes brunes (pétrole), violettes (gaz, pour ne pas confondre avec la mer) et grises (charbon) ; petits gisements dessinés par-dessus les gros ; contours des gisements pas encore dessinés.
+- Pas encore fait : oléoducs, gazoducs et terminaux (fichiers de GEM à fournir par l'auteur), minerais (deuxième étape).
+
 ## Laissé au constructeur
 
 Couleurs exactes (dans `src/styles/jetons.css`, sobres, lisibles sur le relief), seuils des classes, zooms d'apparition, règle de nettoyage des noms, format des fichiers préparés, découpage du code.

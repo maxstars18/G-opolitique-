@@ -17,4 +17,8 @@ Modifications apportées par `scripts/preparer-frontieres.mjs` :
 
 `../glyphs/` : polices Noto Sans (Regular, Medium, Italic), licence SIL Open Font License, au format de MapLibre, reprises de github.com/protomaps/basemaps-assets.
 
-`contenu.json` est produit par `npm run contenu` à partir du dossier `contenu/` ; il n'est pas versionné.
+`energie/` (thème « Énergie et matières premières », préparé par `npm run energie`, `scripts/preparer-energie.mjs`) :
+- `gisements.geojson` : gisements de pétrole et de gaz de **Global Energy Monitor**, « Global Oil and Gas Extraction Tracker », version de mars 2026, licence CC BY 4.0. Un point par gisement localisé (et par projet qui a sa propre production, comme Ghawar) : nom nettoyé, pays (`cid`), nature, statut, années de découverte et de mise en production, `apparition` (première année où le point s'affiche), production de la dernière année connue (`petrole_kbj` en milliers de barils par jour, `gaz_gm3` en milliards de m³ par an, `bep_j` en barils d'équivalent pétrole par jour, 1 000 m³ de gaz ≈ 6,29 barils), `rang` (1 : les 100 plus gros, 2 : les 1 000 suivants, 3 : les autres).
+- `production.json` : production de pétrole (brut et condensats, depuis 1973), de gaz sec et de charbon (depuis 1980) par pays de la map et par année, de l'**EIA** (U.S. Energy Information Administration, International Energy Statistics), domaine public ; l'URSS jusqu'en 1991 puis la Russie sur le même `cid`. Seuils fixes des cinq classes de couleur.
+
+`contenu.json` est produit par `npm run contenu` à partir du dossier `contenu/` ; il n'est pas versionné. Il contient aussi les détroits stratégiques de `contenu/energie/detroits.yaml` (EIA, « World Oil Transit Chokepoints », mise à jour du 3 mars 2026).

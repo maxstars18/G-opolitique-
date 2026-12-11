@@ -4,6 +4,7 @@ Le globe et le planisphère de l'auteur, avec une frise pour se déplacer dans l
 
 - Conception de la map (source de vérité pour le fond de carte et l'interface) : [`docs/superpowers/specs/2026-12-11-la-map-design.md`](docs/superpowers/specs/2026-12-11-la-map-design.md)
 - Conception d'origine (source de vérité pour le thème géopolitique, les fiches et les fils) : [`docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md`](docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md)
+- Thème « Énergie et matières premières » (gisements, production par pays, détroits ; ajouté le 2026-12-11) : [`docs/superpowers/specs/2026-12-11-theme-energie-design.md`](docs/superpowers/specs/2026-12-11-theme-energie-design.md)
 - Plan du premier jalon : [`docs/superpowers/plans/2026-12-10-jalon-1-globe-frise.md`](docs/superpowers/plans/2026-12-10-jalon-1-globe-frise.md)
 - Maquettes jetables (disposition et interactions, pas l'apparence) : [`docs/maquettes/`](docs/maquettes/)
 
@@ -52,6 +53,7 @@ L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatiqu
 - `npm run frontieres` : regénère `public/donnees/frontieres.geojson` depuis `donnees-brutes/CShapes-2.0.geojson` (téléchargé depuis icr.ethz.ch/data/cshapes, hors git). À ne relancer que si la préparation change.
 - `npm run geographie` : regénère les couches de `public/donnees/geo/` (terres, frontières d'aujourd'hui, lacs, fleuves, montagnes et déserts, sommets, mers, États et provinces, villes, index de recherche `lieux.json`) depuis Natural Earth (domaine public), dans `donnees-brutes/naturalearth/<jeu>/` (hors git).
 - `npm run relief` : regénère les tuiles du relief ombré, `public/relief/{z}/{x}/{y}.webp` (zooms 0 à 6, environ 85 Mo), depuis Natural Earth « Shaded Relief » 1:10m (`donnees-brutes/naturalearth/SR_HR/SR_HR.tif`, hors git). Trois minutes environ. À ne relancer que si la préparation change : chaque version des tuiles alourdit l'historique du dépôt.
+- `npm run energie` : regénère `public/donnees/energie/` (thème « Énergie et matières premières ») : `gisements.geojson` depuis `donnees-brutes/gem/Global-Oil-and-Gas-Extraction-Tracker-March-2026.xlsx` (Global Energy Monitor, CC BY 4.0 ; l'auteur le télécharge lui-même, le site demande un formulaire) et `production.json` depuis `donnees-brutes/eia/INTL.zip` (EIA, domaine public, api.eia.gov/bulk/INTL.zip). Les pays des deux sources sont rattachés aux `cid` par `scripts/energie/pays.yaml` ; un pays inconnu arrête le script. Les détroits stratégiques sont du contenu : `contenu/energie/detroits.yaml`, lu par `npm run contenu`.
 - `npm run dev` : compile le contenu puis lance le serveur de développement Vite.
 - `npm run build` : compile le contenu puis construit le site dans `dist/`.
 - `node scripts/construire-contenu.mjs tests/fixtures/contenu-demo public/donnees/contenu.json` : remplace le contenu par un petit jeu de démonstration (deux fils, textes non vérifiés) pour essayer l'appli ; `npm run contenu` remet le vrai.
@@ -66,5 +68,8 @@ L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatiqu
 - `camps.yaml` dit ce que veut dire chaque camp dans son en-tête. En bref : « colonie » couvre toute dépendance (colonie, protectorat, mandat, tutelle, territoire d'outre-mer non intégré, territoire non autonome selon l'ONU) ; les départements d'outre-mer prennent le camp de la France ; « independance » ajoute l'année de l'indépendance à la note.
 
 ## Pour plus tard
+
+- **Oléoducs, gazoducs et terminaux de gaz liquéfié** (thème énergie, tâche 9 du plan `docs/superpowers/plans/2026-12-11-theme-energie.md`) : il faut les fichiers de Global Energy Monitor « Oil infrastructure » (GOIT) et « Gas infrastructure » (GGIT), que l'auteur télécharge sur globalenergymonitor.org/download-data et dépose dans `donnees-brutes/gem/`.
+- **Minerais** (deuxième étape du thème énergie, voir sa conception) : production par pays (USGS, Mineral Commodity Summaries 2026) et mines de minerais critiques (USGS, 2017), domaine public.
 
 - **La zone des quatre secteurs de Berlin (1945-1990)** n'existe pas encore : aucun tracé prêt à l'emploi, de source et de licence connues, n'a été trouvé (recherche du 2026-12-10). Piste : assembler les secteurs à partir des quartiers (« Ortsteile ») du Geoportal de Berlin (ALKIS, Datenlizenz Deutschland – Zero – 2.0), regroupés selon les arrondissements d'avant 2001 (américain : Kreuzberg, Neukölln, Schöneberg, Steglitz, Tempelhof, Zehlendorf ; britannique : Charlottenburg, Spandau, Tiergarten, Wilmersdorf ; français : Reinickendorf, Wedding ; soviétique : le reste). À vérifier avant : Staaken-Ouest, rattaché à la RDA de 1951 à 1990, et les échanges de territoires entre Berlin-Ouest et la RDA (1971-1988). Télécharger ces données demande l'accord de l'auteur. Une fois la zone faite (`contenu/zones/berlin-secteurs.geojson`), la relier aux fiches `blocus-de-berlin`, `mur-de-berlin` et `chute-du-mur` par le champ `zone`.
