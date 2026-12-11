@@ -30,6 +30,10 @@ describe("lignesMondiales", () => {
     const texte = NICKEL_2024.replace("Indonesia", "United\u00a0 States");
     expect(lignesMondiales(texte)[0].pays).toBe("United States");
   });
+
+  it("enlève l'appel de note collé au nom d'un pays (« New Caledonia11 »)", () => {
+    expect(lignesMondiales(NICKEL_2024.replace("Indonesia", "New Caledonia11"))[0].pays).toBe("New Caledonia");
+  });
 });
 
 const MONDE_2025 = `\uFEFFSOURCE,COMMODITY,COUNTRY,TYPE,UNIT_MEAS,PROD_2023,PROD_EST_ 2024,PROD_NOTES,CAP_2023,CAP_EST_ 2024,CAP_NOTES,RESERVES_2024,RESERVE_NOTES

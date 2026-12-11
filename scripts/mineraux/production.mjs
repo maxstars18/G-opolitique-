@@ -17,6 +17,8 @@ export const MINERAIS_USGS = {
   or: { code: "gold", matiere: /^gold/i, type: /mine production/i },
 };
 const UNITES = { t: 1, kt: 1000, mt: 1e6, "metric tons": 1, "thousand metric tons": 1000, "million metric tons": 1e6 };
+// Espaces normalisées (espaces insécables de certains fichiers) et appel de note enlevé (« New Caledonia11 »).
+const nomDePays = (nom) => nom.replace(/\s+/g, " ").trim().replace(/(?<=[a-z)])\d+$/i, "");
 const PAS_UN_PAYS = /world total|other countries|^total/i;
 
 // Un tableau de production mondiale → [{ pays, type, valeurs: { année: tonnes ou null } }] ; « W » (chiffre gardé
@@ -36,7 +38,7 @@ export function lignesMondiales(texte, matiere = null) {
     .map((l) => {
       const unite = tout ? UNITES[(l.UNIT_MEAS ?? "").trim().toLowerCase()] : null;
       return {
-        pays: (tout ? l.COUNTRY : l.Country).replace(/\s+/g, " ").trim(),
+        pays: nomDePays(tout ? l.COUNTRY : l.Country),
         type: tout ? l.TYPE : l.Type,
         valeurs: Object.fromEntries(colonnes.map(({ nom, m }) => {
           const brut = (l[nom] ?? "").replace(/,/g, "").trim();
@@ -55,7 +57,7 @@ function lignesEnLongueur(lignes, matiere) {
   for (const l of lignes) {
     if (matiere && !matiere.test((l.Commodity ?? "").trim())) continue;
     if (!/^world/i.test(l.Section ?? "") || l.Statistics !== "Production" || /rounded/i.test(l.Statistics_detail)) continue;
-    const pays = l.Country.replace(/\s+/g, " ").trim();
+    const pays = nomDePays(l.Country);
     const cle = `${pays}|${l.Statistics_detail}`;
     const g = groupes.get(cle) ?? { pays, type: l.Statistics_detail, valeurs: {} };
     const brut = (l.Value ?? "").replace(/,/g, "").trim();
