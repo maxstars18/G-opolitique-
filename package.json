@@ -12,7 +12,8 @@
     "build": "npm run contenu && vite build",
     "frontieres": "node scripts/preparer-frontieres.mjs",
     "geographie": "node scripts/preparer-geographie.mjs",
-    "relief": "node scripts/preparer-relief.mjs"
+    "relief": "node scripts/preparer-relief.mjs",
+    "energie": "node scripts/preparer-energie.mjs"
   },
   "repository": {
     "type": "git",
