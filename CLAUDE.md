@@ -36,7 +36,7 @@ Professionnelle, pas ludique : un outil « à la limite entre éducatif et profe
 
 ## Téléphone d'abord
 
-L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatique. Tout doit marcher au doigt sur un petit écran (panneaux qui remontent du bas, fiche d'un pays au toucher) comme à la souris. La map s'installe sur l'écran d'accueil comme une appli (`public/manifest.webmanifest`, icônes dans `public/icones/`). Expliquer toute manipulation en français simple, pas à pas.
+L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatique. Tout doit marcher au doigt sur un petit écran (panneaux qui remontent du bas, fiche d'un pays au toucher) comme à la souris. La map s'installe sur l'écran d'accueil comme une appli (`public/manifest.webmanifest`, icônes dans `public/icones/`). Expliquer toute manipulation en français simple, pas à pas. Il apprend surtout par les cartes et les schémas : montrer avant d'expliquer.
 
 ## Mettre la map en ligne
 
@@ -47,6 +47,9 @@ L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatiqu
 - Le site n'utilise que des adresses relatives (`base: "./"` dans `vite.config.js`) : il marche à la racine d'un domaine comme dans un sous-dossier, et ne dépend d'aucun service extérieur.
 
 ## Commandes
+
+Les fichiers bruts (`donnees-brutes/`, gros et parfois sous licence) restent sur l'ordinateur de l'auteur, hors git : une session dans le cloud ne les a pas. Elle travaille sur les données déjà préparées et versionnées (`public/donnees/`, `public/relief/`) et ne relance une préparation qu'après avoir retéléchargé la source indiquée ci-dessous, avec l'accord de l'auteur (les fichiers de Global Energy Monitor demandent un formulaire qu'il remplit lui-même).
+
 
 - `npm test` : tous les tests (Vitest).
 - `npm run contenu` : lit `contenu/`, le vérifie et écrit `public/donnees/contenu.json` ; refuse d'écrire et sort avec le code 1 s'il y a une erreur. Les avertissements (fil brouillon incomplet, fiche trop courte, pays inconnu) s'affichent sans bloquer.
