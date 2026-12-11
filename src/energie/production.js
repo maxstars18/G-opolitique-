@@ -3,9 +3,9 @@
 import { classe } from "./classes.js";
 
 export const ENERGIES_DE_LA_MAP = {
-  petrole: { titre: "Production de pétrole", detail: "brut et condensats" },
-  gaz: { titre: "Production de gaz", detail: "gaz naturel sec" },
-  charbon: { titre: "Production de charbon", detail: "houille et lignite" },
+  petrole: { titre: "Production de pétrole", detail: "brut et condensats", unite: "barils par jour" },
+  gaz: { titre: "Production de gaz", detail: "gaz naturel sec", unite: "m³ par an" },
+  charbon: { titre: "Production de charbon", detail: "houille et lignite", unite: "tonnes par an" },
 };
 
 // La valeur d'un pays pour une année, ou null (année hors des données, pays absent, pas de donnée).
@@ -47,4 +47,22 @@ export function texteProduction(energie, valeur) {
   if (valeur >= 1000) return `${grand(valeur / 1000, valeur >= 100000 ? 0 : 1, "million", "millions")} de tonnes par an`;
   if (valeur >= 1) return `${fr(Math.round(valeur) * 1000)} tonnes par an`;
   return `moins de ${fr(1000)} tonnes par an`;
+}
+
+// Un seuil en mots : le nombre et, au-delà du million (ou du milliard de m³ pour le gaz), le mot qui le porte.
+function enMots(energie, v) {
+  if (energie === "gaz") return v >= 1 ? { n: fr(v), grand: v >= 2 ? "milliards" : "milliard" } : { n: fr(v * 1000), grand: "millions" };
+  const unites = v * 1000; // barils par jour, ou tonnes par an
+  if (unites >= 1e6) return { n: fr(unites / 1e6), grand: unites >= 2e6 ? "millions" : "million" };
+  return { n: fr(unites), grand: "" };
+}
+
+// Les cinq classes de la légende, en mots (l'unité est dite à part : ENERGIES_DE_LA_MAP[energie].unite).
+export function libellesClasses(energie, seuils) {
+  const mots = seuils.map((v) => enMots(energie, v));
+  const ecrire = (m) => (m.grand ? `${m.n} ${m.grand}` : m.n);
+  const moins = (m) => (m.n === "1" && m.grand ? `moins d'un ${m.grand}` : `moins de ${ecrire(m)}`);
+  const memeMot = (a, b) => a.grand && b.grand && a.grand.replace(/s$/, "") === b.grand.replace(/s$/, "");
+  const entre = (a, b) => (memeMot(a, b) ? `${a.n} à ${ecrire(b)}` : `${ecrire(a)} à ${ecrire(b)}`);
+  return [moins(mots[0]), entre(mots[0], mots[1]), entre(mots[1], mots[2]), entre(mots[2], mots[3]), `plus de ${ecrire(mots[3])}`];
 }

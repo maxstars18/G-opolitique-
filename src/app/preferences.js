@@ -15,6 +15,8 @@ export const PREFERENCES_PAR_DEFAUT = Object.freeze({
     subdivisions: true,
     frontieresActuelles: false,
     evenements: false,
+    gisements: false,
+    detroits: false,
   }),
 });
 

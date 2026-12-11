@@ -31,6 +31,11 @@ export const COUCHES_OPTIONNELLES = [
     id: "frontieresActuelles", libelle: "Frontières d'aujourd'hui", groupe: "Repères", couches: ["frontieres-actuelles"],
     sources: { actuelles: fichierGeo("frontieres-actuelles") },
   },
+  {
+    id: "gisements", libelle: "Gisements de pétrole et de gaz", groupe: "Énergie",
+    couches: ["gisements-3", "gisements-2", "gisements-1", "gisements-noms"], sources: { gisements: "donnees/energie/gisements.geojson" },
+  },
+  { id: "detroits", libelle: "Détroits stratégiques", groupe: "Énergie", couches: ["detroits", "detroits-noms"] },
   { id: "evenements", libelle: "Événements et fils", groupe: "Thèmes", couches: ["evenements", "numeros"] },
 ];
 
@@ -52,6 +57,11 @@ export function remplissagePays(c, mode) {
   }
   return ["match", ["get", "teinte"], 0, c.pays0, 1, c.pays1, 2, c.pays2, 3, c.pays3, 4, c.pays4, 5, c.pays5, c.terre];
 }
+
+// Les gisements d'un rang (1 : les 100 plus gros, 2 : les 1 000 suivants, 3 : les autres) déjà découverts à l'année
+// donnée (aucun tant que l'année n'est pas choisie).
+export const filtreGisements = (rang, annee) => ["all", ["==", ["get", "rang"], rang], ["<=", ["get", "apparition"], annee ?? -1]];
+const ZOOM_DES_GISEMENTS = { 1: 0, 2: 2.6, 3: 4.2 };
 
 export function styleDeLaMap(c, { base, projection = "globe" }) {
   const geo = (fichier) => ({ type: "geojson", data: `${base}${fichierGeo(fichier)}`, attribution: NATURAL_EARTH });
@@ -76,6 +86,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
     paint: { "text-color": couleur, ...halo, ...paint },
   });
   const classe = (k) => ["==", ["get", "classe"], k];
+  const rayonGisement = ["interpolate", ["linear"], ["sqrt", ["coalesce", ["get", "bep_j"], 0]], 0, 2, 300, 3.8, 1800, 10];
 
   const villes = (k, minzoom, taille) => noms(`villes-${k}`, "villes", {
     minzoom, filtre: classe(k), police: k === 1 ? POLICE.moyenne : POLICE.normale, taille, couleur: c.etiquetteVille,
@@ -121,6 +132,8 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       arcs: vide(),
       trace: vide(),
       evenements: vide(),
+      gisements: { ...vide(), attribution: "Gisements : Global Energy Monitor (GOGET, mars 2026), CC BY 4.0" },
+      detroits: { ...vide(), attribution: "Détroits et production d'énergie : EIA (domaine public)" },
     },
     layers: [
       { id: "fond", type: "background", paint: { "background-color": c.ocean } },
@@ -147,6 +160,25 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": c.encre, "line-width": 1.3, "line-opacity": 0.8 } },
       { id: "trace-fil", type: "line", source: "trace", paint: { "line-color": ["get", "couleur"], "line-width": 1.2, "line-opacity": 0.7, "line-dasharray": [1, 2] } },
 
+      // Thème énergie : les gisements, du rang 3 (dessous, de près seulement) au rang 1 (dessus, toujours) ; le rayon
+      // suit la racine de la production (équivalent pétrole), un petit point quand elle n'est pas publiée.
+      ...[3, 2, 1].map((rang) => ({
+        id: `gisements-${rang}`, type: "circle", source: "gisements", minzoom: ZOOM_DES_GISEMENTS[rang], filter: filtreGisements(rang, null),
+        // Les petits par-dessus les gros : quand deux cercles se chevauchent, on peut toucher les deux.
+        layout: { "circle-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]] },
+        paint: {
+          "circle-color": ["match", ["get", "carburant"], "petrole", c.gisementPetrole, "gaz", c.gisementGaz, c.gisementMixte],
+          "circle-radius": selonZoom(1, ["*", 0.8, rayonGisement], 7, ["*", 1.6, rayonGisement]),
+          "circle-opacity": 0.85,
+          "circle-stroke-color": c.halo,
+          "circle-stroke-width": 0.6,
+        },
+      })),
+      {
+        id: "detroits", type: "symbol", source: "detroits",
+        layout: { "icon-image": "losange-detroit", "icon-size": selonZoom(1, 0.85, 6, 1.15), "icon-allow-overlap": true, "icon-ignore-placement": true },
+      },
+
       mers(3, 4, 10.5, false, 0.05),
       mers(2, 2.2, selonZoom(2, 10.5, 6, 13), false, 0.08),
       mers(1, 0, selonZoom(0, 11, 4, 15), true, 0.35),
@@ -160,6 +192,10 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
           "symbol-sort-key": ["-", 0, ["get", "alt"]],
         },
       }),
+      noms("gisements-noms", "gisements", {
+        minzoom: 3.2, filtre: filtreGisements(1, null), police: POLICE.italique, taille: 10, couleur: c.etiquetteGisement,
+        layout: { "text-anchor": "left", "text-offset": [0.8, 0], "symbol-sort-key": ["-", 0, ["coalesce", ["get", "bep_j"], 0]] },
+      }),
       noms("lacs-noms", "lacs", { minzoom: 4.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10, couleur: c.etiquetteFleuve }),
       noms("subdivisions-noms", "subdivisions-noms", {
         minzoom: 3.4, police: POLICE.normale, taille: selonZoom(3.4, 9, 7, 11.5), couleur: c.etiquetteSubdivision, majuscules: true, espacement: 0.08,
@@ -171,6 +207,10 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       noms("fleuves-noms", "fleuves", {
         minzoom: 3.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10.5, couleur: c.etiquetteFleuve, espacement: 0.05,
         layout: { "symbol-placement": "line", "symbol-spacing": 300, "text-max-angle": 60 },
+      }),
+      noms("detroits-noms", "detroits", {
+        minzoom: 1.4, police: POLICE.moyenne, taille: selonZoom(1.4, 9.5, 6, 11.5), couleur: c.detroit,
+        layout: { "text-anchor": "top", "text-offset": [0, 0.9], "text-max-width": 9 },
       }),
       villes(1, 1.8, selonZoom(1.8, 10.5, 7, 13)),
       pays(4, 4.2, selonZoom(4.2, 9, 7, 11.5)),

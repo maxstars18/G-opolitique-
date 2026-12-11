@@ -1,6 +1,7 @@
 // HTML des fiches. Les sections viennent du contenu compilé (Markdown déjà converti) et s'insèrent telles quelles ;
 // tout texte simple (titres, dates, lieux, noms) passe par echapper.
 // Attributs lus par le câblage : data-aller, data-fil, data-pas, data-vue, data-fermer.
+import { texteProduction } from "../energie/production.js";
 
 const ENTITES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
@@ -130,4 +131,49 @@ ${fermer}
 ${test}
 <nav class="fiche-navigation">${bouton('data-pas="-1"', "Étape précédente", "Dernière étape")}${bouton('data-vue="ensemble"', "Revoir", "La vue d'ensemble")}</nav>
 </article>`;
+}
+
+// ---- Thème énergie : fiches courtes, au toucher, d'un gisement (Global Energy Monitor) et d'un détroit (EIA) ----
+// Chaque ligne est un <div> en minuscule : app.css met la majuscule (::first-letter).
+
+const NATURES_GISEMENT = { petrole: "gisement de pétrole", gaz: "gisement de gaz", mixte: "gisement de pétrole et de gaz" };
+const STATUTS_GISEMENT = {
+  operating: "en production", discovered: "découvert, pas encore exploité", "in-development": "en développement",
+  mothballed: "à l'arrêt", decommissioning: "en démantèlement", abandoned: "abandonné", cancelled: "projet annulé",
+  "shut in": "fermé", exploration: "en exploration", "underground gas storage": "stockage souterrain de gaz",
+};
+const nombreFr = (n, decimales = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+const ligne = (classe, html) => `<div class="${classe}">${html}</div>`;
+const lien = (url, texte) => `<a href="${echapper(url)}" target="_blank" rel="noopener">${echapper(texte)}</a>`;
+
+export function ficheGisement(p, nomDuPays) {
+  const nature = p.projet ? "ensemble de gisements" : NATURES_GISEMENT[p.carburant] ?? "gisement";
+  const lieu = [nomDuPays, p.mer === true ? "en mer" : p.mer === false ? "à terre" : null].filter(Boolean);
+  const dates = [p.decouverte ? `découvert en ${p.decouverte}` : null, p.debut ? `en production depuis ${p.debut}` : null].filter(Boolean);
+  const etat = [p.statut ? `statut : ${STATUTS_GISEMENT[p.statut] ?? p.statut}` : null, p.exploitant ? `exploitant : ${p.exploitant}` : null].filter(Boolean);
+  const volumes = [];
+  if (p.petrole_kbj) volumes.push(`pétrole ${texteProduction("petrole", p.petrole_kbj)}`);
+  if (p.gaz_gm3) volumes.push(`gaz ${texteProduction("gaz", p.gaz_gm3)}`);
+  if (!volumes.length && p.bep_j) volumes.push(texteProduction("petrole", p.bep_j / 1000).replace("barils par jour", "barils équivalent pétrole par jour"));
+  const production = volumes.length
+    ? `production (${p.annee_prod ? `en ${p.annee_prod}` : "année non précisée"}) : ${volumes.join(" ; ")}`
+    : "production non publiée";
+  return ligne("fiche-objet-titre", `<b>${echapper(p.nom)}</b> <span class="infobulle-annee">${nature}</span>`)
+    + (p.autre_nom ? ligne("fiche-objet-ligne", `aussi appelé ${echapper(p.autre_nom)}`) : "")
+    + (lieu.length ? ligne("fiche-objet-ligne", echapper(lieu.join(" · "))) : "")
+    + (dates.length ? ligne("fiche-objet-ligne", dates.join(" · ")) : "")
+    + (etat.length ? ligne("fiche-objet-ligne", echapper(etat.join(" · "))) : "")
+    + ligne("fiche-objet-ligne", echapper(production))
+    + ligne("fiche-objet-source", `source : Global Energy Monitor, Global Oil and Gas Extraction Tracker (mars 2026)${p.wiki ? ` · ${lien(`https://www.gem.wiki/${p.wiki}`, "fiche détaillée")}` : ""}`);
+}
+
+export function ficheDetroit(d) {
+  const flux = (d.flux ?? []).map((f) => `<span class="flux"><small>${echapper(f.annee)}${f.note ? "*" : ""}</small>${nombreFr(f.mbj, 1)}</span>`).join("");
+  const notes = [d.note, ...(d.flux ?? []).filter((f) => f.note).map((f) => `* ${f.annee} : ${f.note}`)].filter(Boolean);
+  return ligne("fiche-objet-titre", `<b>${echapper(d.nom)}</b> <span class="infobulle-annee">passage stratégique</span>`)
+    + ligne("fiche-objet-ligne", "pétrole qui y passe, en millions de barils par jour :")
+    + `<div class="flux-liste">${flux}</div>`
+    + (notes.length ? ligne("fiche-objet-note", echapper(notes.join(" · "))) : "")
+    + `<div class="fiche-objet-texte">${d.texte ?? ""}</div>`
+    + ligne("fiche-objet-source", `source : ${(d.sources ?? []).map((s) => lien(s.url, s.titre)).join(" ; ")}`);
 }

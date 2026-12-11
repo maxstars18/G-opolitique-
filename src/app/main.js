@@ -5,7 +5,7 @@ import { creerCarte } from "../carte/carte.js";
 import { COUCHES_OPTIONNELLES } from "../carte/couches.js";
 import { zoomPourSurface } from "../carte/etiquettes.js";
 import { creerFrise } from "../frise/frise.js";
-import { ficheEvenement, ficheVueEnsemble, ficheBilan, echapper } from "../fiche/fiche.js";
+import { ficheEvenement, ficheVueEnsemble, ficheBilan, echapper, ficheGisement, ficheDetroit } from "../fiche/fiche.js";
 import { campA, nomA } from "../monde/etat.js";
 import { sequenceDuFil, ouvrirFil, quitterFil, pas, selectionner, filsEnCours, zoomDuFil, centreDuFil } from "../fils/navigation.js";
 import { evenementsVisibles } from "../fils/visibilite.js";
@@ -13,7 +13,7 @@ import { creerEtat } from "./etat.js";
 import { actionDeTouche } from "./clavier.js";
 import { lireCouleurs } from "./couleurs.js";
 import { lirePreferences, ecrirePreferences } from "./preferences.js";
-import { classesA, ENERGIES_DE_LA_MAP } from "../energie/production.js";
+import { classesA, valeurA, texteProduction, libellesClasses, ENERGIES_DE_LA_MAP } from "../energie/production.js";
 
 const PREMIERE_ANNEE = 1945;
 const ANNEE_COURANTE = new Date().getFullYear();
@@ -39,7 +39,7 @@ async function demarrer() {
   const etat = creerEtat({
     annee: preferences.annee ?? ANNEE_COURANTE, selection: null, filActif: null, vue: "etape", lecture: false,
     couleurs: preferences.couleurs, projection: preferences.projection, couches: preferences.couches,
-    panneau: null, pays: null,
+    panneau: null, pays: null, objet: null,
   });
   const dom = {
     entete: document.querySelector(".entete"), annee: $("annee"), filsEnCours: $("fils-en-cours"), barreFil: $("barre-fil"),
@@ -47,6 +47,18 @@ async function demarrer() {
     boutonCouches: $("bouton-couches"), lecture: $("lecture"), recherche: $("recherche"), listeLieux: $("liste-lieux"),
   };
   const modifierCouches = (partiel) => ({ couches: { ...etat.lire().couches, ...partiel } });
+
+  // ---- Production d'énergie par pays (thème énergie) : production.json, téléchargé au premier choix d'une énergie ----
+  let production = null;
+  let chargementProduction = null;
+  const chargerProduction = () => {
+    chargementProduction ??= fetch(`${BASE}donnees/energie/production.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`production.json : erreur ${r.status}`))))
+      .then((donnees) => { production = donnees; })
+      .catch((erreur) => { chargementProduction = null; console.warn("la map : production d'énergie indisponible", erreur); });
+    return chargementProduction;
+  };
+  const energieDe = (s) => (ENERGIES_DE_LA_MAP[s.couleurs] ? s.couleurs : null);
 
   // ---- Actions ----
   function choisir(id) {
@@ -86,30 +98,51 @@ async function demarrer() {
     const { camp, note } = campA(contenu.camps, proprietes, s.annee, contenu.noms);
     // Hors du thème « camps », on ne garde que les notes de statut (colonie, occupation…), pas celles des blocs.
     const montrer = note && (s.couleurs === "camps" || !CAMPS_GEOPOLITIQUES.includes(camp));
-    return `<b>${echapper(nom)}</b><span class="infobulle-annee">${s.annee}</span>${montrer ? `<br><span>${echapper(note)}</span>` : ""}`;
+    // Couleur « production » : la valeur du pays pour l'année.
+    const energie = energieDe(s);
+    const ligneProduction = energie && production
+      ? `<br><span>${echapper(ENERGIES_DE_LA_MAP[energie].titre)} : ${echapper(texteProduction(energie, valeurA(production, energie, proprietes.cid, s.annee)))}</span>`
+      : "";
+    return `<b>${echapper(nom)}</b><span class="infobulle-annee">${s.annee}</span>${montrer ? `<br><span>${echapper(note)}</span>` : ""}${ligneProduction}`;
   }
-  function placerInfobulle(proprietes, point) {
-    if (!proprietes || !point) {
+  // La fiche courte d'un gisement ou d'un détroit touché (thème énergie).
+  function texteObjet(objet, s) {
+    const p = objet.proprietes;
+    if (objet.nature === "detroit") {
+      const detroit = (contenu.detroits ?? []).find((d) => d.id === p.id);
+      return detroit ? ficheDetroit(detroit) : null;
+    }
+    return ficheGisement(p, p.cid ? nomA(contenu.noms, { cid: String(p.cid), nom_en: p.pays_nom }, s.annee) : p.pays_nom);
+  }
+  // L'infobulle : le nom d'un pays (survol ou toucher), ou la fiche d'un objet, avec sa croix pour la fermer.
+  function montrerInfobulle(html, point, objet = false) {
+    if (!html || !point) {
       dom.infobulle.hidden = true;
+      dom.infobulle.classList.remove("fiche-objet");
       return;
     }
-    dom.infobulle.innerHTML = texteDuPays(proprietes, etat.lire());
+    dom.infobulle.innerHTML = objet ? `<button type="button" class="fiche-objet-fermer" data-fermer-objet aria-label="Fermer">×</button>${html}` : html;
+    dom.infobulle.classList.toggle("fiche-objet", objet);
     dom.infobulle.hidden = false;
-    const largeur = dom.infobulle.parentElement.clientWidth;
+    dom.infobulle.scrollTop = 0;
+    const { clientWidth: largeur, clientHeight: hauteur } = dom.infobulle.parentElement;
     const x = point.x + 14 + dom.infobulle.offsetWidth > largeur ? point.x - 14 - dom.infobulle.offsetWidth : point.x + 14;
+    const y = point.y + 14 + dom.infobulle.offsetHeight > hauteur ? point.y - 14 - dom.infobulle.offsetHeight : point.y + 14;
     dom.infobulle.style.left = `${Math.max(4, x)}px`;
-    dom.infobulle.style.top = `${point.y + 14}px`;
+    dom.infobulle.style.top = `${Math.max(4, y)}px`;
   }
+  const placerInfobulle = (proprietes, point) => montrerInfobulle(proprietes && point ? texteDuPays(proprietes, etat.lire()) : null, point);
   const survolerPays = (proprietes, point) => {
-    if (surTelephone() || etat.lire().pays) return;
+    if (surTelephone() || etat.lire().pays || etat.lire().objet) return;
     placerInfobulle(proprietes, point);
   };
-  const toucherPays = (proprietes, point) => etat.modifier({ pays: proprietes ? { proprietes, point } : null });
+  const toucherPays = (proprietes, point) => etat.modifier({ pays: proprietes ? { proprietes, point } : null, objet: null });
+  const toucherObjet = (objet) => etat.modifier({ objet, pays: null });
 
   // ---- Carte et frise ----
   const carte = await creerCarte($("carte"), {
     frontieres, couleurs, base: BASE, projection: etat.lire().projection,
-    surSurvolPays: survolerPays, surClicPays: toucherPays, surClicEvenement: choisir,
+    surSurvolPays: survolerPays, surClicPays: toucherPays, surClicEvenement: choisir, surClicObjet: toucherObjet,
   });
   const frise = creerFrise($("frise"), {
     fils: etat.lire().couches.evenements ? contenu.fils : [], evenements: contenu.evenements, debut: PREMIERE_ANNEE, fin: ANNEE_COURANTE,
@@ -118,22 +151,16 @@ async function demarrer() {
     surFil: ouvrir,
   });
 
-  // ---- Couleur des pays selon la production d'énergie : production.json, téléchargé au premier choix ----
-  let production = null;
-  let chargementProduction = null;
-  const chargerProduction = () => {
-    chargementProduction ??= fetch(`${BASE}donnees/energie/production.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`production.json : erreur ${r.status}`))))
-      .then((donnees) => { production = donnees; })
-      .catch((erreur) => { chargementProduction = null; console.warn("la map : production d'énergie indisponible", erreur); });
-    return chargementProduction;
-  };
-  const energieDe = (s) => (ENERGIES_DE_LA_MAP[s.couleurs] ? s.couleurs : null);
+  // ---- Couleur des pays selon la production d'énergie (production.json chargé plus haut, au premier choix) ----
   function afficherAnneeSurCarte(s) {
     const energie = energieDe(s);
     if (energie && !production) {
       chargerProduction().then(() => {
-        if (production && energieDe(etat.lire()) === energie) afficherAnneeSurCarte(etat.lire());
+        const t = etat.lire();
+        if (!production || energieDe(t) !== energie) return;
+        afficherAnneeSurCarte(t);
+        rendreLegende(t);
+        if (t.panneau === "couches") dom.couches.innerHTML = panneauCouches(t);
       });
     }
     carte.afficherAnnee(s.annee, {
@@ -141,9 +168,23 @@ async function demarrer() {
       classes: energie && production ? classesA(production, energie, s.annee) : null,
     });
   }
+  carte.afficherDetroits(contenu.detroits ?? []);
 
-  // ---- Panneau des couches ----
-  const ligneLegende = (fond, texte) => `<div class="ligne-legende"><i style="background:${fond}"></i>${texte}</div>`;
+  // ---- Panneau des couches et légende ----
+  const ligneLegende = (fond, texte, forme = "") => `<div class="ligne-legende"><i class="${forme}" style="background:${fond}"></i>${texte}</div>`;
+  // Légende d'une production : titre (avec l'année sur la carte), unité, cinq classes et « pas de donnée ».
+  function legendeProduction(energie, annee = null) {
+    const e = ENERGIES_DE_LA_MAP[energie];
+    const nom = energie[0].toUpperCase() + energie.slice(1);
+    const classes = production ? libellesClasses(energie, production[energie].seuils) : [];
+    return `<div class="legende-titre">${e.titre}${annee ? ` en ${annee}` : ""}</div><div class="legende-unite">${e.unite} (${e.detail}) · EIA</div>`
+      + classes.map((libelle, k) => ligneLegende(couleurs[`production${nom}${k}`], libelle)).join("")
+      + ligneLegende(couleurs.sansDonnee, "pas de donnée");
+  }
+  const legendeGisements = () => `<div class="legende-titre">Gisements</div>`
+    + ligneLegende(couleurs.gisementPetrole, "pétrole", "rond") + ligneLegende(couleurs.gisementGaz, "gaz", "rond")
+    + ligneLegende(couleurs.gisementMixte, "pétrole et gaz", "rond") + `<div class="legende-unite">taille selon la production · GEM</div>`;
+  const legendeDetroits = () => ligneLegende(couleurs.detroit, "détroit stratégique (EIA)", "losange");
   const legendeCamps = () => ligneLegende(couleurs.campOtan, "OTAN") + ligneLegende(couleurs.campAllie, "Allié des États-Unis par traité")
     + ligneLegende(couleurs.campCommuniste, "Monde communiste")
     + ligneLegende(`repeating-linear-gradient(45deg, ${couleurs.campColonie} 0 2px, ${couleurs.campColonieTrait} 2px 3px)`, "Colonie ou dépendance")
@@ -156,14 +197,34 @@ async function demarrer() {
       ? `<ul class="liste-fils">${contenu.fils.map((f) => `<li><button type="button" data-fil="${echapper(f.id)}"><span class="nom-fil" style="color:${echapper(f.couleur)}">${echapper(f.nom)}</span>${f.statut === "brouillon" ? `<span class="brouillon">brouillon</span>` : ""}<span class="periode">${f.debut} – ${f.fin}</span></button></li>`).join("")}</ul>`
       : "";
     return `<div class="panneau-entete"><h2>Couches</h2><button type="button" class="fermer" data-fermer-panneau aria-label="Fermer">×</button></div>
-      <section><h3>Couleur des pays</h3>${couleur("atlas", "Carte politique")}${couleur("camps", "Camps de la guerre froide")}${couleur("aucune", "Sans couleur")}
-        ${s.couleurs === "camps" ? `<div class="legende-camps">${legendeCamps()}</div>` : ""}</section>
+      <section><h3>Couleur des pays</h3>${couleur("atlas", "Carte politique")}${couleur("camps", "Camps de la guerre froide")}
+        ${s.couleurs === "camps" ? `<div class="legende-camps">${legendeCamps()}</div>` : ""}
+        ${Object.keys(ENERGIES_DE_LA_MAP).map((e) => couleur(e, ENERGIES_DE_LA_MAP[e].titre) + (s.couleurs === e ? `<div class="legende-camps">${legendeProduction(e)}</div>` : "")).join("")}
+        ${couleur("aucune", "Sans couleur")}</section>
       <section><h3>Fond</h3>${groupe("Fond")}</section>
       <section><h3>Repères</h3>${groupe("Repères")}</section>
       <section><h3>Thèmes</h3>${groupe("Thèmes")}${fils}</section>
+      <section><h3>Énergie et matières premières</h3>${groupe("Énergie")}
+        ${s.couches.gisements ? `<div class="legende-camps">${legendeGisements()}</div>` : ""}</section>
       <section class="sources"><h3>Sources</h3><p>Frontières de l'époque : CShapes 2.0 (ETH Zurich), licence CC BY-NC-SA 4.0.
         Relief, fleuves, lacs, montagnes, mers, États et provinces, villes et frontières d'aujourd'hui : Natural Earth, domaine public.
-        Noms français des pays : ministère de l'Europe et des Affaires étrangères. Polices des noms : Noto Sans (licence SIL OFL).</p></section>`;
+        Noms français des pays : ministère de l'Europe et des Affaires étrangères. Polices des noms : Noto Sans (licence SIL OFL).
+        Gisements de pétrole et de gaz : Global Energy Monitor, Global Oil and Gas Extraction Tracker (mars 2026), licence CC BY 4.0.
+        Production d'énergie par pays et détroits stratégiques : EIA (agence d'information sur l'énergie des États-Unis), domaine public.</p></section>`;
+  }
+
+  // Légende sur la carte : la couleur des pays (camps ou production de l'année) et les symboles des couches d'énergie
+  // allumées. Dépliée sur un grand écran, repliée sur un téléphone ; elle garde son état quand l'année change.
+  function rendreLegende(s) {
+    const blocs = [];
+    const energie = energieDe(s);
+    if (s.couleurs === "camps") blocs.push(`<div class="legende-titre">Camps en ${s.annee}</div>${legendeCamps()}`);
+    else if (energie) blocs.push(legendeProduction(energie, s.annee));
+    if (s.couches.gisements) blocs.push(legendeGisements());
+    if (s.couches.detroits) blocs.push(legendeDetroits());
+    const ouverte = dom.legende.querySelector("details")?.open ?? !surTelephone();
+    dom.legende.innerHTML = blocs.length ? `<details${ouverte ? " open" : ""}><summary>Légende</summary>${blocs.join("")}</details>` : "";
+    dom.legende.hidden = blocs.length === 0;
   }
 
   // ---- Fiche d'un événement ou d'un fil ----
@@ -249,10 +310,11 @@ async function demarrer() {
     dom.boutonCouches.setAttribute("aria-expanded", String(s.panneau === "couches"));
     rendreBarreFil(s, fil, sequence);
 
-    dom.legende.hidden = s.couleurs !== "camps";
-    if (change("couleurs") && s.couleurs === "camps") dom.legende.innerHTML = legendeCamps();
-    if (s.pays) placerInfobulle(s.pays.proprietes, s.pays.point);
-    else if (ancien?.pays) placerInfobulle(null, null);
+    if (change("couleurs") || change("annee") || change("couches")) rendreLegende(s);
+    if (s.objet) {
+      if (s.objet !== ancien?.objet || s.annee !== ancien?.annee) montrerInfobulle(texteObjet(s.objet, s), s.objet.point, true);
+    } else if (s.pays) placerInfobulle(s.pays.proprietes, s.pays.point);
+    else if (ancien?.pays || ancien?.objet) montrerInfobulle(null, null);
 
     dom.lecture.textContent = s.lecture ? "❚❚" : "▶";
     dom.lecture.setAttribute("aria-pressed", String(s.lecture));
@@ -279,6 +341,9 @@ async function demarrer() {
     if (ev.target.closest("[data-fermer-panneau]")) etat.modifier({ panneau: null });
     const fil = ev.target.closest("[data-fil]");
     if (fil) ouvrir(fil.dataset.fil);
+  });
+  dom.infobulle.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-fermer-objet]")) etat.modifier({ objet: null });
   });
   dom.boutonCouches.addEventListener("click", () => etat.modifier({ panneau: etat.lire().panneau === "couches" ? null : "couches", pays: null }));
   dom.barreFil.addEventListener("click", (ev) => {

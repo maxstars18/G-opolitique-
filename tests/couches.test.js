@@ -39,6 +39,20 @@ describe("styleDeLaMap", () => {
     }
     expect(s.sources.terres.data).toBe(`${BASE}donnees/geo/terres.geojson`);
   });
+  it("thème énergie : gisements (chargés à la demande) et détroits, au-dessus des frontières, sous les noms des pays", () => {
+    const groupes = Object.fromEntries(COUCHES_OPTIONNELLES.map((g) => [g.id, g]));
+    expect(groupes.gisements).toMatchObject({ groupe: "Énergie", sources: { gisements: "donnees/energie/gisements.geojson" } });
+    expect(groupes.detroits).toMatchObject({ groupe: "Énergie" });
+    const ids = s.layers.map((l) => l.id);
+    for (const id of [...groupes.gisements.couches, ...groupes.detroits.couches]) {
+      expect(ids, id).toContain(id);
+      expect(ids.indexOf(id), id).toBeGreaterThan(ids.indexOf("pays-contour"));
+      expect(ids.indexOf(id), id).toBeLessThan(ids.indexOf("pays-noms-1"));
+    }
+    // Les petits gisements passent par-dessus les gros : on peut toucher les deux quand ils se chevauchent.
+    const cle = s.layers.find((l) => l.id === "gisements-1").layout["circle-sort-key"];
+    expect(JSON.stringify(cle)).toContain("bep_j");
+  });
   it("couches dans l'ordre : fonds, relief, eaux, frontières, noms, puis les événements par-dessus", () => {
     const ids = s.layers.map((l) => l.id);
     expect(ids).toEqual(ORDRE_DES_COUCHES);

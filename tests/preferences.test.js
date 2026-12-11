@@ -35,6 +35,11 @@ describe("préférences de la map", () => {
     expect(["petrole", "gaz", "charbon"].map(lire)).toEqual(["petrole", "gaz", "charbon"]);
     expect(lire("uranium")).toBe("atlas");
   });
+  it("garde les couches du thème énergie éteintes par défaut, et relit leur réglage", () => {
+    expect(PREFERENCES_PAR_DEFAUT.couches).toMatchObject({ gisements: false, detroits: false });
+    const s = stockage({ "la-map:preferences": JSON.stringify({ couches: { gisements: true, detroits: "oui" } }) });
+    expect(lirePreferences(s).couches).toMatchObject({ gisements: true, detroits: false });
+  });
   it("ne plante pas sans stockage (navigation privée)", () => {
     expect(lirePreferences(null)).toEqual(PREFERENCES_PAR_DEFAUT);
     expect(() => ecrirePreferences(null, PREFERENCES_PAR_DEFAUT)).not.toThrow();

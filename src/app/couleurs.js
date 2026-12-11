@@ -9,6 +9,8 @@ const VARIABLES = {
   campColonie: "--camp-colonie", campColonieTrait: "--camp-colonie-trait", campAucun: "--camp-aucun",
   ...Object.fromEntries(["petrole", "gaz", "charbon"].flatMap((e) => [0, 1, 2, 3, 4].map((k) => [`production${e[0].toUpperCase()}${e.slice(1)}${k}`, `--production-${e}-${k}`]))),
   sansDonnee: "--sans-donnee",
+  gisementPetrole: "--gisement-petrole", gisementGaz: "--gisement-gaz", gisementMixte: "--gisement-mixte",
+  etiquetteGisement: "--etiquette-gisement", detroit: "--detroit",
   etiquettePays: "--etiquette-pays", etiquetteVille: "--etiquette-ville", etiquetteSubdivision: "--etiquette-subdivision",
   etiquetteMer: "--etiquette-mer", etiquetteFleuve: "--etiquette-fleuve", etiquetteRelief: "--etiquette-relief", halo: "--halo",
   policeTexte: "--police-texte", policeInterface: "--police-interface",

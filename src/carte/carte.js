@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre 6 charge son « worker » par une adresse relative que le pré-assemblage de Vite casse :
 // on lui donne l'adresse du worker construit par Vite, en développement comme en production.
 import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES } from "./couches.js";
+import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES, filtreGisements } from "./couches.js";
 import { creerChargeur } from "./chargement.js";
 import { arcGrandCercle } from "./arcs.js";
 import { donneesEtiquette, etiquettesPays } from "./etiquettes.js";
@@ -40,6 +40,15 @@ const IMAGES = {
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(6, 6, 3, 0, 2 * Math.PI); ctx.stroke(); ctx.fill();
   }),
+  // Un détroit stratégique : un losange rouge sombre bordé de blanc.
+  "losange-detroit": (c) => dessiner(22, (ctx, n) => {
+    ctx.fillStyle = c.detroit;
+    ctx.strokeStyle = c.halo;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(n / 2, 2); ctx.lineTo(n - 2, n / 2); ctx.lineTo(n / 2, n - 2); ctx.lineTo(2, n / 2); ctx.closePath();
+    ctx.stroke(); ctx.fill();
+  }),
   "point-capitale": (c) => dessiner(16, (ctx) => {
     ctx.fillStyle = c.halo;
     ctx.strokeStyle = c.etiquetteVille;
@@ -56,7 +65,12 @@ export const zoomDeDepart = (largeur, projection) => {
   return largeur < 720 ? 1.05 : 1.9;
 };
 
-export async function creerCarte(conteneur, { frontieres, couleurs, base, projection, surSurvolPays, surClicPays, surClicEvenement }) {
+// Couches qu'on touche pour ouvrir une fiche (thème énergie), du dessus vers le dessous.
+const COUCHES_A_TOUCHER = ["detroits", "gisements-1", "gisements-2", "gisements-3"];
+// Marge autour du doigt ou du pointeur, en pixels : un petit point se touche mal sur un téléphone.
+const MARGE_DU_TOUCHER = 8;
+
+export async function creerCarte(conteneur, { frontieres, couleurs, base, projection, surSurvolPays, surClicPays, surClicEvenement, surClicObjet }) {
   const largeur = conteneur.getBoundingClientRect().width;
   const carte = new maplibregl.Map({
     container: conteneur,
@@ -106,11 +120,21 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
   carte.on("click", (e) => {
     const evenement = carte.getLayer("evenements") ? carte.queryRenderedFeatures(e.point, { layers: ["evenements"] })[0] : null;
     if (evenement?.properties?.id) return surClicEvenement?.(evenement.properties.id);
+    const { x, y } = e.point;
+    const couches = COUCHES_A_TOUCHER.filter((id) => carte.getLayer(id));
+    const objet = carte.queryRenderedFeatures([[x - MARGE_DU_TOUCHER, y - MARGE_DU_TOUCHER], [x + MARGE_DU_TOUCHER, y + MARGE_DU_TOUCHER]], { layers: couches })[0];
+    if (objet && surClicObjet) {
+      return surClicObjet({ nature: objet.layer.id === "detroits" ? "detroit" : "gisement", proprietes: objet.properties, point: e.point });
+    }
     const lePays = carte.queryRenderedFeatures(e.point, { layers: ["pays-remplissage"] })[0];
     surClicPays?.(lePays?.properties ?? null, e.point);
   });
   carte.on("mouseenter", "evenements", () => { carte.getCanvas().style.cursor = "pointer"; });
   carte.on("mouseleave", "evenements", () => { carte.getCanvas().style.cursor = ""; });
+  for (const id of COUCHES_A_TOUCHER) {
+    carte.on("mouseenter", id, () => { carte.getCanvas().style.cursor = "pointer"; });
+    carte.on("mouseleave", id, () => { carte.getCanvas().style.cursor = ""; });
+  }
 
   return {
     instance: carte,
@@ -134,6 +158,8 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
         if (mode === "camps" && camp === "colonie") colonies.push(f.id);
       }
       carte.setFilter("pays-colonies", ["all", filtre, ["in", ["id"], ["literal", colonies]]]);
+      for (const rang of [1, 2, 3]) carte.setFilter(`gisements-${rang}`, filtreGisements(rang, annee));
+      carte.setFilter("gisements-noms", filtreGisements(1, annee));
       carte.getSource("pays-noms").setData(etiquettesPays(presents, noms, annee));
     },
 
@@ -147,6 +173,13 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
         if (visible) aCharger.push(...Object.keys(groupe.sources ?? {}));
       }
       return chargeur.activer(aCharger);
+    },
+
+    // Les détroits stratégiques du contenu (contenu.json) : un point et un nom chacun.
+    afficherDetroits(detroits) {
+      carte.getSource("detroits").setData(collection(detroits.map((d) => ({
+        type: "Feature", properties: { id: d.id, nom: d.nom }, geometry: { type: "Point", coordinates: [d.lon, d.lat] },
+      }))));
     },
 
     changerProjection(projection) {

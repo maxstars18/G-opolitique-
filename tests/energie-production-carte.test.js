@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { valeurA, classesA, texteProduction, ENERGIES_DE_LA_MAP } from "../src/energie/production.js";
+import { valeurA, classesA, texteProduction, ENERGIES_DE_LA_MAP, libellesClasses } from "../src/energie/production.js";
 
 const nombre = (n, d = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const PRODUCTION = {
@@ -47,5 +47,16 @@ describe("texteProduction", () => {
   it("connaît les trois énergies de la map et leur nom", () => {
     expect(Object.keys(ENERGIES_DE_LA_MAP)).toEqual(["petrole", "gaz", "charbon"]);
     expect(ENERGIES_DE_LA_MAP.petrole.titre).toBe("Production de pétrole");
+  });
+});
+
+describe("libellesClasses", () => {
+  it("nomme les cinq classes de la légende avec les seuils, en mots", () => {
+    expect(libellesClasses("petrole", [10, 100, 1000, 5000])).toEqual([
+      `moins de ${nombre(10000)}`, `${nombre(10000)} à ${nombre(100000)}`, `${nombre(100000)} à 1 million`, "1 à 5 millions", "plus de 5 millions",
+    ]);
+    expect(libellesClasses("gaz", [1, 10, 50, 200])).toEqual(["moins d'un milliard", "1 à 10 milliards", "10 à 50 milliards", "50 à 200 milliards", "plus de 200 milliards"]);
+    expect(libellesClasses("charbon", [1000, 10000, 100000, 500000])).toEqual(["moins d'un million", "1 à 10 millions", "10 à 100 millions", "100 à 500 millions", "plus de 500 millions"]);
+    expect(ENERGIES_DE_LA_MAP.gaz.unite).toBe("m³ par an");
   });
 });

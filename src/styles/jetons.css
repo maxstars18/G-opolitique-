@@ -62,6 +62,11 @@
   --production-charbon-3: #76726a;
   --production-charbon-4: #42403b;
   --sans-donnee: #fdfcf9;
+  --gisement-petrole: #5e3d1f;
+  --gisement-gaz: #5b4b8f;
+  --gisement-mixte: #3f4a55;
+  --etiquette-gisement: #4d3a26;
+  --detroit: #8a2c26;
 
   /* Noms sur la carte */
   --etiquette-pays: #2c3036;
