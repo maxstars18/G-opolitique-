@@ -39,8 +39,10 @@ L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatiqu
 
 ## Mettre la map en ligne
 
-- Le travail fini est poussé sur `main` (dépôt github.com/maxstars18/G-opolitique-), à la demande de l'auteur. Les envois sont lourds (tuiles du relief) : `git -c http.postBuffer=209715200 push origin main` si l'envoi simple échoue.
-- `.github/workflows/mettre-en-ligne.yml` teste, construit et publie la map sur GitHub Pages à chaque envoi sur `main`. **Le dépôt est privé** : GitHub Pages n'est gratuit que pour un dépôt public, donc la publication est sautée tant que l'auteur n'a pas décidé (rendre le dépôt public, puis Settings → Pages → Source : GitHub Actions ; ou passer à un compte payant ; ou un autre hébergeur). L'adresse serait alors https://maxstars18.github.io/G-opolitique-/.
+- La map est en ligne à **https://maxstars18.github.io/G-opolitique-/** depuis le 2026-12-11. Le dépôt github.com/maxstars18/G-opolitique- est public depuis ce jour-là, au choix de l'auteur : GitHub Pages n'est gratuit qu'à cette condition.
+- Le travail fini est poussé sur `main`, à la demande de l'auteur. Les envois sont lourds (tuiles du relief) : `git -c http.postBuffer=209715200 push origin main` si l'envoi simple échoue.
+- `.github/workflows/mettre-en-ligne.yml` teste, construit et publie la map sur GitHub Pages (Settings → Pages → Source : GitHub Actions) à chaque envoi sur `main`. On peut aussi le relancer à la main : Actions → « Mettre la map en ligne » → Run workflow. La publication est sautée si le dépôt redevient privé.
+- **Adresse e-mail.** L'auteur ne veut pas que son adresse personnelle apparaisse dans ce dépôt public. Tout enregistrement porte l'adresse anonyme de GitHub, `84073070+maxstars18@users.noreply.github.com`, réglée par `git config user.email` dans le dépôt : la vérifier avant d'enregistrer depuis une nouvelle copie. Ne jamais écrire l'adresse personnelle dans un fichier.
 - Le site n'utilise que des adresses relatives (`base: "./"` dans `vite.config.js`) : il marche à la racine d'un domaine comme dans un sous-dossier, et ne dépend d'aucun service extérieur.
 
 ## Commandes
