@@ -139,15 +139,17 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
         },
       }),
       noms("lacs-noms", "lacs", { minzoom: 4.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10, couleur: c.etiquetteFleuve }),
-      noms("fleuves-noms", "fleuves", {
-        minzoom: 3.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10.5, couleur: c.etiquetteFleuve, espacement: 0.1,
-        layout: { "symbol-placement": "line", "symbol-spacing": 350, "text-max-angle": 30 },
-      }),
       noms("subdivisions-noms", "subdivisions-noms", {
         minzoom: 3.4, police: POLICE.normale, taille: selonZoom(3.4, 9, 7, 11.5), couleur: c.etiquetteSubdivision, majuscules: true, espacement: 0.08,
       }),
       villes(3, 5, 10),
       villes(2, 3.4, selonZoom(3.4, 10, 7, 12)),
+      // Les noms des fleuves passent avant ceux des États et des petites villes : les fleuves sont sinueux, il leur faut
+      // la place libre (angle de 60° toléré entre deux lettres).
+      noms("fleuves-noms", "fleuves", {
+        minzoom: 3.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10.5, couleur: c.etiquetteFleuve, espacement: 0.05,
+        layout: { "symbol-placement": "line", "symbol-spacing": 300, "text-max-angle": 60 },
+      }),
       villes(1, 1.8, selonZoom(1.8, 10.5, 7, 13)),
       pays(4, 4.2, selonZoom(4.2, 9, 7, 11.5)),
       pays(3, 2.8, selonZoom(2.8, 9, 7, 12.5)),

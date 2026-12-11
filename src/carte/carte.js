@@ -77,6 +77,8 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
   carte.on("styleimagemissing", (e) => ajouterImage(e.id));
   await new Promise((resolve) => carte.on("load", resolve));
   Object.keys(IMAGES).forEach(ajouterImage);
+  // Les sources restent derrière le bouton « i » : dépliées d'office, elles couvriraient le bas d'un écran de téléphone.
+  conteneur.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
   carte.getSource("frontieres").setData(frontieres);
 
   const pays = frontieres.features.map((f) => ({ feature: f, ...donneesEtiquette(f) }));

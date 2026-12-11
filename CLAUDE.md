@@ -1,8 +1,9 @@
-# Géopolitique depuis 1945
+# la map
 
-Un globe et une frise reliés pour apprendre la géopolitique mondiale depuis la Seconde Guerre mondiale.
+Le globe et le planisphère de l'auteur, avec une frise pour se déplacer dans le temps : un fond de carte réel (pays de l'époque, relief, fleuves, montagnes, mers, États et provinces, villes) sur lequel on pose des thèmes. La géopolitique depuis 1945 (camps, fil « Guerre froide ») est le premier thème ; la géographie et l'histoire suivront. L'auteur l'a nommée « la map » le 2026-12-11.
 
-- Conception (source de vérité) : [`docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md`](docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md)
+- Conception de la map (source de vérité pour le fond de carte et l'interface) : [`docs/superpowers/specs/2026-12-11-la-map-design.md`](docs/superpowers/specs/2026-12-11-la-map-design.md)
+- Conception d'origine (source de vérité pour le thème géopolitique, les fiches et les fils) : [`docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md`](docs/superpowers/specs/2026-12-10-globe-frise-geopolitique-design.md)
 - Plan du premier jalon : [`docs/superpowers/plans/2026-12-10-jalon-1-globe-frise.md`](docs/superpowers/plans/2026-12-10-jalon-1-globe-frise.md)
 - Maquettes jetables (disposition et interactions, pas l'apparence) : [`docs/maquettes/`](docs/maquettes/)
 
@@ -30,13 +31,25 @@ Dans les mots de l'auteur (2026-12-10) : « **DANS CE DÉPÔT GÉOPOLITIQUE ON C
 
 ## Apparence
 
-Professionnelle, pas ludique : un outil « à la limite entre éducatif et professionnel », de niveau master en science politique, « c'est pas un jeu ». Palette sobre et désaturée, typographie de publication, traits fins, légende et sources visibles, aucun effet de jeu (halos qui pulsent, grosses pastilles, bulles arrondies). Les valeurs vivent dans `src/styles/jetons.css`, validées par l'auteur sur maquette.
+Professionnelle, pas ludique : un outil « à la limite entre éducatif et professionnel », de niveau master en science politique, « c'est pas un jeu ». Le 2026-12-11, l'auteur a jugé la version sombre « trop jeu vidéo, trop enfantin, trop schématisé » et demandé « plus professionnel, plus clair » : la map est désormais un atlas clair et sobre, comme une carte de référence imprimée (papier, océan bleu pâle, couleurs politiques douces, relief ombré, typographie de carte). Traits fins, légende et sources visibles, aucun effet de jeu. Les valeurs vivent dans `src/styles/jetons.css` ; l'auteur les juge sur l'appli elle-même. Il aime que le globe s'aplatisse en planisphère quand on zoome : à garder.
+
+## Téléphone d'abord
+
+L'auteur se sert surtout de son téléphone et ne connaît rien à l'informatique. Tout doit marcher au doigt sur un petit écran (panneaux qui remontent du bas, fiche d'un pays au toucher) comme à la souris. La map s'installe sur l'écran d'accueil comme une appli (`public/manifest.webmanifest`, icônes dans `public/icones/`). Expliquer toute manipulation en français simple, pas à pas.
+
+## Mettre la map en ligne
+
+- Le travail fini est poussé sur `main` (dépôt github.com/maxstars18/G-opolitique-), à la demande de l'auteur. Les envois sont lourds (tuiles du relief) : `git -c http.postBuffer=209715200 push origin main` si l'envoi simple échoue.
+- `.github/workflows/mettre-en-ligne.yml` teste, construit et publie la map sur GitHub Pages à chaque envoi sur `main`. **Le dépôt est privé** : GitHub Pages n'est gratuit que pour un dépôt public, donc la publication est sautée tant que l'auteur n'a pas décidé (rendre le dépôt public, puis Settings → Pages → Source : GitHub Actions ; ou passer à un compte payant ; ou un autre hébergeur). L'adresse serait alors https://maxstars18.github.io/G-opolitique-/.
+- Le site n'utilise que des adresses relatives (`base: "./"` dans `vite.config.js`) : il marche à la racine d'un domaine comme dans un sous-dossier, et ne dépend d'aucun service extérieur.
 
 ## Commandes
 
 - `npm test` : tous les tests (Vitest).
 - `npm run contenu` : lit `contenu/`, le vérifie et écrit `public/donnees/contenu.json` ; refuse d'écrire et sort avec le code 1 s'il y a une erreur. Les avertissements (fil brouillon incomplet, fiche trop courte, pays inconnu) s'affichent sans bloquer.
 - `npm run frontieres` : regénère `public/donnees/frontieres.geojson` depuis `donnees-brutes/CShapes-2.0.geojson` (téléchargé depuis icr.ethz.ch/data/cshapes, hors git). À ne relancer que si la préparation change.
+- `npm run geographie` : regénère les couches de `public/donnees/geo/` (terres, frontières d'aujourd'hui, lacs, fleuves, montagnes et déserts, sommets, mers, États et provinces, villes, index de recherche `lieux.json`) depuis Natural Earth (domaine public), dans `donnees-brutes/naturalearth/<jeu>/` (hors git).
+- `npm run relief` : regénère les tuiles du relief ombré, `public/relief/{z}/{x}/{y}.webp` (zooms 0 à 5), depuis Natural Earth « Shaded Relief » 1:50m (`SR_50M.tif`, hors git). Une minute environ.
 - `npm run dev` : compile le contenu puis lance le serveur de développement Vite.
 - `npm run build` : compile le contenu puis construit le site dans `dist/`.
 - `node scripts/construire-contenu.mjs tests/fixtures/contenu-demo public/donnees/contenu.json` : remplace le contenu par un petit jeu de démonstration (deux fils, textes non vérifiés) pour essayer l'appli ; `npm run contenu` remet le vrai.

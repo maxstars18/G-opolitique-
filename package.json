@@ -1,7 +1,7 @@
 {
   "name": "geopolitique",
   "version": "1.0.0",
-  "description": "Globe et frise de la géopolitique depuis 1945",
+  "description": "la map : le monde, ses pays, son relief et son histoire, sur un globe ou un planisphère",
   "directories": {
     "doc": "docs"
   },
@@ -10,7 +10,9 @@
     "contenu": "node scripts/construire-contenu.mjs",
     "dev": "npm run contenu && vite",
     "build": "npm run contenu && vite build",
-    "frontieres": "node scripts/preparer-frontieres.mjs"
+    "frontieres": "node scripts/preparer-frontieres.mjs",
+    "geographie": "node scripts/preparer-geographie.mjs",
+    "relief": "node scripts/preparer-relief.mjs"
   },
   "repository": {
     "type": "git",

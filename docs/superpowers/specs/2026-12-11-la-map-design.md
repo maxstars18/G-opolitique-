@@ -1,0 +1,42 @@
+# la map : conception du fond de carte et de l'interface
+
+Date : 2026-12-11. Complète la conception d'origine (`2026-12-10-globe-frise-geopolitique-design.md`), qui reste la référence pour le thème géopolitique, les fiches et les fils.
+
+## Ce que l'auteur a demandé (2026-12-11)
+
+Après avoir vu la première version :
+- « trop jeu vidéo, trop enfantin, trop schématisé » : vouloir « quelque chose de plus professionnel, de plus clair » ; schématisé, mais moins ;
+- deux vues, le globe (vue de base) et un planisphère, avec un onglet pour passer de l'une à l'autre ; garder le globe qui s'aplatit quand on zoome ;
+- un outil pour « bosser la géographie », la géopolitique, l'histoire : montagnes, fleuves, États des États-Unis quand on zoome, « des petits détails » ; « pour l'instant, ne te concentre pas sur les faits historiques » ;
+- une ergonomie d'outil de tous les jours : « mon propre planisphère, ma propre sphère du monde, sur laquelle je peux mettre plein de choses » ;
+- marcher sur ordinateur et surtout sur téléphone, accessible de partout sans passer par Claude ;
+- le nom : « la map » ;
+- pousser sur `main` maintenant et à la fin du travail.
+
+## Ce qui a été fait, et les choix de Claude
+
+1. **Un atlas clair.** Papier, océan bleu pâle, pays de l'époque en six couleurs politiques douces (deux voisins n'ont jamais la même, calcul « non adjacent » de mapshaper), relief ombré en surimpression, lacs et fleuves bleus, côtes fines, noms en typographie de carte (Noto Sans, italique pour l'eau et le relief, capitales espacées pour les pays et les chaînes). Les couleurs des camps de la guerre froide deviennent un thème qu'on choisit (« Couleur des pays » : carte politique, camps, sans couleur).
+2. **Deux vues.** Bouton « Globe / Planisphère » ; le planisphère est en Mercator (seule projection plane de MapLibre). Le choix est gardé d'une visite à l'autre.
+3. **Ce qui s'affiche, et à partir de quel zoom** (pour ne jamais surcharger) :
+   - relief ombré : toujours (tuiles Natural Earth 1:50m, zooms 0 à 5, transparentes sur la mer et les plaines) ;
+   - fleuves et lacs : toujours ; petits fleuves et noms des fleuves au zoom moyen ;
+   - noms des grandes chaînes (Alpes, Himalaya, Andes…) assez tôt, les autres reliefs et déserts ensuite, les sommets (▲ avec l'altitude) seulement de près ;
+   - océans, puis mers, puis golfes et détroits ;
+   - villes par importance (les plus grandes, puis capitales et grandes villes, puis les autres) ;
+   - États et provinces de neuf grands pays (États-Unis, Canada, Brésil, Russie, Chine, Inde, Indonésie, Afrique du Sud, Australie : ce que Natural Earth donne au 1:50m) dès qu'on zoome sur une région ;
+   - frontières d'aujourd'hui en pointillé : couche éteinte par défaut ;
+   - événements et fils : thème éteint par défaut, qu'on allume dans « Couches » ou en ouvrant un fil.
+   Pas de zoom au-delà de 7 : les données au 1:50 millions deviendraient grossières.
+4. **Panneau « Couches »** : couleur des pays, fond (relief), repères (fleuves et lacs, montagnes, mers, villes, États, frontières d'aujourd'hui), thèmes (événements et fils, liste des fils), sources. Les réglages sont gardés dans le navigateur.
+5. **Recherche** : pays (noms d'époque compris), villes, fleuves, lacs, montagnes, sommets, mers, États et provinces, événements ; la carte vole jusqu'au lieu.
+6. **Téléphone** : carte plein écran, en-tête compacte (loupe, Globe/Plan, couches), panneaux qui remontent du bas, fiche d'un pays au toucher, frise en bas, installable sur l'écran d'accueil (manifeste et icônes).
+7. **Aucun service extérieur** : données, tuiles du relief et polices sont servies par le site ; adresses relatives, pour un hébergement en sous-dossier.
+8. **Mise en ligne** : GitHub Actions publie sur GitHub Pages à chaque envoi sur `main`, mais le dépôt est privé (gratuit seulement en public) : la publication attend une décision de l'auteur.
+
+## Laissé pour plus tard
+
+- Les données plus fines (Natural Earth 1:10m) pour zoomer davantage, au prix d'un site plus lourd sur téléphone.
+- Une projection plane plus juste que Mercator (Robinson, Equal Earth) : MapLibre ne la propose pas.
+- Le mode hors ligne (service worker).
+- D'autres thèmes : climats, langues, religions, empires, organisations internationales…
+- La zone des secteurs de Berlin (voir CLAUDE.md).

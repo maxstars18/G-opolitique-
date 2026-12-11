@@ -11,4 +11,10 @@ Modifications apportées par `scripts/preparer-frontieres.mjs` :
 - les changements que la communauté internationale ne reconnaît pas ne sont pas appliqués (liste `NON_RECONNUS` de `src/monde/frontieres.js`) : l'annexion de la Crimée par la Russie (2014), les territoires occupés par Israël en 1967 (Israël garde ses lignes de 1949, l'Égypte le Sinaï, la Syrie le Golan), le partage du Sahara occidental entre le Maroc et la Mauritanie (1975-1979) et l'annexion du Timor oriental par l'Indonésie (1976-1999). Le tracé précédent de chaque pays reste valide, et la bande de Gaza, la Cisjordanie, le Sahara occidental et le Timor oriental restent des territoires à part jusqu'à aujourd'hui ;
 - les géométries sont simplifiées avec mapshaper (25 % des points, précision de 0,001°).
 
+`frontieres.geojson` porte aussi `teinte` (0 à 5), la couleur de la carte politique, calculée par mapshaper pour que deux tracés voisins n'aient jamais la même.
+
+`geo/` et `../relief/` viennent de **Natural Earth** (naturalearthdata.com, domaine public) : terres, frontières d'aujourd'hui, lacs, fleuves au 1:50m ; montagnes, déserts, plateaux, sommets, mers et villes au 1:10m ; États et provinces au 1:50m (neuf grands pays) ; relief ombré « Shaded Relief » au 1:50m, découpé en tuiles. Préparés par `scripts/preparer-geographie.mjs` et `scripts/preparer-relief.mjs` (noms français de Natural Earth, champs réduits, simplification).
+
+`../glyphs/` : polices Noto Sans (Regular, Medium, Italic), licence SIL Open Font License, au format de MapLibre, reprises de github.com/protomaps/basemaps-assets.
+
 `contenu.json` est produit par `npm run contenu` à partir du dossier `contenu/` ; il n'est pas versionné.
