@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La map pour apprendre</title>
+<meta name="claude:search" content="Maquette d'une carte du monde pour apprendre et retenir l'histoire et la géographie. Le globe commence vide ; on suit une leçon en images sur les indépendances africaines, on fait glisser les années, puis on touche les pays de mémoire. Ce qui est appris se colore. Atlas clair, au doigt sur téléphone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--mer:#d3e4ea;--papier:#fbfaf7;--encre:#22313f;--doux:#59626c;--trait:#d9d3c6;--avant:#dca03a;--an60:#c2452d;--apres:#2f6299;--libre:#1f6b66}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+#scene{position:relative;background:var(--mer);overflow:hidden}
+#globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#haut{position:absolute;inset:0 0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;pointer-events:none}
+#haut>*{pointer-events:auto}
+#pas{flex:1;display:flex;gap:4px}
+#pas i{flex:1;height:4px;border-radius:2px;background:#fff9}
+#pas i.fait{background:var(--encre)}
+#fermer{width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;background:none;color:var(--encre);border:0}
+#fermer svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;display:block;margin:auto}
+#annee{position:absolute;left:16px;bottom:12px;text-shadow:0 0 12px #d3e4ea;font:600 clamp(48px,14vw,84px)/1 "Source Serif 4",Georgia,serif;pointer-events:none}
+#panneau{background:var(--papier);padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;max-height:56vh}
+.accueil #panneau{max-height:52vh}
+h1,h2{font:600 clamp(25px,6.6vw,34px)/1.12 "Source Serif 4",Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;margin:26px 0 10px}
+p{margin:0 0 14px;max-width:62ch}
+.petit{font-size:14px;color:var(--doux);margin:10px 0 0}
+button{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:48px;padding:12px 18px;border-radius:10px;border:1px solid var(--trait);background:#fff;color:var(--encre);cursor:pointer}
+button.fort{background:var(--encre);border-color:var(--encre);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--apres);outline-offset:2px}
+.rang{display:flex;flex-wrap:wrap;gap:10px}
+.rang button{flex:1 1 auto}
+.choix button{flex:1;font:600 26px "Source Serif 4",Georgia,serif}
+.cles{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 14px}
+.cles span{display:flex;align-items:center;gap:7px}
+.cles i{width:14px;height:14px;border-radius:3px}
+#noms{min-height:4.5em}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--encre);cursor:ew-resize}
+.images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.images button{padding:0;border:0;background:none;text-align:left;font-weight:500;font-size:15px;min-height:0;display:block;align-self:start}
+.images canvas{display:block;width:100%;aspect-ratio:3/2;border-radius:8px;background:var(--mer);margin-bottom:7px}
+.images small{display:block;font-size:13px;font-weight:400;color:var(--doux)}
+.images .prete canvas{outline:3px solid var(--encre)}
+@media(min-width:800px){body{grid-template:minmax(0,1fr)/minmax(0,1fr) 430px}#panneau,.accueil #panneau{max-height:none;padding:40px 32px}body:not(.accueil) #panneau{align-content:center;display:grid}}
+</style>
+</head>
+<body class="accueil">
+<main id="scene"><canvas id="globe" aria-label="Globe : fais-le tourner au doigt, touche un pays"></canvas>
+<div id="haut"><div id="pas"></div><button id="fermer" aria-label="Revenir à ma carte" hidden><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4 4 16"/></svg></button></div>
+<div id="annee"></div></main>
+<section id="panneau" aria-live="polite"><h1>Ta carte du monde</h1><p>La carte se charge…</p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), toile = $("globe"), ctx = toile.getContext("2d"), pan = $("panneau");
+const PAPIER = "#f1ece0", VIDE = "#e9e3d5", AVANT = "#dca03a", AN60 = "#c2452d", APRES = "#2f6299", LIBRE = "#1f6b66", GRIS = "#c4bdad", ENCRE = "#22313f";
+const PUISSANCES = { 220: ["France", "#8ea9d6"], 200: ["Royaume-Uni", "#e2a3a8"], 235: ["Portugal", "#a5c794"], 211: ["Belgique", "#e0c56f"], 230: ["Espagne", "#dba878"], 560: ["Afrique du Sud", "#bca8d3"], 325: ["Italie", "#c9b08f"] };
+const doux = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let D, mem = {};
+try { mem = JSON.parse(localStorage.getItem("la-map-apprendre")) || {}; } catch {}
+const garder = () => { try { localStorage.setItem("la-map-apprendre", JSON.stringify(mem)); } catch {} };
+
+// ---- Le globe : une seule carte pour tout ; chaque écran change seulement sa peinture, son année et son cadrage.
+const proj = d3.geoOrthographic().clipAngle(90).precision(.6);
+const MONDE = { rot: [-15, -18], zoom: 1 }, AFRIQUE = { rot: [-18, -2], zoom: 1.75 };
+let vue = { ...MONDE }, etat = { an: 2019, peindre: () => PAPIER, noms: [], contour: new Set() }, L = 0, H = 0, attente = 0;
+const presents = (an) => D.traces.filter((t) => t.d <= an * 10000 + 1231 && t.f > an * 10000 + 1231);
+const geo = (t) => (t.geo ??= { type: "MultiPolygon", coordinates: t.g });
+const centre = (t) => (t.ctr ??= d3.geoCentroid({ type: "Polygon", coordinates: d3.greatest(t.g, (g) => d3.geoArea({ type: "Polygon", coordinates: g })) }));
+const nomAfrique = (c, an) => D.afrique[c]?.findLast((e) => e[0] <= an)?.[1];
+const statut = (c, an) => D.afrique[c]?.findLast((e) => e[0] <= an)?.[2];
+let libre = {}; // cid : année de l'indépendance (1945 = déjà indépendant)
+const vague = (c) => { const a = libre[c]; return !a || a > 1990 ? null : a === 1945 ? GRIS : a < 1960 ? AVANT : a === 1960 ? AN60 : APRES; };
+
+function ecrire(texte, x, y, taille = 14, graisse = 600) {
+  ctx.font = `${graisse} ${taille}px "Source Serif 4",Georgia,serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = "#fffc"; ctx.strokeText(texte, x, y); ctx.fillStyle = ENCRE; ctx.fillText(texte, x, y);
+}
+function dessiner() {
+  attente = 0; if (!D || !L) return;
+  const r = devicePixelRatio || 1, R = Math.min(L, H) * .47 * vue.zoom, chemin = d3.geoPath(proj, ctx);
+  proj.rotate(vue.rot).scale(R).translate([L / 2, H / 2]);
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, L, H);
+  const fond = ctx.createRadialGradient(L / 2 - R * .3, H / 2 - R * .35, R * .1, L / 2, H / 2, R);
+  fond.addColorStop(0, "#c6dde7"); fond.addColorStop(1, "#97bacb");
+  ctx.beginPath(); ctx.arc(L / 2, H / 2, R, 0, 7); ctx.fillStyle = fond; ctx.fill();
+  const liste = presents(etat.an);
+  ctx.lineJoin = "round";
+  for (const t of liste) { ctx.beginPath(); chemin(geo(t)); ctx.fillStyle = etat.peindre(t); ctx.fill(); ctx.strokeStyle = "#7b7264"; ctx.lineWidth = .6; ctx.stroke(); }
+  for (const t of liste) if (etat.contour.has(t.c)) { ctx.beginPath(); chemin(geo(t)); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.6; ctx.stroke(); }
+  if (etat.points) for (const p of etat.points) if (visible([p.lon, p.lat])) { const [x, y] = proj([p.lon, p.lat]); ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fillStyle = AN60; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
+  for (const n of etat.noms) if (visible(n.lieu)) { const [x, y] = proj(n.lieu); ecrire(n.texte, x, y, n.taille); }
+}
+const visible = (p) => d3.geoDistance(p, [-vue.rot[0], -vue.rot[1]]) < 1.35;
+const redessiner = () => { attente ||= requestAnimationFrame(dessiner); };
+let vol = null;
+function aller(cible) {
+  vol?.stop(); const a = { ...vue, rot: [...vue.rot] }, dl = ((cible.rot[0] - a.rot[0] + 540) % 360) - 180;
+  const poser = (k) => { vue = { rot: [a.rot[0] + dl * k, a.rot[1] + (cible.rot[1] - a.rot[1]) * k], zoom: a.zoom + (cible.zoom - a.zoom) * k }; redessiner(); };
+  if (doux) return poser(1);
+  vol = d3.timer((t) => { const k = Math.min(1, t / 900); poser(d3.easeCubicInOut(k)); if (k === 1) vol.stop(); });
+}
+const montrer = (e) => { etat = { an: 2019, peindre: () => PAPIER, noms: [], contour: new Set(), ...e }; redessiner(); };
+const taille = new ResizeObserver(() => { L = toile.clientWidth; H = toile.clientHeight; const r = devicePixelRatio || 1; toile.width = L * r; toile.height = H * r; dessiner(); });
+taille.observe(toile);
+
+let doigt = null, auToucher = null;
+toile.addEventListener("pointerdown", (e) => { doigt = { x: e.clientX, y: e.clientY, rot: [...vue.rot], loin: false }; toile.setPointerCapture(e.pointerId); });
+toile.addEventListener("pointermove", (e) => {
+  if (!doigt) return; const dx = e.clientX - doigt.x, dy = e.clientY - doigt.y;
+  if (Math.hypot(dx, dy) > 8) doigt.loin = true;
+  if (doigt.loin) { vol?.stop(); const k = 57 / proj.scale(); vue.rot = [doigt.rot[0] + dx * k, Math.max(-80, Math.min(80, doigt.rot[1] - dy * k))]; redessiner(); }
+});
+toile.addEventListener("pointerup", (e) => {
+  const d = doigt; doigt = null; if (!d || d.loin || !auToucher) return;
+  const b = toile.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+  if (Math.hypot(x - L / 2, y - H / 2) > proj.scale()) return;
+  const liste = presents(etat.an);
+  // Un doigt est large : on essaie autour du point si l'on tombe à côté d'un petit pays.
+  for (const [i, j] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]]) { const p = proj.invert([x + i, y + j]), t = p && liste.find((t) => d3.geoContains(geo(t), p)); if (t) return auToucher(t.c); }
+});
+toile.addEventListener("pointercancel", () => { doigt = null; });
+
+// ---- Écrans
+const ecran = (html, actions = {}) => { pan.innerHTML = html; pan.scrollTop = 0; for (const [s, f] of Object.entries(actions)) pan.querySelectorAll(s).forEach((b) => b.addEventListener("click", () => f(b))); };
+const etape = (n, total = 9) => { document.body.className = ""; $("fermer").hidden = false; $("annee").textContent = ""; auToucher = null; arreter(); $("pas").innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < n ? "fait" : ""}"></i>`).join(""); };
+const nomsDe = (cids, an) => presents(an).filter((t) => cids.includes(t.c)).map((t) => ({ texte: nomAfrique(t.c, an), lieu: centre(t), taille: 13 }));
+const cle = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+let marche = null; const arreter = () => { clearInterval(marche); marche = null; };
+
+// L'encre pâlit avec les jours, et plus lentement après chaque révision.
+const pale = (plus = 0) => { if (!mem.vu) return 1; const jours = (Date.now() - mem.vu) / 864e5 + plus; return Math.min(.85, jours / ((mem.fois || 1) * 9)); };
+const encre = (plus = 0) => (t) => { const c = mem.vu && t.af && vague(t.c); return c ? d3.interpolateRgb(c, PAPIER)(pale(plus)) : PAPIER; };
+
+function accueil() {
+  etape(0, 0); document.body.className = "accueil"; $("fermer").hidden = true;
+  montrer({ peindre: encre() }); aller(mem.vu ? { rot: [-18, -8], zoom: 1 } : MONDE);
+  ecran(`${mem.vu ? `<h1>L'Afrique est entrée dans ta mémoire</h1><p>Elle pâlira avec les jours. Une courte révision lui rend ses couleurs.</p><div class="rang"><button class="fort" id="b-revoir">Réviser, 3 questions</button><button id="b-refaire">Refaire la leçon</button><button id="b-vider">Vider ma carte</button></div>`
+    : `<h1>Ta carte du monde est vide</h1><p>Chaque chose que tu retiens la colore. Commence par l'Afrique : deux minutes, une seule date à garder.</p><div class="rang"><button class="fort" id="b-refaire">Commencer</button></div>`}
+    <h2>Une image par grande idée</h2><div class="images">${IMAGES.map((m, i) => `<button data-i="${i}" class="${m.lecon ? "prete" : ""}"><canvas width="420" height="280"></canvas>${m.titre}<small>${m.lecon ? "Leçon à essayer" : m.date}</small></button>`).join("")}</div>`,
+  { "#b-refaire": devine, "#b-revoir": () => quiz(REVISION, true), "#b-vider": () => { mem = {}; garder(); accueil(); }, "[data-i]": (b) => IMAGES[b.dataset.i].lecon ? devine() : image(IMAGES[b.dataset.i]) });
+  pan.querySelectorAll(".images canvas").forEach((c, i) => vignette(c, IMAGES[i]));
+}
+function vignette(c, m) {
+  const x = c.getContext("2d"), p = d3.geoNaturalEarth1(), chemin = d3.geoPath(p, x), [a, b, d, e] = m.cadre;
+  p.fitExtent([[0, 0], [420, 280]], { type: "MultiPoint", coordinates: [[a, b], [d, b], [a, e], [d, e]] });
+  x.fillStyle = "#b7d2de"; x.fillRect(0, 0, 420, 280);
+  for (const t of presents(m.an)) { x.beginPath(); chemin(geo(t)); x.fillStyle = m.peindre(t); x.fill(); x.strokeStyle = "#7b7264"; x.lineWidth = .7; x.stroke(); }
+  for (const q of m.points ?? []) { const [u, v] = p([q.lon, q.lat]); x.beginPath(); x.arc(u, v, 7, 0, 7); x.fillStyle = AN60; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke(); }
+}
+function image(m) {
+  etape(0, 0); montrer({ an: m.an, peindre: m.peindre, points: m.points }); aller(m.vue); $("annee").textContent = m.points || m.petrole ? "" : m.an;
+  ecran(`<h1>${m.phrase}</h1><p>${m.suite}</p><div class="rang"><button class="fort" id="b-retour">Revenir à ma carte</button></div><p class="petit">Seule l'image est prête. La leçon reste à écrire.</p>`, { "#b-retour": accueil });
+}
+
+// ---- La leçon : deviner, voir, faire glisser, garder une image, placer de mémoire.
+function devine() {
+  etape(1); aller(AFRIQUE); $("annee").textContent = "1945";
+  montrer({ an: 1945, peindre: (t) => (t.af ? "#fbf8ef" : VIDE) });
+  ecran(`<h1>En 1945, combien de pays d'Afrique sont indépendants ?</h1><p>Devine, même au hasard.</p><div class="rang choix"><button>4</button><button>15</button><button>30</button></div>`,
+    { ".choix button": (b) => vois(b.textContent) });
+}
+function vois(rep) {
+  etape(2); $("annee").textContent = "1945"; const libres = Object.keys(libre).filter((c) => libre[c] === 1945);
+  montrer({ an: 1945, peindre: (t) => { if (!t.af) return VIDE; const s = statut(t.c, 1945); return s ? PUISSANCES[s]?.[1] ?? GRIS : LIBRE; }, noms: nomsDe(libres, 1945), contour: new Set(libres) });
+  ecran(`<h1>${rep === "4" ? "Oui, quatre seulement" : "Quatre seulement"}</h1><p>Presque tout le reste est gouverné depuis l'Europe.</p><div class="cles">${cle(LIBRE, "Indépendant")}${Object.entries(PUISSANCES).filter(([k]) => k !== "325").map(([, [n, c]]) => cle(c, n)).join("")}</div><button class="fort" id="b-suite">Et ensuite ?</button>`, { "#b-suite": glisse });
+}
+function glisse() {
+  etape(3);
+  ecran(`<h1 id="titre-an">Fais glisser les années</h1><p id="noms">Regarde où la couleur sombre apparaît, et quand.</p><input type="range" id="curseur" min="1945" max="1990" value="1945" aria-label="Année"><div class="rang"><button id="b-lire">Lancer</button><button class="fort" id="b-suite">L'image à garder</button></div>`,
+    { "#b-suite": garde, "#b-lire": () => { if (marche) { arreter(); $("b-lire").textContent = "Lancer"; return; } if (+$("curseur").value >= 1990) $("curseur").value = 1945; $("b-lire").textContent = "Pause";
+      let repos = 0; marche = setInterval(() => { if (repos-- > 0) return; const a = +$("curseur").value + 1; $("curseur").value = a; poser(a); if (nouveaux(a).length) repos = a === 1960 ? 7 : 2; if (a >= 1990) { arreter(); $("b-lire").textContent = "Relancer"; } }, 380); } });
+  const nouveaux = (a) => Object.keys(libre).filter((c) => libre[c] === a && a > 1945 && c !== "585");
+  function poser(a) {
+    const n = nouveaux(a); $("annee").textContent = a;
+    montrer({ an: a, peindre: (t) => { if (!t.af) return VIDE; const s = statut(t.c, a); return s ? PUISSANCES[s]?.[1] ?? GRIS : n.includes(t.c) ? AN60 : LIBRE; }, contour: new Set(n), noms: n.length < 6 ? nomsDe(n, a) : [] });
+    if (n.length) { $("titre-an").textContent = n.length === 1 ? "Un pays devient indépendant" : `${n.length} pays deviennent indépendants`; $("noms").textContent = n.map((c) => nomAfrique(c, a)).sort((x, y) => x.localeCompare(y, "fr")).join(", "); }
+    else { $("titre-an").textContent = a === 1945 ? "Fais glisser les années" : "Rien ne change cette année"; $("noms").textContent = a === 1945 ? "Regarde où la couleur sombre apparaît, et quand." : ""; }
+  }
+  $("curseur").addEventListener("input", (e) => { arreter(); $("b-lire").textContent = "Lancer"; poser(+e.target.value); }); poser(1945);
+}
+function garde() {
+  etape(4); montrer({ an: 1990, peindre: (t) => (t.af ? vague(t.c) ?? "#fbf8ef" : VIDE), noms: [{ texte: "avant 1960", lieu: [18, 27], taille: 20 }, { texte: "1960", lieu: [14, 11], taille: 34 }, { texte: "après 1960", lieu: [24, -17], taille: 20 }] }); aller(AFRIQUE);
+  ecran(`<h1>Une seule date à garder : 1960</h1><p>Cette année-là, 17 pays d'un coup, surtout à l'ouest et au centre. Avant, c'est surtout le nord. Après, surtout l'est et le sud.</p><div class="cles">${cle(GRIS, "Déjà indépendant en 1945")}</div><button class="fort" id="b-suite">Cacher et essayer de mémoire</button><p class="petit">En blanc, le Sahara occidental : l'ONU le classe toujours parmi les territoires non autonomes.</p>`, { "#b-suite": () => quiz(QUESTIONS, false) });
+}
+const parAn = (f) => () => Object.keys(libre).filter((c) => f(libre[c]) && c !== "585");
+const QUESTIONS = [
+  { q: "Touche un pays devenu indépendant en 1960", ok: parAn((a) => a === 1960), suite: "1960 : l'ouest et le centre, 17 pays." },
+  { q: "Touche un pays déjà indépendant en 1945", ok: parAn((a) => a === 1945), suite: "Ils sont quatre : le Liberia, l'Égypte, l'Éthiopie et l'Afrique du Sud." },
+  { q: "Touche l'Algérie", ok: () => ["615"], suite: "Au nord, mais après 1960 : elle devient indépendante de la France en 1962. C'est l'exception à retenir." },
+  { q: "Touche l'Angola", ok: () => ["540"], suite: "Ancienne colonie du Portugal, indépendante en 1975, quinze ans après la grande vague." },
+];
+const REVISION = [
+  { q: "Touche un pays d'Afrique du Nord indépendant avant 1960", ok: () => ["600", "616", "620", "651", "625"], suite: "La Libye en 1951, puis le Maroc, la Tunisie et le Soudan en 1956. L'Égypte l'était déjà en 1945." },
+  { q: "Touche l'ancien Congo belge", ok: () => ["490"], suite: "C'est l'actuelle République démocratique du Congo, indépendante en 1960." },
+  { q: "Touche la Namibie", ok: () => ["565"], suite: "Gouvernée par l'Afrique du Sud, elle devient indépendante en 1990, trente ans après la grande vague." },
+];
+function quiz(liste, revision) {
+  const file = [...liste], total = liste.length; let faits = 0;
+  const muet = () => montrer({ an: 1990, peindre: (t) => (t.af ? "#fbf8ef" : VIDE) });
+  const poser = () => {
+    if (!file.length) { mem = { vu: Date.now(), fois: (mem.fois || 0) + 1 }; garder(); return fin(); }
+    const q = file.shift(), ok = q.ok(); etape((revision ? 0 : 4) + faits + 1, revision ? total + 1 : 9); muet(); aller(AFRIQUE);
+    ecran(`<h1>${q.q}</h1><p>${q.deja ? "Deuxième essai, sans aide." : "Aucun nom sur la carte : cherche dans ta mémoire."}</p><button id="b-sais">Je ne sais pas, montre-moi</button>`, { "#b-sais": () => reponse(null) });
+    auToucher = (c) => { if (D.afrique[c]) reponse(c); };
+    function reponse(c) {
+      auToucher = null; const bon = ok.includes(c); if (bon) faits++; else file.push({ ...q, deja: true });
+      montrer({ an: 1990, peindre: (t) => (!t.af ? VIDE : ok.includes(t.c) ? vague(t.c) : t.c === c ? "#d8d0bf" : "#fbf8ef"), contour: new Set(c ? [c] : ok), noms: [...nomsDe(ok.length < 6 ? ok : bon ? [c] : [], 1990), ...(c && !bon ? nomsDe([c], 1990) : [])] });
+      ecran(`<h1>${bon ? `Oui, ${nomAfrique(c, 1990)}` : c ? `Tu as touché ce pays : ${nomAfrique(c, 1990)}` : "Regarde bien où c'est"}</h1><p>${q.suite}${bon ? "" : " La question reviendra tout à l'heure."}</p><button class="fort" id="b-suite">Continuer</button>`, { "#b-suite": poser });
+    }
+  };
+  poser();
+}
+function fin() {
+  etape(9); montrer({ peindre: encre() }); aller({ rot: [-18, -8], zoom: 1 }); let futur = false;
+  ecran(`<h1>L'Afrique se colore sur ta carte</h1><p id="p-fin">Tu as retrouvé chaque réponse de mémoire. C'est cet effort qui fait retenir, plus que de relire.</p><div class="rang"><button id="b-futur">Voir ma carte dans 8 jours</button><button class="fort" id="b-retour">Terminer</button></div>`,
+    { "#b-retour": accueil, "#b-futur": (b) => { futur = !futur; montrer({ peindre: encre(futur ? 8 : 0) }); b.textContent = futur ? "Revenir à aujourd'hui" : "Voir ma carte dans 8 jours"; $("p-fin").textContent = futur ? "Sans révision, la couleur s'en va, comme le souvenir. Trois questions la font revenir, et elle tient plus longtemps à chaque fois." : "Tu as retrouvé chaque réponse de mémoire. C'est cet effort qui fait retenir, plus que de relire."; } });
+}
+$("fermer").addEventListener("click", accueil);
+
+let IMAGES = [];
+d3.json("donnees.json").then((d) => {
+  D = d;
+  for (const [c, l] of Object.entries(D.afrique)) { const e = l.find((e) => !e[2]); if (e) libre[c] = e[0]; }
+  const URSS = new Set(["365", "359", "366", "367", "368", "369", "370", "371", "372", "373", "701", "702", "703", "704", "705"]), teintes = ["#c2452d", "#dca03a", "#2f6299", "#1f6b66", "#8d6aa8", "#7f9d4e", "#d98a63"];
+  const urss = (t) => (t.c === "365" ? "#c98f86" : URSS.has(t.c) ? teintes[+t.c % 7] : PAPIER);
+  const CAMPS = { otan: "#6f95c4", allie: "#b3c9de", communiste: "#cc7166" }, gros = new Set(D.petrole.cids), large = [-120, 62, 150, -42];
+  IMAGES = [
+    { titre: "L'Afrique devient indépendante", lecon: true, an: 1990, cadre: [-35, 36, 68, -33], peindre: (t) => vague(t.c) ?? PAPIER },
+    { titre: "Le monde des empires", date: "1945", an: 1945, cadre: large, vue: { rot: [-50, -12], zoom: 1 }, peindre: (t) => (t.k1945 === "colonie" ? AVANT : PAPIER), phrase: "En 1945, une grande partie du monde est encore colonisée", suite: "En ocre, les colonies et les autres territoires dépendants. Fais tourner le globe pour voir jusqu'où ils vont." },
+    { titre: "Le monde coupé en deux", date: "1962", an: 1962, cadre: large, vue: { rot: [-30, -40], zoom: 1 }, peindre: (t) => CAMPS[t.k1962] ?? PAPIER, phrase: "En 1962, deux blocs se font face", suite: "En bleu, les États-Unis et leurs alliés. En rouge, les pays communistes. Beaucoup de pays ne sont ni l'un ni l'autre." },
+    { titre: "L'URSS se défait", date: "1991", an: 1991, cadre: [15, 72, 100, 36], vue: { rot: [-62, -50], zoom: 1.5 }, peindre: urss, phrase: "En 1991, un pays disparaît, quinze le remplacent", suite: "L'URSS (Union des républiques socialistes soviétiques) était le plus vaste pays du monde. La Russie, en rose, en garde la plus grande part." },
+    { titre: "Qui a le pétrole ?", date: "Géographie", an: 2019, petrole: 1, cadre: large, vue: { rot: [-48, -25], zoom: 1 }, peindre: (t) => (gros.has(t.c) ? "#6b4526" : PAPIER), phrase: `Dix pays produisent ${D.petrole.part} % du pétrole`, suite: `En brun, les dix premiers producteurs de ${D.petrole.annee}. Source : EIA, l'agence américaine de l'énergie.` },
+    { titre: "Les portes de la mer", date: "Géographie", an: 2019, cadre: large, vue: { rot: [-55, -15], zoom: 1 }, points: D.detroits, peindre: () => PAPIER, phrase: "Une grande part du pétrole voyage par quelques passages", suite: `Les points rouges : ${D.detroits.map((x) => x.nom[0].toLowerCase() + x.nom.slice(1)).join(", ")}.` },
+  ];
+  accueil();
+}).catch((e) => { ecran("<h1>La carte n'a pas pu se charger</h1><p>Vérifie ta connexion, puis recharge la page.</p>"); console.error(e); });
+}
+</script>
+</body>
+</html>
