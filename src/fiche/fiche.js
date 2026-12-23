@@ -35,7 +35,7 @@ function sources(liste) {
 function bouton(attribut, legende, libelle) {
   return libelle
     ? `<button ${attribut}><small>${legende}</small>${libelle}</button>`
-    : `<button disabled><small>${legende}</small>—</button>`;
+    : `<button disabled><small>${legende}</small>aucune</button>`;
 }
 
 export function ficheAccueil(fils) {

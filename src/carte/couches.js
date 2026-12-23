@@ -1,18 +1,21 @@
-// Style MapLibre de la map : un atlas sobre. Océan, terres, pays de l'époque (CShapes) en couleurs politiques douces,
-// relief ombré, lacs et fleuves, frontières, puis les noms (mers, reliefs, fleuves, États, villes, pays) et, par-dessus,
-// les événements. Tout vient du site lui-même : données, tuiles du relief et polices des noms (aucun service extérieur).
+// Style MapLibre de la map : un atlas sobre. Les pays de l'époque (CShapes) en couleurs politiques douces, le relief ombré,
+// puis la mer et ses fonds, posés par-dessus : c'est elle qui découpe les côtes, nettes et les mêmes pour tous les tracés.
+// Ensuite lacs et fleuves, frontières à liseré, noms (mers, reliefs, fleuves, États, villes, pays) et, par-dessus, les
+// événements. Tout vient du site lui-même : données, tuiles du relief et polices des noms (aucun service extérieur).
 
 const vide = () => ({ type: "geojson", data: { type: "FeatureCollection", features: [] } });
 const RIEN = ["==", ["get", "cid"], "__aucun__"]; // aucun tracé tant qu'une année n'est pas choisie
 const NATURAL_EARTH = "Natural Earth (domaine public)";
-const POLICE = { normale: ["Noto Sans Regular"], moyenne: ["Noto Sans Medium"], italique: ["Noto Sans Italic"] };
+const POLICE = { normale: ["Noto Sans Regular"], moyenne: ["Noto Sans Medium"], italique: ["Source Serif Italic"], pays: ["Source Serif Semibold"], oceans: ["Source Serif Semibold Italic"] };
 const selonZoom = (...paires) => ["interpolate", ["linear"], ["zoom"], ...paires];
 
 // Les couches qu'on allume ou éteint dans le panneau « Couches » ; la clé est celle des préférences. « sources » : les
 // fichiers de données de la couche (chemins relatifs au site), téléchargés seulement quand on l'allume (chargement.js).
 const fichierGeo = (nom) => `donnees/geo/${nom}.geojson`;
 export const COUCHES_OPTIONNELLES = [
-  { id: "relief", libelle: "Relief", groupe: "Fond", couches: ["relief"] },
+  { id: "relief", libelle: "Relief ombré", groupe: "Fond", couches: ["relief"] },
+  { id: "fondsMarins", libelle: "Fonds marins", groupe: "Fond", couches: ["fonds-marins"] },
+  { id: "quadrillage", libelle: "Méridiens, tropiques, équateur", groupe: "Fond", couches: ["quadrillage", "lignes-nommees", "lignes-noms"] },
   {
     id: "hydrographie", libelle: "Fleuves et lacs", groupe: "Repères", couches: ["lacs", "fleuves", "fleuves-petits", "lacs-noms", "fleuves-noms"],
     sources: { lacs: fichierGeo("lacs"), fleuves: fichierGeo("fleuves") },
@@ -40,11 +43,11 @@ export const COUCHES_OPTIONNELLES = [
     id: "mines", libelle: "Mines d'or, de cuivre, de fer, de nickel", groupe: "Énergie",
     couches: ["mines-2", "mines-1", "mines-noms"], sources: { mines: "donnees/mineraux/mines.geojson" },
   },
-  { id: "evenements", libelle: "Événements et fils", groupe: "Thèmes", couches: ["evenements", "numeros"] },
+  { id: "evenements", libelle: "Événements et fils", groupe: "Thèmes", couches: ["evenements-lueur", "evenements", "numeros"] },
 ];
 
 // Couleur des pays : « atlas » (carte politique, voisins de couleurs différentes), « camps » (guerre froide), « aucune »,
-// ou la production de l'année : « petrole », « gaz », « charbon » (thème énergie).
+// « physique » (altitudes : les pays deviennent transparents), ou la production de l'année : « petrole », « gaz », « charbon » (thème énergie).
 export function remplissagePays(c, mode) {
   if (mode === "camps") {
     return [
@@ -54,6 +57,7 @@ export function remplissagePays(c, mode) {
     ];
   }
   if (mode === "aucune") return c.terre;
+  if (mode === "physique") return "rgba(0, 0, 0, 0)";
   // Les minerais partagent une même gamme (vert-de-gris) ; la classe vient du rang du pays.
   const energie = { petrole: "Petrole", gaz: "Gaz", charbon: "Charbon" }[mode]
     ?? (["lithium", "cobalt", "nickel", "cuivre", "terres-rares", "graphite", "fer", "or"].includes(mode) ? "Minerai" : null);
@@ -64,16 +68,25 @@ export function remplissagePays(c, mode) {
   return ["match", ["get", "teinte"], 0, c.pays0, 1, c.pays1, 2, c.pays2, 3, c.pays3, 4, c.pays4, 5, c.pays5, c.terre];
 }
 
+// Le liseré de couleur le long des frontières : seulement sur la carte politique, où il reprend la teinte du pays.
+export const opaciteLisere = (mode) => (mode === "atlas" ? 0.6 : 0);
+
 // Les gisements d'un rang (1 : les 100 plus gros, 2 : les 1 000 suivants, 3 : les autres) déjà découverts à l'année
 // donnée (aucun tant que l'année n'est pas choisie).
 export const filtreGisements = (rang, annee) => ["all", ["==", ["get", "rang"], rang], ["<=", ["get", "apparition"], annee ?? -1]];
 const ZOOM_DES_GISEMENTS = { 1: 0, 2: 2.6, 3: 4.2 };
 
-export function styleDeLaMap(c, { base, projection = "globe" }) {
+export function styleDeLaMap(c, { base, projection = "globe", finesse = 1 }) {
+  // Sur un écran fin (téléphone), les tuiles s'affichent deux fois plus petites : le relief garde toute sa netteté.
+  const tileSize = finesse > 1.4 ? 128 : 256;
+  const tuiles = (jeu, maxzoom, attribution) => ({ type: "raster", tiles: [`${base}${jeu}/{z}/{x}/{y}.webp`], tileSize, maxzoom, attribution });
+  const ALTITUDES = "Altitudes et fonds marins : ETOPO1 (NOAA), GMTED2010 (USGS), domaine public";
   const geo = (fichier) => ({ type: "geojson", data: `${base}${fichierGeo(fichier)}`, attribution: NATURAL_EARTH });
   // Les sources des couches optionnelles naissent vides : la carte les remplit quand on allume la couche.
-  const aLaDemande = () => ({ ...vide(), attribution: NATURAL_EARTH });
-  const halo = { "text-halo-color": c.halo, "text-halo-width": 1.3, "text-halo-blur": 0.4 };
+  const aLaDemande = () => ({ ...vide(), generateId: true, attribution: NATURAL_EARTH });
+  const halo = { "text-halo-color": c.halo, "text-halo-width": 1.4, "text-halo-blur": 0.8 };
+  // Près du bord du globe, un nom s'efface au lieu de déborder dans le vide (carte.js pose « bord » : 0 à 1).
+  const auBord = ["coalesce", ["feature-state", "bord"], 1];
 
   // Une couche de noms : texte, police, taille, couleur, et ce qui varie d'une couche à l'autre.
   const noms = (id, source, { minzoom = 0, filtre, police, taille, couleur, majuscules = false, espacement = 0, layout = {}, paint = {} }) => ({
@@ -89,7 +102,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       "text-padding": 3,
       ...layout,
     },
-    paint: { "text-color": couleur, ...halo, ...paint },
+    paint: { "text-color": couleur, "text-opacity": auBord, "icon-opacity": auBord, ...halo, ...paint },
   });
   const classe = (k) => ["==", ["get", "classe"], k];
   // Taille du pictogramme d'un gisement (1 = 32 pixels) et écart de son nom, selon la racine de la production.
@@ -106,12 +119,12 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
     },
   });
   const pays = (k, minzoom, taille) => noms(`pays-noms-${k}`, "pays-noms", {
-    minzoom, filtre: classe(k), police: POLICE.moyenne, taille, couleur: c.etiquettePays, majuscules: true, espacement: 0.1,
+    minzoom, filtre: classe(k), police: POLICE.pays, taille, couleur: c.etiquettePays, majuscules: true, espacement: 0.13,
     layout: { "symbol-sort-key": ["get", "ordre"], "text-max-width": 7 },
   });
   const mers = (k, minzoom, taille, majuscules, espacement) => noms(`mers-${k}`, "mers", {
-    minzoom, filtre: classe(k), police: POLICE.italique, taille, couleur: c.etiquetteMer, majuscules, espacement,
-    layout: { "symbol-sort-key": ["get", "zmin"] }, paint: { "text-halo-color": c.ocean, "text-halo-width": 0.8 },
+    minzoom, filtre: classe(k), police: k === 1 ? POLICE.oceans : POLICE.italique, taille, couleur: c.etiquetteMer, majuscules, espacement,
+    layout: { "symbol-sort-key": ["get", "zmin"] }, paint: { "text-halo-color": c.haloMer, "text-halo-width": 1.2, "text-halo-blur": 1 },
   });
   const reliefs = (k, minzoom, taille) => noms(`reliefs-${k}`, "reliefs", {
     minzoom, filtre: classe(k), police: POLICE.italique, taille, couleur: c.etiquetteRelief, majuscules: true, espacement: 0.2,
@@ -124,10 +137,16 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
     sky: { "atmosphere-blend": 0 },
     glyphs: `${base}glyphs/{fontstack}/{range}.pbf`,
     sources: {
-      terres: geo("terres"),
+      oceans: geo("oceans"),
+      cotes: vide(),
+      "frontieres-terrestres": vide(),
+      quadrillage: vide(),
+      glaces: geo("glaces"),
+      "fonds-marins": tuiles("fonds-marins", 5, ALTITUDES),
+      altitudes: tuiles("altitudes", 5, ALTITUDES),
       frontieres: { ...vide(), attribution: "Frontières de l'époque : CShapes 2.0 (ETH Zurich), CC BY-NC-SA 4.0" },
       actuelles: aLaDemande(),
-      relief: { type: "raster", tiles: [`${base}relief/{z}/{x}/{y}.webp`], tileSize: 256, maxzoom: 6, attribution: NATURAL_EARTH },
+      relief: tuiles("relief", 6, NATURAL_EARTH),
       lacs: aLaDemande(),
       fleuves: aLaDemande(),
       subdivisions: aLaDemande(),
@@ -136,7 +155,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       sommets: aLaDemande(),
       mers: aLaDemande(),
       villes: aLaDemande(),
-      "pays-noms": vide(),
+      "pays-noms": { ...vide(), generateId: true },
       zones: vide(),
       selection: vide(),
       arcs: vide(),
@@ -147,11 +166,35 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       mines: { ...vide(), attribution: "Mines : Jasansky et al., base ouverte des mines (2023), CC BY 4.0" },
     },
     layers: [
-      { id: "fond", type: "background", paint: { "background-color": c.ocean } },
-      { id: "terres", type: "fill", source: "terres", paint: { "fill-color": c.terre } },
+      { id: "fond", type: "background", paint: { "background-color": c.terre } },
+      { id: "altitudes", type: "raster", source: "altitudes", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } },
+      // Un pays un peu gonflé sous les autres : il comble les vides entre son tracé et la vraie côte. La mer recouvre
+      // ce qui dépasse, et les remplissages ce qui mord sur un voisin.
+      { id: "pays-debord", type: "line", source: "frontieres", filter: RIEN, layout: { "line-join": "round" }, paint: { "line-color": remplissagePays(c, "atlas"), "line-width": selonZoom(1, 3, 4, 9, 7, 44) } },
       { id: "pays-remplissage", type: "fill", source: "frontieres", filter: RIEN, paint: { "fill-color": remplissagePays(c, "atlas") } },
       { id: "pays-colonies", type: "fill", source: "frontieres", filter: RIEN, paint: { "fill-pattern": "hachure", "fill-opacity": 0.55 } },
+      { id: "glaces", type: "fill", source: "glaces", paint: { "fill-color": c.glace, "fill-opacity": 0.92 } },
       { id: "relief", type: "raster", source: "relief", paint: { "raster-opacity": Number(c.reliefOpacite), "raster-fade-duration": 0 } },
+      {
+        id: "pays-lisere", type: "line", source: "frontieres-terrestres", filter: RIEN, layout: { "line-join": "round" },
+        paint: {
+          "line-color": ["match", ["get", "teinte"], ...[0, 1, 2, 3, 4, 5].flatMap((k) => [k, c[`lisere${k}`]]), c.frontiere],
+          "line-width": selonZoom(1, 1.4, 4, 3.4, 7, 7), "line-offset": selonZoom(1, 0.7, 4, 1.7, 7, 3.5), "line-opacity": opaciteLisere("atlas"),
+        },
+      },
+      // Sous la mer, pour que leurs contours s'arrêtent à la côte : les tracés apparus dans l'année, les pays d'un
+      // événement, le pays touché.
+      { id: "pays-nouveaux", type: "fill", source: "frontieres", filter: RIEN, paint: { "fill-color": c.nouveau, "fill-opacity": 0.1 } },
+      { id: "pays-nouveaux-contour", type: "line", source: "frontieres", filter: RIEN, layout: { "line-join": "round" }, paint: { "line-color": c.nouveau, "line-width": selonZoom(1, 2.6, 6, 6) } },
+      { id: "zones", type: "fill", source: "zones", paint: { "fill-color": c.accent, "fill-opacity": 0.15, "fill-outline-color": c.accent } },
+      { id: "selection-contour", type: "line", source: "selection", layout: { "line-join": "round" }, paint: { "line-color": c.encre, "line-width": selonZoom(1, 2, 6, 3.6) } },
+      { id: "pays-choisi", type: "fill", source: "frontieres", filter: RIEN, paint: { "fill-color": c.accent, "fill-opacity": 0.14 } },
+      { id: "pays-choisi-contour", type: "line", source: "frontieres", filter: RIEN, layout: { "line-join": "round" }, paint: { "line-color": c.accent, "line-width": selonZoom(1, 2.4, 6, 4.5) } },
+
+      { id: "mer", type: "fill", source: "oceans", paint: { "fill-color": c.ocean } },
+      { id: "fonds-marins", type: "raster", source: "fonds-marins", paint: { "raster-fade-duration": 0 } },
+      { id: "quadrillage", type: "line", source: "quadrillage", filter: ["==", ["get", "nature"], "grille"], paint: { "line-color": c.quadrillage, "line-width": 0.6, "line-opacity": 0.28 } },
+      { id: "lignes-nommees", type: "line", source: "quadrillage", filter: ["==", ["get", "nature"], "nommee"], paint: { "line-color": c.quadrillage, "line-width": 0.9, "line-opacity": 0.55, "line-dasharray": [5, 3] } },
       { id: "lacs", type: "fill", source: "lacs", paint: { "fill-color": c.lac, "fill-outline-color": c.fleuve } },
       {
         id: "fleuves", type: "line", source: "fleuves", filter: ["<=", ["get", "rang"], 4],
@@ -162,14 +205,14 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
         id: "fleuves-petits", type: "line", source: "fleuves", minzoom: 3.5, filter: [">", ["get", "rang"], 4],
         layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": c.fleuve, "line-width": selonZoom(3.5, 0.4, 7, 0.9) },
       },
-      { id: "terres-contour", type: "line", source: "terres", paint: { "line-color": c.cote, "line-width": selonZoom(1, 0.4, 6, 0.9) } },
+      { id: "cote-lueur", type: "line", source: "cotes", minzoom: 2, paint: { "line-color": c.halo, "line-width": selonZoom(2, 1.5, 7, 7), "line-blur": selonZoom(2, 1.5, 7, 6), "line-opacity": 0.45 } },
+      { id: "cote", type: "line", source: "cotes", layout: { "line-join": "round" }, paint: { "line-color": c.cote, "line-width": selonZoom(1, 0.45, 6, 1) } },
       { id: "subdivisions", type: "line", source: "subdivisions", minzoom: 2.4, paint: { "line-color": c.subdivision, "line-width": selonZoom(2.4, 0.4, 7, 0.9), "line-dasharray": [4, 2] } },
-      { id: "pays-contour", type: "line", source: "frontieres", filter: RIEN, paint: { "line-color": c.frontiere, "line-width": selonZoom(1, 0.5, 6, 1.3) } },
+      { id: "pays-contour", type: "line", source: "frontieres-terrestres", filter: RIEN, layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": c.frontiere, "line-width": selonZoom(1, 0.55, 6, 1.4) } },
       { id: "frontieres-actuelles", type: "line", source: "actuelles", paint: { "line-color": c.frontiereActuelle, "line-width": 0.7, "line-dasharray": [2, 2] } },
-      { id: "zones", type: "fill", source: "zones", paint: { "fill-color": c.accent, "fill-opacity": 0.15, "fill-outline-color": c.accent } },
-      { id: "selection-contour", type: "line", source: "selection", paint: { "line-color": c.encre, "line-width": 1.6 } },
-      { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": c.encre, "line-width": 1.3, "line-opacity": 0.8 } },
-      { id: "trace-fil", type: "line", source: "trace", paint: { "line-color": ["get", "couleur"], "line-width": 1.2, "line-opacity": 0.7, "line-dasharray": [1, 2] } },
+      { id: "arcs-lueur", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": c.halo, "line-width": 4.5, "line-opacity": 0.7, "line-blur": 1 } },
+      { id: "arcs", type: "line", source: "arcs", layout: { "line-cap": "round" }, paint: { "line-color": c.encre, "line-width": 1.8, "line-opacity": 0.9 } },
+      { id: "trace-fil", type: "line", source: "trace", paint: { "line-color": ["get", "couleur"], "line-width": 1.8, "line-opacity": 0.85, "line-dasharray": [1, 1.6] } },
 
       // Thème énergie : les gisements, du rang 3 (dessous, de près seulement) au rang 1 (dessus, toujours). Chacun est un
       // pictogramme (goutte : pétrole, flamme : gaz, les deux : gisement mixte, dessinés dans carte.js) dont la taille
@@ -203,12 +246,16 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
         layout: { "icon-image": "losange-detroit", "icon-size": selonZoom(1, 0.85, 6, 1.15), "icon-allow-overlap": true, "icon-ignore-placement": true },
       },
 
-      mers(3, 4, 10.5, false, 0.05),
-      mers(2, 2.2, selonZoom(2, 10.5, 6, 13), false, 0.08),
-      mers(1, 0, selonZoom(0, 11, 4, 15), true, 0.35),
-      reliefs(3, 4.5, 9.5),
-      reliefs(2, 3, selonZoom(3, 9.5, 6, 11.5)),
-      reliefs(1, 1.4, selonZoom(1.4, 9.5, 5, 12.5)),
+      noms("lignes-noms", "quadrillage", {
+        minzoom: 1.6, filtre: ["==", ["get", "nature"], "nommee"], police: POLICE.italique, taille: selonZoom(1.6, 10, 6, 12), couleur: c.quadrillage, espacement: 0.06,
+        layout: { "symbol-placement": "line", "symbol-spacing": 420, "text-offset": [0, -0.7] }, paint: { "text-halo-color": c.haloMer, "text-halo-width": 0.8 },
+      }),
+      mers(3, 4, 12, false, 0.04),
+      mers(2, 2.2, selonZoom(2, 12, 6, 15), false, 0.07),
+      mers(1, 0, selonZoom(0, 11, 4, 17), true, 0.32),
+      reliefs(3, 4.5, 10.5),
+      reliefs(2, 3, selonZoom(3, 10.5, 6, 12.5)),
+      reliefs(1, 1.4, selonZoom(1.4, 10.5, 5, 13.5)),
       noms("sommets", "sommets", {
         minzoom: 5.5, police: POLICE.normale, taille: 10, couleur: c.etiquetteRelief,
         layout: {
@@ -228,7 +275,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
           "symbol-sort-key": ["-", 0, ["get", "taille"]],
         },
       }),
-      noms("lacs-noms", "lacs", { minzoom: 4.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10, couleur: c.etiquetteFleuve }),
+      noms("lacs-noms", "lacs", { minzoom: 4.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 11, couleur: c.etiquetteFleuve }),
       noms("subdivisions-noms", "subdivisions-noms", {
         minzoom: 3.4, police: POLICE.normale, taille: selonZoom(3.4, 9, 7, 11.5), couleur: c.etiquetteSubdivision, majuscules: true, espacement: 0.08,
       }),
@@ -237,7 +284,7 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
       // Les noms des fleuves passent avant ceux des États et des petites villes : les fleuves sont sinueux, il leur faut
       // la place libre (angle de 60° toléré entre deux lettres).
       noms("fleuves-noms", "fleuves", {
-        minzoom: 3.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 10.5, couleur: c.etiquetteFleuve, espacement: 0.05,
+        minzoom: 3.5, filtre: ["has", "nom"], police: POLICE.italique, taille: 12, couleur: c.etiquetteFleuve, espacement: 0.05,
         layout: { "symbol-placement": "line", "symbol-spacing": 300, "text-max-angle": 60 },
       }),
       noms("detroits-noms", "detroits", {
@@ -245,11 +292,12 @@ export function styleDeLaMap(c, { base, projection = "globe" }) {
         layout: { "text-anchor": "top", "text-offset": [0, 0.9], "text-max-width": 9 },
       }),
       villes(1, 1.8, selonZoom(1.8, 10.5, 7, 13)),
-      pays(4, 4.2, selonZoom(4.2, 9, 7, 11.5)),
-      pays(3, 2.8, selonZoom(2.8, 9, 7, 12.5)),
-      pays(2, 1.6, selonZoom(1.6, 9.5, 7, 14)),
-      pays(1, 0, selonZoom(0, 10, 7, 16)),
+      pays(4, 4.2, selonZoom(4.2, 9.5, 7, 13)),
+      pays(3, 2.8, selonZoom(2.8, 9.5, 7, 14)),
+      pays(2, 1, selonZoom(1, 9.5, 7, 17)),
+      pays(1, 0, selonZoom(0, 10, 3, 13, 7, 21)),
 
+      { id: "evenements-lueur", type: "circle", source: "evenements", paint: { "circle-radius": ["+", ["get", "rayon"], ["case", ["get", "choisi"], 9, 4]], "circle-color": ["get", "couleur"], "circle-opacity": ["*", ["get", "opacite"], 0.22] } },
       {
         id: "evenements", type: "circle", source: "evenements",
         paint: {

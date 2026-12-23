@@ -11,31 +11,50 @@
 :root {
   /* Interface */
   --fond: #f6f4ef;
+  --fond-bord: #e9e4d8;
   --panneau: #fbfaf7;
   --ligne: #dcd7cc;
   --texte: #1f2328;
   --texte-doux: #5e656e;
   --accent: #24527a;
   --encre: #22313f;
+  --voile: rgba(251, 250, 247, .9);   /* fond des cartouches posés sur la carte */
+  --survol: #ece8de;
+  --frise-trait: #c2bbad;
+  --frise-barre: #d9a994;
+  --rayon: 8px;
+  --ombre: 0 0 0 1px rgba(60, 50, 30, .08), 0 2px 10px rgba(40, 45, 50, .1);
+  --ombre-forte: 0 10px 34px rgba(30, 38, 46, .2);
 
   /* Carte : eaux, terres, traits */
-  --ocean: #cddce6;
-  --lac: #cddce6;
-  --terre: #efece4;
-  --cote: #96afc0;
-  --fleuve: #6a9cc0;
-  --frontiere: #857f74;
+  --ocean: #d6e6eb;            /* la mer près des côtes ; les profondeurs viennent des tuiles « fonds-marins » */
+  --halo-mer: #c3d8e3;
+  --lac: #c3dbe6;
+  --terre: #efe9dc;
+  --glace: #f8fafb;
+  --cote: #55809b;
+  --fleuve: #5f96bb;
+  --frontiere: #6f675b;
   --frontiere-actuelle: #6a655c;
-  --subdivision: #aaa498;
-  --relief-opacite: 0.55;
+  --subdivision: #a39b8b;
+  --quadrillage: #3f6d8c;
+  --nouveau: #b4502f;          /* les tracés apparus dans l'année affichée */
+  --relief-opacite: 0.62;
 
   /* Carte politique : six couleurs douces, deux pays voisins n'ont jamais la même */
-  --pays-0: #eadfc2;
-  --pays-1: #dbe5c9;
-  --pays-2: #ecd9d2;
-  --pays-3: #d9e1ea;
-  --pays-4: #f0e7bf;
-  --pays-5: #e1d8e8;
+  --pays-0: #efdcb4;
+  --pays-1: #d3e0b4;
+  --pays-2: #efc9ae;
+  --pays-3: #c6dccb;
+  --pays-4: #f4e9b4;
+  --pays-5: #dccbe0;
+  /* Le liseré intérieur des frontières : la même teinte, plus soutenue */
+  --lisere-0: #d3ab59;
+  --lisere-1: #9dba64;
+  --lisere-2: #d98f62;
+  --lisere-3: #7fb091;
+  --lisere-4: #dcc044;
+  --lisere-5: #b08fbc;
 
   /* Thème « camps de la guerre froide » */
   --camp-otan: #7d9fc4;
@@ -79,13 +98,13 @@
   --minerai-nickel: #4c7064;
 
   /* Noms sur la carte */
-  --etiquette-pays: #2c3036;
+  --etiquette-pays: #262b33;
   --etiquette-ville: #2c3036;
   --etiquette-subdivision: #7a7466;
-  --etiquette-mer: #44708f;
-  --etiquette-fleuve: #3b74a0;
-  --etiquette-relief: #6f5d45;
-  --halo: #ffffff;
+  --etiquette-mer: #2f5f82;
+  --etiquette-fleuve: #2a6694;
+  --etiquette-relief: #6b4f32;
+  --halo: #fffdf6;
 
   /* Fils : une couleur sobre par fil, reprise dans le champ « couleur » de contenu/fils/<id>.md */
   --fil-1: #8a6a2c;

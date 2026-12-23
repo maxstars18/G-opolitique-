@@ -6,6 +6,7 @@ import { urlPictogramme, urlSymboleMinerai, SYMBOLES_MINERAIS } from "../carte/p
 import { COUCHES_OPTIONNELLES } from "../carte/couches.js";
 import { zoomPourSurface } from "../carte/etiquettes.js";
 import { creerFrise } from "../frise/frise.js";
+import { changementsParAnnee, nombreDeChangements } from "../monde/changements.js";
 import { ficheEvenement, ficheVueEnsemble, ficheBilan, echapper, ficheGisement, ficheDetroit, ficheMine } from "../fiche/fiche.js";
 import { campA, nomA } from "../monde/etat.js";
 import { sequenceDuFil, ouvrirFil, quitterFil, pas, selectionner, filsEnCours, zoomDuFil, centreDuFil } from "../fils/navigation.js";
@@ -26,6 +27,10 @@ const stockage = (() => {
   try { return window.localStorage; } catch { return null; }
 })();
 const surTelephone = () => window.matchMedia("(max-width: 720px)").matches;
+const CHEVRON = {
+  gauche: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>`,
+  droite: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>`,
+};
 const CAMPS_GEOPOLITIQUES = ["otan", "allie", "communiste"];
 
 async function demarrer() {
@@ -35,6 +40,7 @@ async function demarrer() {
   ]);
   const parId = new Map(contenu.evenements.map((e) => [e.id, e]));
   const filParId = new Map(contenu.fils.map((f) => [f.id, f]));
+  const changements = changementsParAnnee(frontieres, contenu, PREMIERE_ANNEE, ANNEE_COURANTE);
   const couleurs = lireCouleurs();
   const preferences = lirePreferences(stockage);
   const etat = creerEtat({
@@ -46,7 +52,7 @@ async function demarrer() {
   const dom = {
     entete: document.querySelector(".entete"), annee: $("annee"), filsEnCours: $("fils-en-cours"), barreFil: $("barre-fil"),
     legende: $("legende"), infobulle: $("infobulle"), couches: $("panneau-couches"), fiche: $("panneau-fiche"),
-    boutonCouches: $("bouton-couches"), lecture: $("lecture"), aujourdhui: $("aujourdhui"), recherche: $("recherche"), listeLieux: $("liste-lieux"),
+    boutonCouches: $("bouton-couches"), lecture: $("lecture"), aujourdhui: $("aujourdhui"), recherche: $("recherche"), resultats: $("resultats"), nouveaux: $("nouveaux"),
   };
   const modifierCouches = (partiel) => ({ couches: { ...etat.lire().couches, ...partiel } });
 
@@ -164,7 +170,7 @@ async function demarrer() {
     surSurvolPays: survolerPays, surClicPays: toucherPays, surClicEvenement: choisir, surClicObjet: toucherObjet,
   });
   const frise = creerFrise($("frise"), {
-    fils: etat.lire().couches.evenements ? contenu.fils : [], evenements: contenu.evenements, debut: PREMIERE_ANNEE, fin: ANNEE_COURANTE,
+    fils: etat.lire().couches.evenements ? contenu.fils : [], evenements: contenu.evenements, debut: PREMIERE_ANNEE, fin: ANNEE_COURANTE, nouveautes: new Map([...changements].map(([a, c]) => [a, nombreDeChangements(c)])),
     surAnnee: (annee) => { arreterLecture(); etat.modifier({ annee }); },
     surEvenement: choisir,
     surFil: ouvrir,
@@ -190,7 +196,7 @@ async function demarrer() {
       else if (estMinerai(energie)) classes = classesRangAnnee(production, energie, s.annee);
       else classes = classesA(production, energie, s.annee);
     }
-    carte.afficherAnnee(s.annee, { camps: contenu.camps, noms: contenu.noms, mode: s.couleurs, classes });
+    carte.afficherAnnee(s.annee, { camps: contenu.camps, noms: contenu.noms, mode: s.couleurs, classes, changements: changements.get(s.annee) });
   }
   carte.afficherDetroits(contenu.detroits ?? []);
 
@@ -248,36 +254,46 @@ async function demarrer() {
     + ligneLegende(couleurs.campCommuniste, "Monde communiste")
     + ligneLegende(`repeating-linear-gradient(45deg, ${couleurs.campColonie} 0 2px, ${couleurs.campColonieTrait} 2px 3px)`, "Colonie ou dépendance")
     + ligneLegende(couleurs.campAucun, "Ni bloc, ni colonie");
+  // Les mêmes teintes que les tuiles (scripts/preparer-altitudes.mjs).
+  const legendeAltitudes = () => `<div class="legende-titre">Altitude et profondeur, en mètres</div>
+    <div class="echelle-altitudes" aria-hidden="true"></div>
+    <div class="echelle-reperes"><span>-7 000</span><span>-4 000</span><span>-200</span><span>0</span><span>600</span><span>1 800</span><span>4 800</span></div>`;
   function panneauCouches(s) {
-    const caseCouche = (g) => `<label class="choix"><input type="checkbox" data-couche="${g.id}"${s.couches[g.id] ? " checked" : ""}>${echapper(g.libelle)}</label>`;
+    const caseCouche = (g) => `<label class="choix interrupteur"><input type="checkbox" data-couche="${g.id}"${s.couches[g.id] ? " checked" : ""}>${echapper(g.libelle)}</label>`;
     const groupe = (nom) => COUCHES_OPTIONNELLES.filter((g) => g.groupe === nom).map(caseCouche).join("");
-    const couleur = (valeur, libelle) => `<label class="choix"><input type="radio" name="couleurs" value="${valeur}"${s.couleurs === valeur ? " checked" : ""}>${libelle}</label>`;
+    const bouton = (valeur) => `<input type="radio" name="couleurs" value="${valeur}"${s.couleurs === valeur ? " checked" : ""}>`;
+    // Les fonds de carte se choisissent sur une vignette ; les ressources, sur une pastille aux teintes de leur gamme.
+    const vignette = (valeur, libelle) => `<label class="vignette">${bouton(valeur)}<img src="${BASE}vignettes/${valeur}.webp" alt="" width="160" height="100"><span>${libelle}</span></label>`;
+    const gamme = (r) => { const nom = estMinerai(r) ? "Minerai" : r[0].toUpperCase() + r.slice(1); return `<i class="gamme">${[1, 2, 3, 4].map((k) => `<b style="background:${couleurs[`production${nom}${k}`]}"></b>`).join("")}</i>`; };
+    const pastille = (r, titre) => `<label class="pastille">${bouton(r)}${gamme(r)}<span>${titre.replace(/^Production (de |d'|du )/, "")}</span></label>`;
     const periode = (valeur, libelle) => `<label class="choix choix-periode"><input type="radio" name="periode" value="${valeur}"${s.periodeProduction === valeur ? " checked" : ""}>${libelle}</label>`;
     const choixPeriode = (r) => periode("moyenne", estMinerai(r) ? "Moyenne des dernières années connues" : "Moyenne des 20 dernières années") + periode("annee", "Année par année (suit la frise)");
-    const choixRessources = (liste) => Object.keys(liste).map((e) => couleur(e, liste[e].titre) + (s.couleurs === e ? `<div class="legende-camps">${choixPeriode(e)}${legendeProduction(e, null, s.periodeProduction)}</div>` : "")).join("");
+    const choixRessources = (liste) => `<div class="pastilles">${Object.keys(liste).map((e) => pastille(e, liste[e].titre)).join("")}</div>`
+      + (liste[s.couleurs] ? `<div class="legende-camps">${choixPeriode(s.couleurs)}${legendeProduction(s.couleurs, null, s.periodeProduction)}</div>` : "");
     const fils = s.couches.evenements && contenu.fils.length
       ? `<ul class="liste-fils">${contenu.fils.map((f) => `<li><button type="button" data-fil="${echapper(f.id)}"><span class="nom-fil" style="color:${echapper(f.couleur)}">${echapper(f.nom)}</span>${f.statut === "brouillon" ? `<span class="brouillon">brouillon</span>` : ""}<span class="periode">${f.debut} – ${f.fin}</span></button></li>`).join("")}</ul>`
       : "";
     return `<div class="panneau-entete"><h2>Couches</h2><button type="button" class="fermer" data-fermer-panneau aria-label="Fermer">×</button></div>
-      <section><h3>Couleur des pays</h3>${couleur("atlas", "Carte politique")}${couleur("camps", "Camps de la guerre froide")}
+      <section><h3>Fond de carte</h3><div class="vignettes">${vignette("atlas", "Politique")}${vignette("physique", "Physique")}${vignette("camps", "Guerre froide")}${vignette("aucune", "Sans couleur")}</div>
         ${s.couleurs === "camps" ? `<div class="legende-camps">${legendeCamps()}</div>` : ""}
+        ${s.couleurs === "physique" ? `<div class="legende-camps">${legendeAltitudes()}</div>` : ""}</section>
+      <section><h3>Production par pays</h3>
         <div class="sous-titre">Énergie (EIA)</div>${choixRessources(ENERGIES_DE_LA_MAP)}
-        <div class="sous-titre">Minerais (USGS)</div>${choixRessources(MINERAIS_DE_LA_MAP)}
-        <div class="sous-titre">Autre</div>
-        ${couleur("aucune", "Sans couleur")}</section>
-      <section><h3>Fond</h3>${groupe("Fond")}</section>
+        <div class="sous-titre">Minerais (USGS)</div>${choixRessources(MINERAIS_DE_LA_MAP)}</section>
+      <section><h3>Habillage</h3>${groupe("Fond")}</section>
       <section><h3>Repères</h3>${groupe("Repères")}</section>
       <section><h3>Thèmes</h3>${groupe("Thèmes")}${fils}</section>
       <section><h3>Énergie et matières premières</h3>${groupe("Énergie")}
         ${s.couches.gisements ? `<div class="legende-camps">${legendeGisements()}</div>` : ""}
         ${s.couches.mines ? `<div class="legende-camps">${legendeMines()}</div>` : ""}</section>
-      <section class="sources"><h3>Sources</h3><p>Frontières de l'époque : CShapes 2.0 (ETH Zurich), licence CC BY-NC-SA 4.0.
+      <section class="sources"><details><summary>Sources et licences</summary><p>Frontières de l'époque : CShapes 2.0 (ETH Zurich), licence CC BY-NC-SA 4.0.
         Relief, fleuves, lacs, montagnes, mers, États et provinces, villes et frontières d'aujourd'hui : Natural Earth, domaine public.
-        Noms français des pays : ministère de l'Europe et des Affaires étrangères. Polices des noms : Noto Sans (licence SIL OFL).
+        Altitudes et fonds marins : ETOPO1 (NOAA) et GMTED2010 (USGS), domaine public, assemblés dans « Terrain Tiles » (Mapzen, AWS).
+        Noms français des pays : ministère de l'Europe et des Affaires étrangères. Polices des noms : Noto Sans et Source Serif 4 (licence SIL OFL).
         Gisements de pétrole et de gaz : Global Energy Monitor, Global Oil and Gas Extraction Tracker (mars 2026), licence CC BY 4.0.
         Production d'énergie par pays et détroits stratégiques : EIA (agence d'information sur l'énergie des États-Unis), domaine public.
         Mines : Jasansky, Lieber, Giljum et Maus, « An open database on global coal and metal mine production » (Scientific Data, 2023), licence CC BY 4.0.
-        Production de minerais par pays : USGS (service géologique des États-Unis), Mineral Commodity Summaries 2023 à 2026, domaine public.</p></section>`;
+        Production de minerais par pays : USGS (service géologique des États-Unis), Mineral Commodity Summaries 2023 à 2026, domaine public.</p></details></section>`;
   }
 
   // Légende sur la carte : la couleur des pays (camps ou production de l'année) et les symboles des couches d'énergie
@@ -286,6 +302,7 @@ async function demarrer() {
     const blocs = [];
     const energie = energieDe(s);
     if (s.couleurs === "camps") blocs.push(`<div class="legende-titre">Camps en ${s.annee}</div>${legendeCamps()}`);
+    else if (s.couleurs === "physique") blocs.push(legendeAltitudes());
     else if (energie) blocs.push(legendeProduction(energie, s.annee, s.periodeProduction));
     if (s.couches.gisements) blocs.push(legendeGisements());
     if (s.couches.mines) blocs.push(legendeMines());
@@ -316,10 +333,21 @@ async function demarrer() {
     const index = sequence.findIndex((e) => e.id === s.selection);
     const position = s.vue === "ensemble" ? "Vue d'ensemble" : s.vue === "bilan" ? "Bilan" : `étape ${index + 1} / ${sequence.length}`;
     dom.barreFil.innerHTML = `<span class="nom" style="color:${echapper(fil.couleur)}">${echapper(fil.nom)}</span><span class="position">${position}</span>`
-      + `<button type="button" data-pas="-1" aria-label="Étape précédente"${s.vue === "ensemble" ? " disabled" : ""}>◀</button>`
-      + `<button type="button" data-pas="1" aria-label="Étape suivante"${s.vue === "bilan" ? " disabled" : ""}>▶</button>`
+      + `<button type="button" data-pas="-1" aria-label="Étape précédente"${s.vue === "ensemble" ? " disabled" : ""}>${CHEVRON.gauche}</button>`
+      + `<button type="button" data-pas="1" aria-label="Étape suivante"${s.vue === "bilan" ? " disabled" : ""}>${CHEVRON.droite}</button>`
       + `<button type="button" class="quitter" data-quitter>Quitter</button>`;
     dom.barreFil.hidden = false;
+  }
+
+  // Ce qui change sur la carte cette année-là, en toutes lettres : les plus grands territoires de chaque sorte.
+  function texteChangements(c, annee) {
+    const ligne = (titre, liste, a = annee) => {
+      const noms = [...new Set(liste.map((p) => nomA(contenu.noms, p, a)))];
+      const montres = noms.length === 4 ? 4 : 3; // « et 1 autre » serait plus long que le nom
+      const reste = noms.length - montres;
+      return noms.length ? `<div><b>${titre}</b> ${echapper(noms.slice(0, montres).join(", "))}${reste > 0 ? ` et ${reste} autre${reste > 1 ? "s" : ""}` : ""}</div>` : "";
+    };
+    return ligne("Fin de la dépendance :", c.liberes) + ligne("Apparition :", c.apparus) + ligne("Frontières modifiées :", c.modifies) + ligne("Disparition :", c.disparus, annee - 1);
   }
 
   // ---- Rendu de tout l'écran à partir de l'état ----
@@ -330,6 +358,12 @@ async function demarrer() {
     const change = (cle) => !ancien || s[cle] !== ancien[cle];
 
     dom.annee.textContent = s.annee;
+    if (change("annee")) {
+      const c = changements.get(s.annee);
+      dom.nouveaux.innerHTML = c ? texteChangements(c, s.annee) : "";
+      dom.nouveaux.hidden = !c;
+    }
+    if (change("pays") || change("annee")) carte.choisirPays(s.pays?.proprietes.cid ?? null);
     dom.filsEnCours.innerHTML = s.couches.evenements
       ? filsEnCours(contenu.fils, s.annee).map((f) => `<button type="button" data-fil="${echapper(f.id)}" style="color:${echapper(f.couleur)}">${echapper(f.nom)}</button>`).join("")
       : "";
@@ -354,14 +388,6 @@ async function demarrer() {
     carte.afficherSelection(choisi, choisi?.zone ? contenu.zones[choisi.zone] : null);
     carte.afficherTrace(fil ? sequence : null, fil?.couleur);
 
-    const zoomFil = fil && sequence.length ? zoomDuFil(sequence) : undefined;
-    if (choisi && choisi.id !== ancien?.selection) {
-      carte.voler({ lon: choisi.lon, lat: choisi.lat, zoom: zoomFil });
-    } else if (fil && sequence.length && s.vue !== "etape" && (s.vue !== ancien?.vue || s.filActif !== ancien?.filActif)) {
-      const [lon, lat] = centreDuFil(sequence);
-      carte.voler({ lon, lat, zoom: zoomFil });
-    }
-
     frise.afficherAnnee(s.annee);
     if (s.selection !== ancien?.selection) frise.afficherSelection(s.selection);
     if (s.filActif !== ancien?.filActif) frise.afficherFilActif(s.filActif);
@@ -376,6 +402,17 @@ async function demarrer() {
     if (s.panneau === "couches" && (change("panneau") || change("couches") || change("couleurs") || change("periodeProduction"))) dom.couches.innerHTML = panneauCouches(s);
     dom.couches.hidden = s.panneau !== "couches";
     dom.boutonCouches.setAttribute("aria-expanded", String(s.panneau === "couches"));
+    // La carte se centre dans la partie que les panneaux laissent libre : un lieu dont on parle n'est jamais caché.
+    const panneau = [dom.fiche, dom.couches].find((p) => !p.hidden);
+    document.body.classList.toggle("panneau-ouvert", Boolean(panneau));
+    const marges = { top: 0, left: 0, right: panneau && !surTelephone() ? panneau.offsetWidth : 0, bottom: panneau && surTelephone() ? panneau.offsetHeight : 0 };
+    const zoomFil = fil && sequence.length ? zoomDuFil(sequence) : undefined;
+    if (choisi && choisi.id !== ancien?.selection) {
+      carte.voler({ lon: choisi.lon, lat: choisi.lat, zoom: zoomFil, marges });
+    } else if (fil && sequence.length && s.vue !== "etape" && (s.vue !== ancien?.vue || s.filActif !== ancien?.filActif)) {
+      const [lon, lat] = centreDuFil(sequence);
+      carte.voler({ lon, lat, zoom: zoomFil, marges });
+    } else carte.menager(marges);
     rendreBarreFil(s, fil, sequence);
 
     if (change("couleurs") || change("annee") || change("couches") || change("periodeProduction")) rendreLegende(s);
@@ -385,7 +422,6 @@ async function demarrer() {
     else if (ancien?.pays || ancien?.objet) montrerInfobulle(null, null);
 
     dom.aujourdhui.hidden = s.annee === ANNEE_COURANTE;
-    dom.lecture.textContent = s.lecture ? "❚❚" : "▶";
     dom.lecture.setAttribute("aria-pressed", String(s.lecture));
     dom.lecture.setAttribute("aria-label", s.lecture ? "Mettre en pause" : "Lancer la lecture");
   }
@@ -447,7 +483,7 @@ async function demarrer() {
       for (const p of periodes) if (!vus.has(p.nom)) { vus.add(p.nom); pays.push({ n: p.nom, t: "pays", cid }); }
     }
     lieux = [...pays, ...geo, ...contenu.evenements.map((e) => ({ n: e.titre, t: "événement", id: e.id }))];
-    dom.listeLieux.innerHTML = lieux.map((l) => `<option value="${echapper(`${l.n} — ${l.t}`)}"></option>`).join("");
+    for (const l of lieux) l.cle = simplifier(l.n);
     return lieux;
   }
   const simplifier = (texte) => texte.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
@@ -460,25 +496,53 @@ async function demarrer() {
     }
     return carte.voler({ lon: lieu.c[0], lat: lieu.c[1], zoom: lieu.z });
   }
+  // Les résultats : d'abord les noms qui commencent par le texte (pays et événements en tête), puis ceux qui le contiennent.
+  const FAMILLE = (t) => (t === "pays" || t === "événement" ? t : /ville|capitale/.test(t) ? "ville"
+    : /mer|océan|golfe|baie|détroit|fleuve|lac|lagune|estuaire|fjord|récif/.test(t) ? "eau" : /sommet|montagne|désert|plateau|relief/.test(t) ? "relief" : "autre");
+  const PRIORITE = { pays: 0, "événement": 1, ville: 2, eau: 3, relief: 4, autre: 5 };
+  let trouves = [];
+  let actif = 0;
+  function rendreResultats() {
+    dom.resultats.innerHTML = trouves.map((l, i) => `<li role="option" id="resultat-${i}" data-resultat="${i}" aria-selected="${i === actif}"><i class="famille-${FAMILLE(l.t).normalize("NFD").replace(/\p{Diacritic}/gu, "")}"></i><span>${echapper(l.n)}</span><small>${echapper(l.t)}</small></li>`).join("");
+    dom.resultats.hidden = trouves.length === 0;
+    dom.recherche.setAttribute("aria-expanded", String(trouves.length > 0));
+    if (trouves.length) dom.recherche.setAttribute("aria-activedescendant", `resultat-${actif}`);
+    else dom.recherche.removeAttribute("aria-activedescendant");
+  }
+  async function chercher() {
+    const liste = await chargerLieux();
+    const texte = simplifier(dom.recherche.value);
+    const note = (l) => (l.cle === texte ? 0 : l.cle.startsWith(texte) ? 10 : l.cle.includes(` ${texte}`) ? 20 : 30) + PRIORITE[FAMILLE(l.t)];
+    trouves = texte ? liste.filter((l) => l.cle.includes(texte)).map((l) => [note(l), l]).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length).slice(0, 8).map(([, l]) => l) : [];
+    actif = 0;
+    rendreResultats();
+  }
   function fermerRecherche() {
     dom.recherche.value = "";
+    trouves = [];
+    rendreResultats();
     dom.recherche.blur();
     dom.entete.classList.remove("recherche-ouverte");
   }
-  dom.recherche.addEventListener("focus", () => { chargerLieux(); });
-  dom.recherche.addEventListener("change", async () => {
-    const texte = dom.recherche.value.trim();
-    if (!texte) return;
-    const liste = await chargerLieux();
-    const [nom, nature] = texte.split(" — ");
-    const cherche = simplifier(nom);
-    const lieu = liste.find((l) => l.n === nom && (!nature || l.t === nature))
-      ?? liste.find((l) => simplifier(l.n) === cherche)
-      ?? liste.find((l) => simplifier(l.n).startsWith(cherche))
-      ?? liste.find((l) => simplifier(l.n).includes(cherche));
+  function retenir(lieu) {
     if (!lieu) return;
     fermerRecherche();
     aller(lieu);
+  }
+  dom.recherche.addEventListener("focus", () => { chargerLieux(); });
+  dom.recherche.addEventListener("input", chercher);
+  dom.recherche.addEventListener("keydown", async (ev) => {
+    if (ev.key === "Enter") { if (!trouves.length) await chercher(); retenir(trouves[actif]); }
+    else if (ev.key === "Escape") fermerRecherche();
+    else if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && trouves.length) {
+      ev.preventDefault();
+      actif = (actif + (ev.key === "ArrowDown" ? 1 : -1) + trouves.length) % trouves.length;
+      rendreResultats();
+    }
+  });
+  dom.resultats.addEventListener("click", (ev) => retenir(trouves[ev.target.closest("[data-resultat]")?.dataset.resultat]));
+  document.addEventListener("click", (ev) => {
+    if (trouves.length && !ev.target.closest(".recherche-boite")) { trouves = []; rendreResultats(); }
   });
   $("recherche-ouvrir").addEventListener("click", () => {
     dom.entete.classList.add("recherche-ouverte");

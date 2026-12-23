@@ -13,6 +13,9 @@
     "frontieres": "node scripts/preparer-frontieres.mjs",
     "geographie": "node scripts/preparer-geographie.mjs",
     "relief": "node scripts/preparer-relief.mjs",
+    "cotes": "node scripts/preparer-cotes.mjs",
+    "altitudes": "node scripts/preparer-altitudes.mjs",
+    "polices": "node scripts/preparer-polices.mjs",
     "energie": "node scripts/preparer-energie.mjs",
     "mineraux": "node --no-warnings scripts/preparer-mineraux.mjs"
   },

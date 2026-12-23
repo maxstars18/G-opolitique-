@@ -18,8 +18,8 @@
 <header class="entete">
   <div class="marque">la map</div>
   <div class="recherche-boite">
-    <input id="recherche" class="recherche" type="search" list="liste-lieux" placeholder="Chercher un pays, une ville, un fleuve…" autocomplete="off" aria-label="Chercher un lieu">
-    <datalist id="liste-lieux"></datalist>
+    <input id="recherche" class="recherche" type="search" role="combobox" aria-expanded="false" aria-controls="resultats" placeholder="Chercher un pays, une ville, un fleuve…" autocomplete="off" aria-label="Chercher un lieu">
+    <ul id="resultats" class="resultats" role="listbox" aria-label="Lieux trouvés" hidden></ul>
     <button type="button" class="recherche-fermer" id="recherche-fermer" aria-label="Fermer la recherche">×</button>
   </div>
   <button type="button" class="icone recherche-ouvrir" id="recherche-ouvrir" aria-label="Chercher un lieu">
@@ -35,7 +35,11 @@
 </header>
 <main class="scene">
   <div id="carte"></div>
-  <div class="repere-annee"><div id="annee" class="annee"></div><div id="fils-en-cours" class="fils-en-cours"></div></div>
+  <div class="repere-annee">
+    <div class="repere-ligne"><div id="annee" class="annee"></div><button type="button" id="aujourdhui" class="aujourdhui" title="Revenir à l'année en cours" hidden>Aujourd'hui</button></div>
+    <div id="nouveaux" class="nouveaux" hidden></div>
+    <div id="fils-en-cours" class="fils-en-cours"></div>
+  </div>
   <div id="barre-fil" class="barre-fil" hidden></div>
   <div id="legende" class="legende" hidden></div>
   <div id="infobulle" class="infobulle" hidden></div>
@@ -43,8 +47,9 @@
   <aside id="panneau-fiche" class="panneau panneau-fiche" hidden aria-live="polite"></aside>
 </main>
 <footer class="pied">
-  <button type="button" id="lecture" class="lecture" aria-pressed="false" aria-label="Lancer la lecture">▶</button>
-  <button type="button" id="aujourdhui" class="aujourdhui" title="Revenir à l'année en cours" hidden>Aujourd'hui</button>
+  <button type="button" id="lecture" class="lecture" aria-pressed="false" aria-label="Lancer la lecture">
+    <svg class="icone-lire" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.6v12.8L16.4 10Z"/></svg><svg class="icone-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 4h3v12h-3zM11.5 4h3v12h-3z"/></svg>
+  </button>
   <svg id="frise" class="frise" role="img" aria-label="Frise chronologique : glisser pour changer d'année"></svg>
 </footer>
 <script type="module" src="/src/app/main.js"></script>

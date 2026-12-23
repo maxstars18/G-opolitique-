@@ -5,15 +5,18 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre 6 charge son « worker » par une adresse relative que le pré-assemblage de Vite casse :
 // on lui donne l'adresse du worker construit par Vite, en développement comme en production.
 import urlTravailleur from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { styleDeLaMap, remplissagePays, COUCHES_OPTIONNELLES, filtreGisements } from "./couches.js";
+import { styleDeLaMap, remplissagePays, opaciteLisere, COUCHES_OPTIONNELLES, filtreGisements } from "./couches.js";
 import { creerChargeur } from "./chargement.js";
 import { tracerPictogramme, tracerSymboleMinerai, SYMBOLES_MINERAIS, COTE_PICTOGRAMME } from "./pictogrammes.js";
 import { arcGrandCercle } from "./arcs.js";
+import { frontieresTerrestres, traitDeCote, quadrillage } from "./lignes.js";
+import { creerVolume, geometrieDuGlobe } from "./volume.js";
 import { donneesEtiquette, etiquettesPays } from "./etiquettes.js";
 import { filtreFrontieres, dateCarte, campA } from "../monde/etat.js";
 
 maplibregl.setWorkerUrl(urlTravailleur);
 
+const RIEN = ["==", ["get", "cid"], "__aucun__"];
 const VIDE = { type: "FeatureCollection", features: [] };
 // Fichier de chaque source chargée à la demande (voir COUCHES_OPTIONNELLES).
 const FICHIERS = Object.fromEntries(COUCHES_OPTIONNELLES.flatMap((g) => Object.entries(g.sources ?? {})));
@@ -68,10 +71,13 @@ const IMAGES = {
   }),
 };
 
+// Sources de noms suivies au bord du globe.
+const NOMS_AU_BORD = new Set(["pays-noms", "villes", "mers", "reliefs", "sommets", "subdivisions-noms"]);
+
 // Zoom de départ : le globe entier sur un téléphone, un peu plus près sur un grand écran.
 export const zoomDeDepart = (largeur, projection) => {
   if (projection === "plan") return Math.max(0, Math.log2(largeur / 512));
-  return largeur < 720 ? 1.05 : 1.9;
+  return largeur < 720 ? 1.2 : 2.15;
 };
 
 // Couches qu'on touche pour ouvrir une fiche (thème énergie), du dessus vers le dessous.
@@ -84,7 +90,7 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
   const largeur = conteneur.getBoundingClientRect().width;
   const carte = new maplibregl.Map({
     container: conteneur,
-    style: styleDeLaMap(couleurs, { base, projection }),
+    style: styleDeLaMap(couleurs, { base, projection, finesse: window.devicePixelRatio }),
     center: [10, 30],
     zoom: zoomDeDepart(largeur, projection),
     minZoom: 0,
@@ -107,13 +113,48 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
   // Les sources restent derrière le bouton « i » : dépliées d'office, elles couvriraient le bas d'un écran de téléphone.
   conteneur.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
   carte.getSource("frontieres").setData(frontieres);
+  carte.getSource("frontieres-terrestres").setData(frontieresTerrestres(frontieres));
+  carte.getSource("quadrillage").setData(quadrillage());
+  carte.getSource("oceans").getData().then((mers) => carte.getSource("cotes").setData(traitDeCote(mers)));
+
+  // ---- Les noms près du bord du globe s'effacent (« bord » : 0 caché, 1 plein) ----
+  const RAD = Math.PI / 180;
+  const vecteur = ([lon, lat]) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
+  const points = new Map(); // source -> [{ v, etat }], dans l'ordre des identifiants donnés par MapLibre
+  let enGlobe = projection !== "plan";
+  function suivreBord() {
+    const horizon = enGlobe ? geometrieDuGlobe(carte).horizon : -2;
+    const centre = carte.getCenter();
+    const c = vecteur([centre.lng, centre.lat]);
+    for (const [source, liste] of points) {
+      const seuil = source === "mers" ? 0.34 : source === "villes" ? 0.24 : 0.17; // les noms des océans, larges, s'effacent plus tôt
+      liste.forEach((p, id) => {
+        if (!p) return;
+        const d = p.v[0] * c[0] + p.v[1] * c[1] + p.v[2] * c[2];
+        const bord = Math.round(Math.min(1, Math.max(0, ((d - horizon) / (1 - horizon) - seuil) / 0.18)) * 4) / 4;
+        if (bord === p.bord) return;
+        p.bord = bord;
+        carte.setFeatureState({ source, id }, { bord });
+      });
+    }
+  }
+  // Pose les données d'une source de noms et retient ses points.
+  function poser(id, donnees) {
+    carte.getSource(id)?.setData(donnees);
+    if (!NOMS_AU_BORD.has(id)) return;
+    carte.removeFeatureState({ source: id });
+    points.set(id, donnees.features.map((f) => (f.geometry?.type === "Point" ? { v: vecteur(f.geometry.coordinates), bord: 1 } : null)));
+    suivreBord();
+  }
+  const volume = creerVolume(conteneur, carte, () => enGlobe);
+  carte.on("move", suivreBord);
   const chargeur = creerChargeur(
     async (id) => {
       const reponse = await fetch(`${base}${FICHIERS[id]}`);
       if (!reponse.ok) throw new Error(`${FICHIERS[id]} : erreur ${reponse.status}`);
       return reponse.json();
     },
-    (id, donnees) => carte.getSource(id)?.setData(donnees),
+    poser,
   );
 
   const pays = frontieres.features.map((f) => ({ feature: f, ...donneesEtiquette(f) }));
@@ -151,15 +192,22 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
 
     // Les pays de l'année, leurs noms d'époque et, selon le mode, leurs couleurs (« atlas », « camps », « aucune », ou la
     // production d'une énergie : classes = Map cid → classe de l'année, voir src/energie/production.js).
-    afficherAnnee(nouvelleAnnee, { camps, noms, mode: nouveauMode = "atlas", classes = null }) {
+    afficherAnnee(nouvelleAnnee, { camps, noms, mode: nouveauMode = "atlas", classes = null, changements = null }) {
       annee = nouvelleAnnee;
       if (nouveauMode !== mode) {
         mode = nouveauMode;
         carte.setPaintProperty("pays-remplissage", "fill-color", remplissagePays(couleurs, mode));
+        carte.setPaintProperty("pays-debord", "line-color", remplissagePays(couleurs, mode));
+        carte.setPaintProperty("pays-lisere", "line-opacity", opaciteLisere(mode));
+        carte.setLayoutProperty("altitudes", "visibility", mode === "physique" ? "visible" : "none");
       }
       const filtre = filtreFrontieres(annee);
-      carte.setFilter("pays-remplissage", filtre);
-      carte.setFilter("pays-contour", filtre);
+      for (const id of ["pays-debord", "pays-remplissage", "pays-lisere", "pays-contour"]) carte.setFilter(id, filtre);
+      // Ce qui a changé dans l'année (src/monde/changements.js) est cerné de rouge brique.
+      const touches = changements ? [...changements.liberes, ...changements.apparus, ...changements.modifies].map((p) => p.cid) : [];
+      const nouveau = ["all", filtre, ["in", ["get", "cid"], ["literal", touches]]];
+      carte.setFilter("pays-nouveaux", nouveau);
+      carte.setFilter("pays-nouveaux-contour", nouveau);
       const presents = visibles(annee);
       const colonies = [];
       for (const { feature: f } of presents) {
@@ -170,7 +218,14 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
       carte.setFilter("pays-colonies", ["all", filtre, ["in", ["id"], ["literal", colonies]]]);
       for (const rang of [1, 2, 3]) carte.setFilter(`gisements-${rang}`, filtreGisements(rang, annee));
       carte.setFilter("gisements-noms", filtreGisements(1, annee));
-      carte.getSource("pays-noms").setData(etiquettesPays(presents, noms, annee));
+      poser("pays-noms", etiquettesPays(presents, noms, annee));
+    },
+
+    // Met en valeur le pays touché (null : aucun).
+    choisirPays(cid) {
+      const filtre = cid == null || annee == null ? RIEN : ["all", filtreFrontieres(annee), ["==", ["get", "cid"], cid]];
+      carte.setFilter("pays-choisi", filtre);
+      carte.setFilter("pays-choisi-contour", filtre);
     },
 
     // couches : { relief: true, villes: false, … } (clés de COUCHES_OPTIONNELLES). Les données d'une couche allumée
@@ -192,8 +247,11 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
       }))));
     },
 
-    changerProjection(projection) {
-      carte.setProjection({ type: projection === "plan" ? "mercator" : "globe" });
+    changerProjection(nouvelle) {
+      enGlobe = nouvelle !== "plan";
+      carte.setProjection({ type: enGlobe ? "globe" : "mercator" });
+      suivreBord();
+      volume.suivre();
     },
 
     // elements : [{ evenement, opacite, couleur, choisi?, numero? }]
@@ -247,8 +305,15 @@ export async function creerCarte(conteneur, { frontieres, couleurs, base, projec
       return dernier ? { point: dernier.point, surface: dernier.surface } : null;
     },
 
-    voler({ lon, lat, zoom }) {
-      carte.flyTo({ center: [lon, lat], zoom: zoom ?? carte.getZoom(), duration: 1200, essential: true });
+    voler({ lon, lat, zoom, marges = carte.getPadding() }) {
+      carte.flyTo({ center: [lon, lat], zoom: zoom ?? carte.getZoom(), padding: marges, duration: 1200, essential: true });
+    },
+
+    // Laisse libre la place d'un panneau ouvert ({ top, right, bottom, left } en pixels).
+    menager(marges) {
+      const actuelles = carte.getPadding();
+      if (carte.isMoving() || Object.keys(marges).every((c) => Math.abs((actuelles[c] ?? 0) - marges[c]) < 1)) return;
+      carte.easeTo({ padding: marges, duration: 350 });
     },
 
     redimensionner() {

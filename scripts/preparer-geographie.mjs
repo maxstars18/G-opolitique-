@@ -1,5 +1,5 @@
 // Prépare les couches géographiques de la map à partir de Natural Earth (domaine public), une fois, résultat versionné :
-// terres, frontières d'aujourd'hui, lacs, fleuves, montagnes et déserts, sommets, mers, États et provinces, villes,
+// frontières d'aujourd'hui, lacs, fleuves, montagnes et déserts, sommets, mers, États et provinces, villes,
 // et l'index des lieux pour la recherche.
 // Données brutes : donnees-brutes/naturalearth/<jeu>/<jeu>.shp (téléchargées depuis naturalearthdata.com, hors git).
 // Usage : node scripts/preparer-geographie.mjs
@@ -35,7 +35,6 @@ const nettoyer = (geo, garder) => {
 const point = (f) => f.geometry.coordinates.map(arrondir);
 
 const couches = {
-  terres: nettoyer(await couche("ne_50m_land", "-simplify 35% keep-shapes"), []),
   "frontieres-actuelles": nettoyer(await couche("ne_50m_admin_0_boundary_lines_land", "-simplify 60%"), []),
   lacs: nettoyer(await couche("ne_50m_lakes", "-each 'nom = name_fr || name; rang = scalerank'"), ["nom", "rang"]),
   fleuves: nettoyer(await couche("ne_50m_rivers_lake_centerlines",

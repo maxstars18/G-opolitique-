@@ -13,9 +13,15 @@ Modifications apportées par `scripts/preparer-frontieres.mjs` :
 
 `frontieres.geojson` porte aussi `teinte` (0 à 5), la couleur de la carte politique, calculée par mapshaper pour que deux tracés voisins n'aient jamais la même.
 
-`geo/` et `../relief/` viennent de **Natural Earth** (naturalearthdata.com, domaine public) : terres, frontières d'aujourd'hui, lacs, fleuves au 1:50m ; montagnes, déserts, plateaux, sommets, mers et villes au 1:10m ; États et provinces au 1:50m (neuf grands pays) ; relief ombré « Shaded Relief » au 1:10m, découpé en tuiles (zooms 0 à 6). Préparés par `scripts/preparer-geographie.mjs` et `scripts/preparer-relief.mjs` (noms français de Natural Earth, champs réduits, simplification).
+`geo/` et `../relief/` viennent de **Natural Earth** (naturalearthdata.com, domaine public) : frontières d'aujourd'hui, lacs, fleuves au 1:50m ; montagnes, déserts, plateaux, sommets, mers et villes au 1:10m ; États et provinces au 1:50m (neuf grands pays) ; relief ombré « Shaded Relief » au 1:10m, découpé en tuiles (zooms 0 à 6). Préparés par `scripts/preparer-geographie.mjs` et `scripts/preparer-relief.mjs` (noms français de Natural Earth, champs réduits, simplification).
 
-`../glyphs/` : polices Noto Sans (Regular, Medium, Italic), licence SIL Open Font License, au format de MapLibre, reprises de github.com/protomaps/basemaps-assets.
+`geo/oceans.geojson` (la mer, négatif des terres de Natural Earth au 1:10m) et `geo/glaces.geojson` (calottes et glaciers) sont préparés par `scripts/preparer-cotes.mjs`.
+
+`../fonds-marins/` et `../altitudes/` : teintes de profondeur et d'altitude (zooms 0 à 5), préparées par `scripts/preparer-altitudes.mjs` depuis « Terrain Tiles » (Mapzen, registry.opendata.aws/terrain-tiles), qui assemble **ETOPO1** (NOAA) pour les mers et **GMTED2010** (USGS) pour les terres, tous deux du domaine public.
+
+`../vignettes/` : captures de la map elle-même, pour le panneau « Couches ».
+
+`../glyphs/` : police Source Serif 4 (Semibold, Italic, Semibold Italic), licence SIL Open Font License, préparée par `scripts/preparer-polices.mjs` ; polices Noto Sans (Regular, Medium, Italic), licence SIL Open Font License, au format de MapLibre, reprises de github.com/protomaps/basemaps-assets.
 
 `energie/` (thème « Énergie et matières premières », préparé par `npm run energie`, `scripts/preparer-energie.mjs`) :
 - `gisements.geojson` : gisements de pétrole et de gaz de **Global Energy Monitor**, « Global Oil and Gas Extraction Tracker », version de mars 2026, licence CC BY 4.0. Un point par gisement localisé (et par projet qui a sa propre production, comme Ghawar) : nom nettoyé, pays (`cid`), nature, statut, années de découverte et de mise en production, `apparition` (première année où le point s'affiche), production de la dernière année connue (`petrole_kbj` en milliers de barils par jour, `gaz_gm3` en milliards de m³ par an, `bep_j` en barils d'équivalent pétrole par jour, 1 000 m³ de gaz ≈ 6,29 barils), `rang` (1 : les 100 plus gros, 2 : les 1 000 suivants, 3 : les autres).

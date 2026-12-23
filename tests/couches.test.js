@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { styleDeLaMap, remplissagePays, ORDRE_DES_COUCHES, COUCHES_OPTIONNELLES } from "../src/carte/couches.js";
+import { styleDeLaMap, remplissagePays, opaciteLisere, ORDRE_DES_COUCHES, COUCHES_OPTIONNELLES } from "../src/carte/couches.js";
 
 const c = {
   fond: "#f6f4ef", texte: "#1f2328", texteDoux: "#5f6670", accent: "#24527a", encre: "#2b3a4a",
@@ -37,7 +38,7 @@ describe("styleDeLaMap", () => {
         expect(typeof s.sources[id].data, id).toBe("object");
       }
     }
-    expect(s.sources.terres.data).toBe(`${BASE}donnees/geo/terres.geojson`);
+    expect(s.sources.oceans.data).toBe(`${BASE}donnees/geo/oceans.geojson`);
   });
   it("thème énergie : gisements (chargés à la demande) et détroits, au-dessus des frontières, sous les noms des pays", () => {
     const groupes = Object.fromEntries(COUCHES_OPTIONNELLES.map((g) => [g.id, g]));
@@ -74,25 +75,35 @@ describe("styleDeLaMap", () => {
     const ids = s.layers.map((l) => l.id);
     expect(ids).toEqual(ORDRE_DES_COUCHES);
     const avant = (a, b) => expect(ids.indexOf(a)).toBeLessThan(ids.indexOf(b));
-    avant("fond", "terres");
-    avant("terres", "pays-remplissage");
+    avant("fond", "altitudes");
+    avant("altitudes", "pays-remplissage");
+    avant("pays-debord", "pays-remplissage");
     avant("pays-remplissage", "relief");
-    avant("relief", "lacs");
+    // La mer découpe les pays et les contours de mise en valeur ; ses fonds et le trait de côte sont par-dessus.
+    for (const id of ["pays-remplissage", "relief", "pays-lisere", "pays-nouveaux-contour", "selection-contour", "pays-choisi-contour"]) avant(id, "mer");
+    avant("mer", "fonds-marins");
+    avant("fonds-marins", "cote");
+    avant("mer", "lacs");
     avant("lacs", "fleuves");
     avant("fleuves", "pays-contour");
     avant("pays-contour", "villes-1");
     avant("villes-1", "pays-noms-1");
     avant("pays-noms-1", "evenements");
   });
+  it("écran fin (téléphone) : des tuiles deux fois plus petites, donc deux fois plus nettes", () => {
+    expect(s.sources.relief.tileSize).toBe(256);
+    expect(styleDeLaMap(c, { base: BASE, finesse: 3 }).sources["fonds-marins"].tileSize).toBe(128);
+  });
   it("chaque couche lit une source qui existe", () => {
     s.layers.filter((l) => l.source).forEach((l) => expect(s.sources).toHaveProperty(l.source));
   });
-  it("les noms n'utilisent que les trois polices fournies avec le site", () => {
+  it("les noms n'utilisent que les polices fournies avec le site", () => {
     const polices = new Set(s.layers.filter((l) => l.type === "symbol").flatMap((l) => l.layout["text-font"] ?? []));
-    expect([...polices].every((p) => ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"].includes(p))).toBe(true);
+    expect([...polices].every((p) => existsSync(`public/glyphs/${p}/0-255.pbf`))).toBe(true);
   });
-  it("le fond prend la couleur de l'océan, et les pays la couleur de la carte politique", () => {
-    expect(s.layers.find((l) => l.id === "fond").paint["background-color"]).toBe(c.ocean);
+  it("la mer prend la couleur de l'océan, et les pays la couleur de la carte politique", () => {
+    expect(s.layers.find((l) => l.id === "mer").paint["fill-color"]).toBe(c.ocean);
+    expect(s.layers.find((l) => l.id === "fond").paint["background-color"]).toBe(c.terre);
     expect(s.layers.find((l) => l.id === "pays-remplissage").paint["fill-color"]).toEqual(remplissagePays(c, "atlas"));
   });
   it("chaque groupe du panneau des couches nomme des couches du style", () => {
@@ -112,6 +123,11 @@ describe("remplissagePays", () => {
     expect(e).toContain('["feature-state","camp"]');
     expect(e).toContain(c.campOtan);
     expect(e).toContain(c.campCommuniste);
+  });
+  it("physique : les pays deviennent transparents et leur liseré disparaît, les altitudes se voient", () => {
+    expect(remplissagePays(c, "physique")).toBe("rgba(0, 0, 0, 0)");
+    expect(opaciteLisere("physique")).toBe(0);
+    expect(opaciteLisere("atlas")).toBeGreaterThan(0);
   });
   it("sans couleur : toutes les terres pareilles", () => expect(remplissagePays(c, "aucune")).toBe(c.terre));
   it("production : cinq teintes selon la classe de l'année, une couleur à part sans donnée", () => {

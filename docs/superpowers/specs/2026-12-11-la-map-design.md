@@ -33,6 +33,20 @@ Après avoir vu la première version :
 7. **Aucun service extérieur** : données, tuiles du relief et polices sont servies par le site ; adresses relatives, pour un hébergement en sous-dossier.
 8. **Mise en ligne** : GitHub Actions publie sur GitHub Pages à chaque envoi sur `main`, mais le dépôt est privé (gratuit seulement en public) : la publication attend une décision de l'auteur.
 
+## Refonte visuelle (2026-12-23)
+
+L'auteur a demandé « une réelle augmentation de tous les aspects visuels », en laissant Claude libre de ses choix. Ce qui a changé :
+
+- **Mer et côtes** : fonds marins ombrés (profondeurs réelles), côtes au 1:10 millions découpées par la mer, posée par-dessus les pays.
+- **Pays** : bande de couleur le long des frontières, vers l'intérieur, comme dans les atlas imprimés ; noms en Source Serif.
+- **Globe** : ombre et halo qui donnent le volume ; les noms s'effacent au bord ; méridiens, tropiques et équateur.
+- **Carte physique** : un nouveau fond, avec altitudes et profondeurs et son échelle.
+- **Changements de l'année** (`src/monde/changements.js`) : sous l'année, la fin d'une dépendance, les apparitions, les disparitions et les frontières modifiées ; les pays touchés sont cernés de rouge brique. On compare les géométries et les statuts, car CShapes ouvre aussi un nouveau tracé pour un simple changement de capitale (Brésil, 1960).
+- **Frise** : une barre par année où la carte change, sa hauteur suit le nombre de changements.
+- **Interface** : fonds de carte choisis sur vignettes, ressources sur pastilles, recherche avec sa propre liste ; la carte se recentre dans la partie que les panneaux laissent libre.
+
+Cette section l'emporte sur ce qui précède en cas de différence.
+
 ## Laissé pour plus tard
 
 - Les données plus fines (Natural Earth 1:10m) pour zoomer davantage, au prix d'un site plus lourd sur téléphone.
